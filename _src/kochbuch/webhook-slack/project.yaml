@@ -1,0 +1,5 @@
+kind: Project
+apiVersion: runnel/v1
+name: webhook-slack
+description: Receives signed events from a Slack app
+secretStore: env                   # SLACK_SIGNING_SECRET from an environment variable

@@ -61,6 +61,10 @@ GUIDE_NAV = [
     ("handbuch/kochbuch-iban.html", "IBANs prüfen (Plugin)", "Validating IBANs (plugin)", None),
     ("handbuch/kochbuch-ldap.html", "Active Directory (Plugin)", "Active Directory (plugin)", None),
     ("handbuch/kochbuch-testdaten.html", "Testdaten (Plugin)", "Test data (plugin)", None),
+    ("handbuch/kochbuch-webhook-github.html", "Webhook: GitHub", "Webhook: GitHub", None),
+    ("handbuch/kochbuch-webhook-shopify.html", "Webhook: Shopify", "Webhook: Shopify", None),
+    ("handbuch/kochbuch-webhook-stripe.html", "Webhook: Stripe", "Webhook: Stripe", None),
+    ("handbuch/kochbuch-webhook-slack.html", "Webhook: Slack", "Webhook: Slack", None),
 ]
 SECTIONS = {
     "docs": (DOCS_NAV, "Entwicklerdoku", "Developer docs"),
