@@ -46,6 +46,15 @@
               <tr><td><a href="kochbuch-testdaten.html">Testdaten</a></td><td><a href="https://github.com/runnelhq/plugin-faker"><code>faker</code></a></td><td>Eingabe eines Plugins, wiederholbare Testdaten, Pseudonymisieren mit gleichbleibenden Schlüsseln</td></tr>
             </tbody>
           </table></div>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Webhook mit Signatur</th><th>Header</th><th>zeigt</th></tr></thead>
+            <tbody>
+              <tr><td><a href="kochbuch-webhook-github.html">GitHub</a></td><td><code>X-Hub-Signature-256</code></td><td>Signatur über das Body, hexadezimal mit <code>prefix</code></td></tr>
+              <tr><td><a href="kochbuch-webhook-shopify.html">Shopify</a></td><td><code>X-Shopify-Hmac-Sha256</code></td><td>Signatur in Base64</td></tr>
+              <tr><td><a href="kochbuch-webhook-stripe.html">Stripe</a></td><td><code>Stripe-Signature</code></td><td>Liste <code>t=…,v1=…</code>, Zeitstempel gegen Wiederholung</td></tr>
+              <tr><td><a href="kochbuch-webhook-slack.html">Slack</a></td><td><code>X-Slack-Signature</code></td><td>Zeitstempel im eigenen Header, Antwort auf die Prüfanfrage</td></tr>
+            </tbody>
+          </table></div>
           <p>Jedes Rezept ist ein kleines, vollständiges Projekt: <code>project.yaml</code>, Connection, Workflows und Pipelines, bei Datei-Rezepten mit Beispieldaten. Alle Dateien sind mit <code>runnel validate</code> geprüft; API-Rezepte laufen gegen einen Testserver, der die API nachbildet, Datei-Rezepte vollständig mit ihren Beispieldaten. Rezepte mit Plugin brauchen das Plugin im Ordner <code>plugins/</code> – siehe <a href="plugins.html">Plugins</a>. Die Quellen liegen auf <a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch">GitHub</a>.</p>
           <p><strong>Übernehmen:</strong> Ordner des Rezepts in ein eigenes Projekt kopieren – oder nur die Connection und die Workflows übernehmen – und die Werte unter „Anpassen“ setzen. APIs ändern sich; vor dem produktiven Einsatz die Anfragen mit der aktuellen Dokumentation des Anbieters abgleichen.</p>
 
@@ -107,6 +116,26 @@ with:
           <h2 id="connector">Sub-Workflow als Connector</h2>
           <p>Was bei anderen Werkzeugen ein fertiger Knoten ist, ist in Runnel ein kleiner Workflow mit <strong>Parametern</strong> und <strong>Outputs</strong>, z. B. <code>create-contact.workflow.yaml</code> mit dem Parameter <code>EMAIL</code> und dem Output <code>ID</code>. Andere Workflows rufen ihn mit <code>core.run-workflow</code> auf und lesen das Ergebnis aus <code>results.&lt;id&gt;.output</code>. So bleibt die Anbindung an einer Stelle, und sie lässt sich einzeln testen: <code>runnel run --param EMAIL=… workflows/create-contact.workflow.yaml</code>.</p>
 
+          <h2 id="webhooks">Webhooks mit Signatur</h2>
+          <p>Viele Dienste melden Ereignisse per Webhook und signieren dabei das Body mit einem gemeinsamen Secret (HMAC). Ein HTTP-Trigger prüft das mit <code>auth.hmac</code>, <span class="soon">ab dem nächsten Release nach <code>v0.1.0-alpha.15</code></span>. Die Felder sind nach dem Verfahren benannt, nicht nach Anbietern – Runnel hat keinen Anbieter fest eingebaut; die Rezepte zeigen die Werte nach der Dokumentation der Anbieter.</p>
+<pre><code class="lang-yaml" data-caption="auth.hmac">auth:
+  hmac:
+    secret: ${secret:NAME}             # Pflicht; nur ${secret:…} oder ${env:…}
+    header: X-Hub-Signature-256        # Pflicht: Header mit der Signatur
+    algorithm: sha256                  # sha256 (Standard) | sha512
+    encoding: hex                      # hex (Standard) | base64
+    prefix: "sha256="                  # Text vor der Signatur (optional)
+    key: v1                            # Header ist eine Liste k=v,k=v (optional)
+    payload: "{body}"                  # was signiert ist; Platzhalter {body} und {timestamp}
+    timestamp:                         # nur mit {timestamp} in payload
+      header: X-Request-Timestamp      # oder key: t im Listen-Header
+      maxAge: 5m                       # Standard 5m, höchstens 1h</code></pre>
+          <ul>
+            <li>Ohne gültige Signatur antwortet der Trigger mit <code>401</code>, bevor ein Lauf startet; die Meldung nennt nur den Header. Verglichen wird zeitkonstant, Secret und berechnete Signatur stehen nie im Log.</li>
+            <li><strong>Wiederholung:</strong> Ohne <code>timestamp</code> (GitHub, Shopify) kann ein mitgeschnittener Aufruf wiederholt werden. Mit <code>timestamp</code> (Stripe, Slack) lehnt Runnel Aufrufe ab, die mehr als <code>maxAge</code> abweichen.</li>
+            <li><strong>Im Netz nur mit TLS:</strong> <code>--triggers-tls auto</code> oder ein eigenes Zertifikat (<code>--triggers-cert</code>, <code>--triggers-key</code>); Anbieter im Internet verlangen meist ein öffentlich vertrauenswürdiges – siehe <a href="betrieb.html#netz">Betrieb</a>.</li>
+          </ul>
+
           <h2 id="aufbau">Aufbau eines Rezepts</h2>
           <ul>
             <li><strong>Zweck</strong> und <strong>Voraussetzungen</strong>: Konto, Token, Variablen und Secrets</li>
@@ -147,6 +176,15 @@ with:
               <tr><td><a href="kochbuch-iban.html">Validating IBANs</a></td><td><a href="https://github.com/runnelhq/plugin-iban"><code>iban</code></a></td><td>A plugin transform with an error link, a plugin action</td></tr>
               <tr><td><a href="kochbuch-ldap.html">Active Directory</a></td><td><a href="https://github.com/runnelhq/plugin-ldap"><code>ldap</code></a></td><td>A plugin connection type, users page by page as records, group members</td></tr>
               <tr><td><a href="kochbuch-testdaten.html">Test data</a></td><td><a href="https://github.com/runnelhq/plugin-faker"><code>faker</code></a></td><td>A plugin input, repeatable test data, pseudonymizing with stable keys</td></tr>
+            </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Webhook with signature</th><th>Header</th><th>Shows</th></tr></thead>
+            <tbody>
+              <tr><td><a href="kochbuch-webhook-github.html">GitHub</a></td><td><code>X-Hub-Signature-256</code></td><td>Signature over the body, hexadecimal with <code>prefix</code></td></tr>
+              <tr><td><a href="kochbuch-webhook-shopify.html">Shopify</a></td><td><code>X-Shopify-Hmac-Sha256</code></td><td>Signature in base64</td></tr>
+              <tr><td><a href="kochbuch-webhook-stripe.html">Stripe</a></td><td><code>Stripe-Signature</code></td><td>List <code>t=…,v1=…</code>, timestamp against replay</td></tr>
+              <tr><td><a href="kochbuch-webhook-slack.html">Slack</a></td><td><code>X-Slack-Signature</code></td><td>Timestamp in its own header, answer to the check request</td></tr>
             </tbody>
           </table></div>
           <p>Every recipe is a small, complete project: <code>project.yaml</code>, connection, workflows and pipelines, with sample data for file recipes. All files are checked with <code>runnel validate</code>; API recipes run against a test server that mimics the API, file recipes run completely with their sample data. Recipes with a plugin need the plugin in the <code>plugins/</code> folder – see <a href="plugins.html">Plugins</a>. The sources are on <a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch">GitHub</a>.</p>
@@ -209,6 +247,26 @@ with:
 
           <h2 id="connector-en">Sub-workflow as a connector</h2>
           <p>What other tools ship as a ready-made node is a small workflow with <strong>parameters</strong> and <strong>outputs</strong> in Runnel, e.g. <code>create-contact.workflow.yaml</code> with the parameter <code>EMAIL</code> and the output <code>ID</code>. Other workflows call it with <code>core.run-workflow</code> and read the result from <code>results.&lt;id&gt;.output</code>. The integration stays in one place and can be tested on its own: <code>runnel run --param EMAIL=… workflows/create-contact.workflow.yaml</code>.</p>
+
+          <h2 id="webhooks-en">Webhooks with signature</h2>
+          <p>Many services report events by webhook and sign the body with a shared secret (HMAC). An HTTP trigger checks this with <code>auth.hmac</code>, <span class="soon">from the next release after <code>v0.1.0-alpha.15</code></span>. The fields are named after the method, not after providers – Runnel has no provider built in; the recipes show the values per the providers' documentation.</p>
+<pre><code class="lang-yaml" data-caption="auth.hmac">auth:
+  hmac:
+    secret: ${secret:NAME}             # required; only ${secret:…} or ${env:…}
+    header: X-Hub-Signature-256        # required: header with the signature
+    algorithm: sha256                  # sha256 (default) | sha512
+    encoding: hex                      # hex (default) | base64
+    prefix: "sha256="                  # text before the signature (optional)
+    key: v1                            # header is a list k=v,k=v (optional)
+    payload: "{body}"                  # what is signed; placeholders {body} and {timestamp}
+    timestamp:                         # only with {timestamp} in payload
+      header: X-Request-Timestamp      # or key: t in the list header
+      maxAge: 5m                       # default 5m, at most 1h</code></pre>
+          <ul>
+            <li>Without a valid signature the trigger answers <code>401</code> before a run starts; the message names only the header. The comparison is constant-time; secret and computed signature never appear in the log.</li>
+            <li><strong>Replay:</strong> without <code>timestamp</code> (GitHub, Shopify) a captured call can be replayed. With <code>timestamp</code> (Stripe, Slack) Runnel refuses calls that differ by more than <code>maxAge</code>.</li>
+            <li><strong>On the network only with TLS:</strong> <code>--triggers-tls auto</code> or your own certificate (<code>--triggers-cert</code>, <code>--triggers-key</code>); providers on the internet usually require a publicly trusted one – see <a href="betrieb.html#network">Operation</a>.</li>
+          </ul>
 
           <h2 id="structure">Structure of a recipe</h2>
           <ul>

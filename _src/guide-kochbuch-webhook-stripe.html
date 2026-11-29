@@ -1,0 +1,73 @@
+<!-- {
+  "out": "handbuch/kochbuch-webhook-stripe.html",
+  "section": "guide",
+  "title": {
+    "de": "Kochbuch: Webhook: Stripe",
+    "en": "Cookbook: Webhook: Stripe"
+  },
+  "description": {
+    "de": "Zahlungsereignisse von Stripe empfangen, z. B. eine erfolgreiche Zahlung – nur mit gültiger und aktueller Signatur.",
+    "en": "Receive payment events from Stripe, e.g. a successful payment – only with a valid and recent signature."
+  },
+  "nav": "handbuch/",
+  "main_class": "docs-page"
+} -->
+    <div class="wrap docs-layout">
+      {{sidebar}}
+
+      <div class="docs-content">
+          <article class="prose" data-lang-block="de" lang="de">
+          <p class="docs-eyebrow">Handbuch · Kochbuch</p>
+          <h1>Webhook: Stripe</h1>
+          <p class="docs-lead">Zahlungsereignisse von Stripe empfangen, z. B. eine erfolgreiche Zahlung – nur mit gültiger und aktueller Signatur.</p><div class="callout"><strong>Signaturen prüfen ab dem nächsten Release nach <code>v0.1.0-alpha.15</code></strong><p><code>auth.hmac</code> am HTTP-Trigger gibt es ab dem nächsten Release nach <code>v0.1.0-alpha.15</code> (Schritt S38d). Die Werte unten folgen der Dokumentation des Anbieters; Runnel hat keinen Anbieter fest eingebaut – das Verfahren ist allgemein, die Rezepte zeigen nur die passenden Einstellungen.</p></div>
+          <dl class="recipe-meta"><dt>Verfahren</dt><dd><a href="https://docs.stripe.com/webhooks#verify-manually">Stripe Webhooks</a>: <code>Stripe-Signature: t=…,v1=…</code>, HMAC-SHA256 über <code>&lt;t&gt;.&lt;Body&gt;</code>, hexadezimal</dd><dt>Anmeldung</dt><dd>Signing Secret des Endpunkts (<code>auth.hmac</code> mit Zeitstempel)</dd><dt>Stand</dt><dd>Geprüft am 29.11.2026 mit Runnel aus <code>main</code> (<code>4883cb1</code>, enthält S38d): <code>runnel validate</code> und Aufrufe an <code>runnel serve</code> mit Signaturen aus <code>openssl</code> – gültig, falsch, fehlend, verändertes Body, veralteter Zeitstempel, zwei <code>v1</code>-Signaturen. Nicht gegen den Dienst des Anbieters ausgeführt; Header und Verfahren nach dessen Dokumentation (Stand 11/2026).</dd></dl>
+          <h2 id="prereq">Voraussetzungen</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>STRIPE_WEBHOOK_SECRET</code></td><td>Secret</td><td>Das <em>Signing secret</em> des Endpunkts im Stripe-Dashboard unter <em>Entwickler → Webhooks</em> beim jeweiligen Endpunkt, vollständig mit <code>whsec_</code> am Anfang.</td></tr></tbody></table></div>
+          <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
+          <h2 id="files">Dateien</h2>
+          {{snippet:../kochbuch/webhook-stripe/project.yaml|project.yaml}}
+          {{snippet:../kochbuch/webhook-stripe/triggers/stripe.yaml|triggers/stripe.yaml}}
+          {{snippet:../kochbuch/webhook-stripe/workflows/payment.workflow.yaml|workflows/payment.workflow.yaml}}
+          <p><code>payload: "{timestamp}.{body}"</code> bildet den Text nach, den Stripe signiert; <code>timestamp: { key: t }</code> nimmt die Zeit aus demselben Header. Der Zeitstempel ist Teil der Signatur: Aufrufe, die mehr als <code>maxAge</code> (Standard 5 Minuten) von der Uhr des Servers abweichen, lehnt Runnel mit <code>401</code> ab. Innerhalb dieser Zeit hilft gegen Wiederholung nur TLS.</p>
+          <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (Bash):</p>
+          <pre><code class="lang-bash" data-caption="Bash">export STRIPE_WEBHOOK_SECRET=whsec_example
+runnel serve .        # in a second console
+
+body=&#x27;{&quot;id&quot;: &quot;evt_test&quot;, &quot;type&quot;: &quot;payment_intent.succeeded&quot;, &quot;data&quot;: {&quot;object&quot;: {&quot;id&quot;: &quot;pi_test&quot;, &quot;amount&quot;: 4990, &quot;currency&quot;: &quot;eur&quot;}}}&#x27;
+t=$(date +%s)
+sig=$(printf &#x27;%s&#x27; &quot;$t.$body&quot; | openssl dgst -sha256 -hmac &quot;$STRIPE_WEBHOOK_SECRET&quot; | sed &#x27;s/^.* //&#x27;)
+curl -X POST -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Stripe-Signature: t=$t,v1=$sig&quot; -d &quot;$body&quot; http://127.0.0.1:7301/hooks/stripe
+# with t from 10 minutes ago: 401 &quot;the signature timestamp is missing or outside 5m&quot;</code></pre>
+          <h2 id="adapt">Anpassen</h2><ul><li><code>key: v1</code> liest den Header als Liste <code>t=…,v1=…</code>; beim Wechsel des Secrets schickt Stripe zeitweise zwei <code>v1</code>-Signaturen – eine passende genügt.</li><li>Das Ereignis steht in <code>request.body.type</code> (z. B. <code>payment_intent.succeeded</code>, <code>invoice.paid</code>), das Objekt in <code>request.body.data.object</code>. Stripe wiederholt Zustellungen ohne <code>2xx</code> bis zu drei Tage lang; <code>request.body.id</code> erkennt doppelte.</li><li>Im Netz gehört der Listener hinter TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> mit einem öffentlich vertrauenswürdigen Zertifikat, denn die Anbieter rufen aus dem Internet und prüfen es meist; <code>--triggers-tls auto</code> genügt für Tests im eigenen Netz.</li></ul>
+          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/webhook-stripe">Quellen auf GitHub: <code>_src/kochbuch/webhook-stripe</code></a></p>
+          </article>
+
+          <article class="prose" data-lang-block="en" lang="en">
+          <p class="docs-eyebrow">User guide · Cookbook</p>
+          <h1>Webhook: Stripe</h1>
+          <p class="docs-lead">Receive payment events from Stripe, e.g. a successful payment – only with a valid and recent signature.</p><div class="callout"><strong>Checking signatures from the next release after <code>v0.1.0-alpha.15</code></strong><p><code>auth.hmac</code> on the HTTP trigger is available from the next release after <code>v0.1.0-alpha.15</code> (step S38d). The values below follow the provider's documentation; Runnel has no provider built in – the method is generic, the recipes only show the matching settings.</p></div>
+          <dl class="recipe-meta"><dt>Method</dt><dd><a href="https://docs.stripe.com/webhooks#verify-manually">Stripe webhooks</a>: <code>Stripe-Signature: t=…,v1=…</code>, HMAC-SHA256 over <code>&lt;t&gt;.&lt;body&gt;</code>, hexadecimal</dd><dt>Sign-in</dt><dd>Endpoint signing secret (<code>auth.hmac</code> with timestamp)</dd><dt>Status</dt><dd>Checked on 2026-11-29 with Runnel from <code>main</code> (<code>4883cb1</code>, contains S38d): <code>runnel validate</code> and calls to <code>runnel serve</code> with signatures from <code>openssl</code> – valid, wrong, missing, changed body, outdated timestamp, two <code>v1</code> signatures. Not run against the provider's service; headers and method per its documentation (as of 11/2026).</dd></dl>
+          <h2 id="prereq-en">Prerequisites</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>STRIPE_WEBHOOK_SECRET</code></td><td>Secret</td><td>The endpoint's <em>Signing secret</em> in the Stripe dashboard under <em>Developers → Webhooks</em> on the endpoint, complete with <code>whsec_</code> at the start.</td></tr></tbody></table></div>
+          <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
+          <h2 id="files-en">Files</h2>
+          {{snippet:../kochbuch/webhook-stripe/project.yaml|project.yaml}}
+          {{snippet:../kochbuch/webhook-stripe/triggers/stripe.yaml|triggers/stripe.yaml}}
+          {{snippet:../kochbuch/webhook-stripe/workflows/payment.workflow.yaml|workflows/payment.workflow.yaml}}
+          <p><code>payload: "{timestamp}.{body}"</code> reproduces the text Stripe signs; <code>timestamp: { key: t }</code> takes the time from the same header. The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server's clock with <code>401</code>. Within that time only TLS helps against replay.</p>
+          <h2 id="run-en">Running</h2><p>In the recipe folder (Bash):</p>
+          <pre><code class="lang-bash" data-caption="Bash">export STRIPE_WEBHOOK_SECRET=whsec_example
+runnel serve .        # in a second console
+
+body=&#x27;{&quot;id&quot;: &quot;evt_test&quot;, &quot;type&quot;: &quot;payment_intent.succeeded&quot;, &quot;data&quot;: {&quot;object&quot;: {&quot;id&quot;: &quot;pi_test&quot;, &quot;amount&quot;: 4990, &quot;currency&quot;: &quot;eur&quot;}}}&#x27;
+t=$(date +%s)
+sig=$(printf &#x27;%s&#x27; &quot;$t.$body&quot; | openssl dgst -sha256 -hmac &quot;$STRIPE_WEBHOOK_SECRET&quot; | sed &#x27;s/^.* //&#x27;)
+curl -X POST -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Stripe-Signature: t=$t,v1=$sig&quot; -d &quot;$body&quot; http://127.0.0.1:7301/hooks/stripe
+# with t from 10 minutes ago: 401 &quot;the signature timestamp is missing or outside 5m&quot;</code></pre>
+          <h2 id="adapt-en">Adapting</h2><ul><li><code>key: v1</code> reads the header as a list <code>t=…,v1=…</code>; while the secret is rolled, Stripe sends two <code>v1</code> signatures for a while – one matching is enough.</li><li>The event is in <code>request.body.type</code> (e.g. <code>payment_intent.succeeded</code>, <code>invoice.paid</code>), the object in <code>request.body.data.object</code>. Stripe retries deliveries without a <code>2xx</code> for up to three days; <code>request.body.id</code> identifies duplicates.</li><li>On the network the listener belongs behind TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> with a publicly trusted certificate, because the providers call from the internet and usually check it; <code>--triggers-tls auto</code> is enough for tests in your own network.</li></ul>
+          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/webhook-stripe">Sources on GitHub: <code>_src/kochbuch/webhook-stripe</code></a></p>
+          </article>
+      </div>
+    </div>

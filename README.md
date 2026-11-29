@@ -119,6 +119,10 @@ Rezept: Ordner unter `_src/kochbuch/` anlegen, Eintrag in `tools/kochbuch.py` er
 „Kochbuch“) und in die Tabelle auf `_src/guide-kochbuch.html` eintragen, dann `python3 tools/kochbuch.py` und
 `python3 tools/build.py`. Jede Seite nennt unter „Stand“, womit das Rezept geprüft ist.
 
+Die Rezepte „Webhook: …“ brauchen `auth.hmac` (Runnel-Schritt S38d). Sobald ein Release S38d enthält, in
+`tools/kochbuch.py` `S38D_SINCE` auf diese Version setzen und die Hinweise „ab dem nächsten Release“ in
+`_src/guide-kochbuch.html` (Abschnitt Webhooks) und `_src/guide-trigger.html` (Feld `auth`) anpassen.
+
 ## Entwicklerdoku
 
 Die Seiten unter `docs/` fassen die Anleitungen aus dem Runnel-Repository zusammen (`AGENTS.md`, `CONTRIBUTING.md`,

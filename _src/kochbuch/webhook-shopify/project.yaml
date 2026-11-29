@@ -1,0 +1,5 @@
+kind: Project
+apiVersion: runnel/v1
+name: webhook-shopify
+description: Receives signed webhooks from Shopify
+secretStore: env                   # SHOPIFY_WEBHOOK_SECRET from an environment variable
