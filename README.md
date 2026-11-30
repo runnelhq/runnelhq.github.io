@@ -121,9 +121,6 @@ Rezept: Ordner unter `_src/kochbuch/` anlegen, Eintrag in `tools/kochbuch.py` er
 geprüft wird mit dem jeweils neuesten Release (Satz in den Grundlagen von `_src/guide-kochbuch.html`). Die Website
 nennt keine Versionen von Runnel, Plugins und SDKs im Text; nur die Referenz zeigt, aus welchem Release sie stammt.
 
-Die Rezepte „Webhook: …“ brauchen `auth.hmac`. Sobald ein Release es enthält, in `tools/kochbuch.py`
-`HMAC_RELEASED = True` setzen und die Hinweise „mit dem nächsten Release“ in
-`_src/guide-kochbuch.html` (Abschnitt Webhooks) und `_src/guide-trigger.html` (Feld `auth`) anpassen.
 
 ## Entwicklerdoku
 

@@ -167,10 +167,8 @@ R += [
   check=(FAKER_DE,FAKER_EN)),
 ]
 # --- Webhooks mit Signatur (auth.hmac) ---
-# True, sobald ein Runnel-Release auth.hmac enthält; bis dahin zeigen die Rezepte einen Hinweis (ohne Version).
-HMAC_RELEASED = False
-HOOK_CALLOUT=(('Kein Anbieter fest eingebaut','Die Werte unten folgen der Dokumentation des Anbieters; Runnel hat keinen Anbieter fest eingebaut – <code>auth.hmac</code> ist ein allgemeines Verfahren, das Rezept zeigt nur die passenden Einstellungen.'+('' if HMAC_RELEASED else ' <strong>Noch in keinem Release:</strong> <code>auth.hmac</code> kommt mit dem nächsten Release von Runnel; bis dahin meldet <code>runnel validate</code> die Trigger-Datei als fehlerhaft.')),
-              ('No provider built in','The values below follow the provider\'s documentation; Runnel has no provider built in – <code>auth.hmac</code> is a generic method, the recipe only shows the matching settings.'+('' if HMAC_RELEASED else ' <strong>Not yet in a release:</strong> <code>auth.hmac</code> comes with the next Runnel release; until then <code>runnel validate</code> reports the trigger file as invalid.')))
+HOOK_CALLOUT=(('Kein Anbieter fest eingebaut','Die Werte unten folgen der Dokumentation des Anbieters; Runnel hat keinen Anbieter fest eingebaut – <code>auth.hmac</code> ist ein allgemeines Verfahren, das Rezept zeigt nur die passenden Einstellungen.'),
+              ('No provider built in','The values below follow the provider\'s documentation; Runnel has no provider built in – <code>auth.hmac</code> is a generic method, the recipe only shows the matching settings.'))
 HOOK_CHECK=('<code>runnel validate</code> und Aufrufe an <code>runnel serve</code> mit Signaturen aus <code>openssl</code> – gültig, falsch, fehlend, verändertes Body'+'{extra_de}'+'. Nicht gegen den Dienst des Anbieters ausgeführt; Header und Verfahren nach dessen Dokumentation (Stand 11/2026).',
             '<code>runnel validate</code> and calls to <code>runnel serve</code> with signatures from <code>openssl</code> – valid, wrong, missing, changed body'+'{extra_en}'+'. Not run against the provider\'s service; headers and method per its documentation (as of 11/2026).')
 def hook_check(de='',en=''): return (HOOK_CHECK[0].replace('{extra_de}',de),HOOK_CHECK[1].replace('{extra_en}',en))

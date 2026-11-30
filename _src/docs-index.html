@@ -61,12 +61,12 @@ bin/runnel serve examples/hello   # Editor unter http://127.0.0.1:7300</code></p
               <tr><td>Formatieren</td><td><code>make fmt</code> oder <code>golangci-lint fmt ./...</code></td></tr>
               <tr><td>Fuzzing</td><td><code>make fuzz FUZZTIME=1m</code></td></tr>
               <tr><td>Benchmarks</td><td><code>make bench</code></td></tr>
-              <tr><td>Editor</td><td><code>make web</code> (Build) · <code>make e2e</code> (Playwright) · in <code>web/</code>: <code>npm run dev</code>, <code>npm run typecheck</code></td></tr>
+              <tr><td>Editor</td><td><code>make web</code> (Build) · <code>make e2e</code> (Playwright) · <code>make lint-web</code> (Oxlint) · in <code>web/</code>: <code>npm run dev</code>, <code>npm run typecheck</code>, <code>npm run lint</code></td></tr>
               <tr><td>Golden-Dateien neu erzeugen</td><td><code>go test ./internal/&lt;paket&gt; -update</code> – nur das betroffene Paket, nie <code>./... -update</code>; danach den Diff prüfen</td></tr>
               <tr><td>Ausprobieren</td><td><code>bin/runnel catalog core.log</code> · <code>bin/runnel schema trigger</code> · <code>bin/runnel triggers examples/hello</code> · <code>bin/runnel run examples/pipelines/pipelines/numbers.pipeline.yaml</code></td></tr>
             </tbody>
           </table></div>
-          <p><strong>Vor jedem Push</strong> müssen <code>make lint</code> und <code>make test</code> grün sein; bei Änderungen am Editor zusätzlich <code>npm run typecheck</code> und die betroffenen Playwright-Tests.</p>
+          <p><strong>Vor jedem Push</strong> müssen <code>make lint</code> und <code>make test</code> grün sein; bei Änderungen am Editor zusätzlich <code>npm run typecheck</code>, <code>npm run lint</code> und die betroffenen Playwright-Tests.</p>
 
           <h2 id="struktur">Projektstruktur</h2>
           <p>Die wichtigsten Pfade; die vollständige Tabelle steht in <a href="https://github.com/runnelhq/runnel/blob/main/AGENTS.md#struktur">AGENTS.md</a>.</p>
@@ -76,6 +76,9 @@ bin/runnel serve examples/hello   # Editor unter http://127.0.0.1:7300</code></p
               <tr><td><code>cmd/runnel/</code></td><td>Einstiegspunkt, Signalbehandlung</td></tr>
               <tr><td><code>internal/cli/</code></td><td>Befehle <code>version</code>, <code>init</code>, <code>validate</code>, <code>run</code>, <code>runs</code>, <code>catalog</code>, <code>schema</code>, <code>serve</code>, <code>health</code>, <code>triggers</code>, <code>service</code>, <code>plugins</code>, <code>secret</code></td></tr>
               <tr><td><code>internal/model/</code></td><td>Dateiformate (Workflow, Pipeline, Project, Environment, Trigger, Connection, Plugin), Laden, Prüfung, Namensräume</td></tr>
+              <tr><td><code>internal/check/</code></td><td>Statische Prüfungen ohne Lauf für <code>validate</code>, Editor und Trigger</td></tr>
+              <tr><td><code>internal/yamledit/</code></td><td>Dateien für den Editor zeilengenau ändern, Kommentare bleiben</td></tr>
+              <tr><td><code>internal/stepdata/</code></td><td>Daten je Schritt und Ergebnis der Links des letzten Laufs aus dem Editor, Kontext zum Ausprobieren von Ausdrücken</td></tr>
               <tr><td><code>internal/expr/</code></td><td>Ausdrücke <code>{{ … }}</code> (expr-lang), Funktionsbibliothek</td></tr>
               <tr><td><code>internal/schema/</code></td><td>JSON Schema aus Konfigurations-Structs und Dateiformaten (ADR 0014)</td></tr>
               <tr><td><code>internal/engine/workflow/</code>, <code>…/pipeline/</code></td><td>Workflow-Engine (Parallelität, Join, Timeouts) und Pipeline-Engine (Goroutine je Transform, Batches)</td></tr>
@@ -208,12 +211,12 @@ bin/runnel serve examples/hello   # editor at http://127.0.0.1:7300</code></pre>
               <tr><td>Format</td><td><code>make fmt</code> or <code>golangci-lint fmt ./...</code></td></tr>
               <tr><td>Fuzzing</td><td><code>make fuzz FUZZTIME=1m</code></td></tr>
               <tr><td>Benchmarks</td><td><code>make bench</code></td></tr>
-              <tr><td>Editor</td><td><code>make web</code> (build) · <code>make e2e</code> (Playwright) · in <code>web/</code>: <code>npm run dev</code>, <code>npm run typecheck</code></td></tr>
+              <tr><td>Editor</td><td><code>make web</code> (build) · <code>make e2e</code> (Playwright) · <code>make lint-web</code> (Oxlint) · in <code>web/</code>: <code>npm run dev</code>, <code>npm run typecheck</code>, <code>npm run lint</code></td></tr>
               <tr><td>Regenerate golden files</td><td><code>go test ./internal/&lt;package&gt; -update</code> – only the affected package, never <code>./... -update</code>; then review the diff</td></tr>
               <tr><td>Try it out</td><td><code>bin/runnel catalog core.log</code> · <code>bin/runnel schema trigger</code> · <code>bin/runnel triggers examples/hello</code> · <code>bin/runnel run examples/pipelines/pipelines/numbers.pipeline.yaml</code></td></tr>
             </tbody>
           </table></div>
-          <p><strong>Before every push</strong> <code>make lint</code> and <code>make test</code> must pass; for editor changes also <code>npm run typecheck</code> and the affected Playwright tests.</p>
+          <p><strong>Before every push</strong> <code>make lint</code> and <code>make test</code> must pass; for editor changes also <code>npm run typecheck</code>, <code>npm run lint</code> and the affected Playwright tests.</p>
 
           <h2 id="structure">Project structure</h2>
           <p>The most important paths; the full table is in <a href="https://github.com/runnelhq/runnel/blob/main/AGENTS.md#struktur">AGENTS.md</a>.</p>
@@ -223,6 +226,9 @@ bin/runnel serve examples/hello   # editor at http://127.0.0.1:7300</code></pre>
               <tr><td><code>cmd/runnel/</code></td><td>Entry point, signal handling</td></tr>
               <tr><td><code>internal/cli/</code></td><td>Commands <code>version</code>, <code>init</code>, <code>validate</code>, <code>run</code>, <code>runs</code>, <code>catalog</code>, <code>schema</code>, <code>serve</code>, <code>health</code>, <code>triggers</code>, <code>service</code>, <code>plugins</code>, <code>secret</code></td></tr>
               <tr><td><code>internal/model/</code></td><td>File formats (workflow, pipeline, project, environment, trigger, connection, plugin), loading, checks, namespaces</td></tr>
+              <tr><td><code>internal/check/</code></td><td>Static checks without a run for <code>validate</code>, editor and triggers</td></tr>
+              <tr><td><code>internal/yamledit/</code></td><td>Change files for the editor line by line, comments stay</td></tr>
+              <tr><td><code>internal/stepdata/</code></td><td>Data per step and link results of the editor's last run, context for trying expressions</td></tr>
               <tr><td><code>internal/expr/</code></td><td>Expressions <code>{{ … }}</code> (expr-lang), function library</td></tr>
               <tr><td><code>internal/schema/</code></td><td>JSON Schema from configuration structs and file formats (ADR 0014)</td></tr>
               <tr><td><code>internal/engine/workflow/</code>, <code>…/pipeline/</code></td><td>Workflow engine (parallelism, join, timeouts) and pipeline engine (one goroutine per transform, batches)</td></tr>

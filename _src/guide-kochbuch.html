@@ -117,7 +117,7 @@ with:
           <p>Was bei anderen Werkzeugen ein fertiger Knoten ist, ist in Runnel ein kleiner Workflow mit <strong>Parametern</strong> und <strong>Outputs</strong>, z. B. <code>create-contact.workflow.yaml</code> mit dem Parameter <code>EMAIL</code> und dem Output <code>ID</code>. Andere Workflows rufen ihn mit <code>core.run-workflow</code> auf und lesen das Ergebnis aus <code>results.&lt;id&gt;.output</code>. So bleibt die Anbindung an einer Stelle, und sie lässt sich einzeln testen: <code>runnel run --param EMAIL=… workflows/create-contact.workflow.yaml</code>.</p>
 
           <h2 id="webhooks">Webhooks mit Signatur</h2>
-          <p>Viele Dienste melden Ereignisse per Webhook und signieren dabei das Body mit einem gemeinsamen Secret (HMAC). Ein HTTP-Trigger prüft das mit <code>auth.hmac</code>, <span class="soon">mit dem nächsten Release</span>. Die Felder sind nach dem Verfahren benannt, nicht nach Anbietern – Runnel hat keinen Anbieter fest eingebaut; die Rezepte zeigen die Werte nach der Dokumentation der Anbieter.</p>
+          <p>Viele Dienste melden Ereignisse per Webhook und signieren dabei das Body mit einem gemeinsamen Secret (HMAC). Ein HTTP-Trigger prüft das mit <code>auth.hmac</code>. Die Felder sind nach dem Verfahren benannt, nicht nach Anbietern – Runnel hat keinen Anbieter fest eingebaut; die Rezepte zeigen die Werte nach der Dokumentation der Anbieter.</p>
 <pre><code class="lang-yaml" data-caption="auth.hmac">auth:
   hmac:
     secret: ${secret:NAME}             # Pflicht; nur ${secret:…} oder ${env:…}
@@ -249,7 +249,7 @@ with:
           <p>What other tools ship as a ready-made node is a small workflow with <strong>parameters</strong> and <strong>outputs</strong> in Runnel, e.g. <code>create-contact.workflow.yaml</code> with the parameter <code>EMAIL</code> and the output <code>ID</code>. Other workflows call it with <code>core.run-workflow</code> and read the result from <code>results.&lt;id&gt;.output</code>. The integration stays in one place and can be tested on its own: <code>runnel run --param EMAIL=… workflows/create-contact.workflow.yaml</code>.</p>
 
           <h2 id="webhooks-en">Webhooks with signature</h2>
-          <p>Many services report events by webhook and sign the body with a shared secret (HMAC). An HTTP trigger checks this with <code>auth.hmac</code>, <span class="soon">with the next release</span>. The fields are named after the method, not after providers – Runnel has no provider built in; the recipes show the values per the providers' documentation.</p>
+          <p>Many services report events by webhook and sign the body with a shared secret (HMAC). An HTTP trigger checks this with <code>auth.hmac</code>. The fields are named after the method, not after providers – Runnel has no provider built in; the recipes show the values per the providers' documentation.</p>
 <pre><code class="lang-yaml" data-caption="auth.hmac">auth:
   hmac:
     secret: ${secret:NAME}             # required; only ${secret:…} or ${env:…}
