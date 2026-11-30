@@ -30,7 +30,7 @@ window.RUNNEL_I18N = {
     "m.run.title": "Run once",
     "m.run.text": "For Task Scheduler, CI and scripts. The exit code is the result; Ctrl+C cancels cleanly.",
     "m.serve.title": "Editor and server",
-    "m.serve.text": "Browser-based editor at 127.0.0.1:7300 – build, check, start and watch live. Triggers run along.",
+    "m.serve.text": "Browser-based editor at 127.0.0.1:7300 – build, check, start and watch live, see input and output per step. Triggers run along.",
     "m.service.title": "Windows service",
     "m.service.text": "Continuous operation without a logged-on user – with restart on failure, log file and Event Log.",
     "m.runs.title": "Look up runs",

@@ -94,23 +94,23 @@
           <article class="prose" data-lang-block="de" lang="de">
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
           <h1>Webhook: Slack</h1>
-          <p class="docs-lead">Ereignisse einer Slack-App empfangen, z. B. wenn jemand die App in einem Kanal erwähnt – nur mit gültiger und aktueller Signatur. Beim Einrichten der Adresse beantwortet der Workflow Slacks Prüfanfrage.</p><div class="callout"><strong>Signaturen prüfen ab dem nächsten Release nach <code>v0.1.0-alpha.15</code></strong><p><code>auth.hmac</code> am HTTP-Trigger gibt es ab dem nächsten Release nach <code>v0.1.0-alpha.15</code> (Schritt S38d). Die Werte unten folgen der Dokumentation des Anbieters; Runnel hat keinen Anbieter fest eingebaut – das Verfahren ist allgemein, die Rezepte zeigen nur die passenden Einstellungen.</p></div>
-          <dl class="recipe-meta"><dt>Verfahren</dt><dd><a href="https://api.slack.com/authentication/verifying-requests-from-slack">Slack: Verifying requests</a>: HMAC-SHA256 über <code>v0:&lt;Zeitstempel&gt;:&lt;Body&gt;</code>, hexadezimal in <code>X-Slack-Signature</code> mit <code>v0=</code> davor, Zeit in <code>X-Slack-Request-Timestamp</code></dd><dt>Anmeldung</dt><dd>Signing Secret der App (<code>auth.hmac</code> mit Zeitstempel)</dd><dt>Stand</dt><dd>Geprüft am 29.11.2026 mit Runnel aus <code>main</code> (<code>4883cb1</code>, enthält S38d): <code>runnel validate</code> und Aufrufe an <code>runnel serve</code> mit Signaturen aus <code>openssl</code> – gültig, falsch, fehlend, verändertes Body, veralteter bzw. fehlender Zeitstempel, Prüfanfrage <code>url_verification</code>. Nicht gegen den Dienst des Anbieters ausgeführt; Header und Verfahren nach dessen Dokumentation (Stand 11/2026).</dd></dl>
+          <p class="docs-lead">Ereignisse einer Slack-App empfangen, z. B. wenn jemand die App in einem Kanal erwähnt – nur mit gültiger und aktueller Signatur. Beim Einrichten der Adresse beantwortet der Workflow Slacks Prüfanfrage.</p><div class="callout"><strong>Kein Anbieter fest eingebaut</strong><p>Die Werte unten folgen der Dokumentation des Anbieters; Runnel hat keinen Anbieter fest eingebaut – <code>auth.hmac</code> ist ein allgemeines Verfahren, das Rezept zeigt nur die passenden Einstellungen. <strong>Noch in keinem Release:</strong> <code>auth.hmac</code> kommt mit dem nächsten Release von Runnel; bis dahin meldet <code>runnel validate</code> die Trigger-Datei als fehlerhaft.</p></div>
+          <dl class="recipe-meta"><dt>Verfahren</dt><dd><a href="https://api.slack.com/authentication/verifying-requests-from-slack">Slack: Verifying requests</a>: HMAC-SHA256 über <code>v0:&lt;Zeitstempel&gt;:&lt;Body&gt;</code>, hexadezimal in <code>X-Slack-Signature</code> mit <code>v0=</code> davor, Zeit in <code>X-Slack-Request-Timestamp</code></dd><dt>Anmeldung</dt><dd>Signing Secret der App (<code>auth.hmac</code> mit Zeitstempel)</dd><dt>Stand</dt><dd><code>runnel validate</code> und Aufrufe an <code>runnel serve</code> mit Signaturen aus <code>openssl</code> – gültig, falsch, fehlend, verändertes Body, veralteter bzw. fehlender Zeitstempel, Prüfanfrage <code>url_verification</code>. Nicht gegen den Dienst des Anbieters ausgeführt; Header und Verfahren nach dessen Dokumentation (Stand 11/2026).</dd></dl>
           <h2 id="prereq">Voraussetzungen</h2>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>SLACK_SIGNING_SECRET</code></td><td>Secret</td><td>Das <em>Signing Secret</em> der App unter <em>api.slack.com/apps → App → Basic Information → App Credentials</em>; die Adresse des Triggers kommt unter <em>Event Subscriptions</em> als <em>Request URL</em> hinein.</td></tr></tbody></table></div>
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-343"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-343"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-359"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-359"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: webhook-slack
 <span class="tok-t">description</span>: Receives signed events from a Slack app
 <span class="tok-t">secretStore</span>: env                   <span class="tok-c"># SLACK_SIGNING_SECRET from an environment variable</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>triggers/slack.yaml</span><button class="copy-btn" type="button" data-copy-from="code-344"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-344"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
+  <div class="code-head"><span>triggers/slack.yaml</span><button class="copy-btn" type="button" data-copy-from="code-360"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-360"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
 <span class="tok-c"># and sends X-Slack-Signature: v0=&lt;hex&gt; and X-Slack-Request-Timestamp. Requests older than</span>
 <span class="tok-c"># maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
 <span class="tok-c"># response: run, because Slack expects the challenge back when the URL is set up.</span>
@@ -135,8 +135,8 @@
         <span class="tok-t">header</span>: X-Slack-Request-Timestamp</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/event.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-345"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-345"><code class="lang-yaml"><span class="tok-c"># Started by triggers/slack.yaml. When the Request URL is set up, Slack sends</span>
+  <div class="code-head"><span>workflows/event.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-361"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-361"><code class="lang-yaml"><span class="tok-c"># Started by triggers/slack.yaml. When the Request URL is set up, Slack sends</span>
 <span class="tok-c"># type url_verification and expects the challenge back; otherwise it gets 200 at once</span>
 <span class="tok-c"># and the workflow goes on with the event (event.type, e.g. app_mention).</span>
 <span class="tok-t">kind</span>: Workflow
@@ -166,8 +166,8 @@
           <p><code>response: run</code> mit <code>history: errors</code> (Standard dafür): Erfolgreiche Läufe bleiben nicht in der Run-Historie; für Tests <code>history: all</code> setzen. <code>payload: "v0:{timestamp}:{body}"</code> bildet den Text nach, den Slack signiert. Der Zeitstempel ist Teil der Signatur: Aufrufe, die mehr als <code>maxAge</code> (Standard 5 Minuten) von der Uhr des Servers abweichen, lehnt Runnel mit <code>401</code> ab. Innerhalb dieser Zeit hilft gegen Wiederholung nur TLS.</p>
           <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-349"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-349"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-365"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-365"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret
 runnel serve .        <span class="tok-c"># in a second console</span>
 
 body='{<span class="tok-s">"type"</span>: <span class="tok-s">"event_callback"</span>, <span class="tok-s">"event"</span>: {<span class="tok-s">"type"</span>: <span class="tok-s">"app_mention"</span>, <span class="tok-s">"user"</span>: <span class="tok-s">"U123"</span>, <span class="tok-s">"channel"</span>: <span class="tok-s">"C456"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"import status?"</span>}}'
@@ -184,23 +184,23 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <article class="prose" data-lang-block="en" hidden lang="en">
           <p class="docs-eyebrow">User guide · Cookbook</p>
           <h1>Webhook: Slack</h1>
-          <p class="docs-lead">Receive events of a Slack app, e.g. when someone mentions the app in a channel – only with a valid and recent signature. When the address is set up, the workflow answers Slack's check request.</p><div class="callout"><strong>Checking signatures from the next release after <code>v0.1.0-alpha.15</code></strong><p><code>auth.hmac</code> on the HTTP trigger is available from the next release after <code>v0.1.0-alpha.15</code> (step S38d). The values below follow the provider's documentation; Runnel has no provider built in – the method is generic, the recipes only show the matching settings.</p></div>
-          <dl class="recipe-meta"><dt>Method</dt><dd><a href="https://api.slack.com/authentication/verifying-requests-from-slack">Slack: Verifying requests</a>: HMAC-SHA256 over <code>v0:&lt;timestamp&gt;:&lt;body&gt;</code>, hexadecimal in <code>X-Slack-Signature</code> with <code>v0=</code> in front, time in <code>X-Slack-Request-Timestamp</code></dd><dt>Sign-in</dt><dd>App signing secret (<code>auth.hmac</code> with timestamp)</dd><dt>Status</dt><dd>Checked on 2026-11-29 with Runnel from <code>main</code> (<code>4883cb1</code>, contains S38d): <code>runnel validate</code> and calls to <code>runnel serve</code> with signatures from <code>openssl</code> – valid, wrong, missing, changed body, outdated or missing timestamp, check request <code>url_verification</code>. Not run against the provider's service; headers and method per its documentation (as of 11/2026).</dd></dl>
+          <p class="docs-lead">Receive events of a Slack app, e.g. when someone mentions the app in a channel – only with a valid and recent signature. When the address is set up, the workflow answers Slack's check request.</p><div class="callout"><strong>No provider built in</strong><p>The values below follow the provider's documentation; Runnel has no provider built in – <code>auth.hmac</code> is a generic method, the recipe only shows the matching settings. <strong>Not yet in a release:</strong> <code>auth.hmac</code> comes with the next Runnel release; until then <code>runnel validate</code> reports the trigger file as invalid.</p></div>
+          <dl class="recipe-meta"><dt>Method</dt><dd><a href="https://api.slack.com/authentication/verifying-requests-from-slack">Slack: Verifying requests</a>: HMAC-SHA256 over <code>v0:&lt;timestamp&gt;:&lt;body&gt;</code>, hexadecimal in <code>X-Slack-Signature</code> with <code>v0=</code> in front, time in <code>X-Slack-Request-Timestamp</code></dd><dt>Sign-in</dt><dd>App signing secret (<code>auth.hmac</code> with timestamp)</dd><dt>Status</dt><dd><code>runnel validate</code> and calls to <code>runnel serve</code> with signatures from <code>openssl</code> – valid, wrong, missing, changed body, outdated or missing timestamp, check request <code>url_verification</code>. Not run against the provider's service; headers and method per its documentation (as of 11/2026).</dd></dl>
           <h2 id="prereq-en">Prerequisites</h2>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SLACK_SIGNING_SECRET</code></td><td>Secret</td><td>The app's <em>Signing Secret</em> under <em>api.slack.com/apps → app → Basic Information → App Credentials</em>; the trigger's address goes under <em>Event Subscriptions</em> as <em>Request URL</em>.</td></tr></tbody></table></div>
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-346"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-346"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-362"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-362"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: webhook-slack
 <span class="tok-t">description</span>: Receives signed events from a Slack app
 <span class="tok-t">secretStore</span>: env                   <span class="tok-c"># SLACK_SIGNING_SECRET from an environment variable</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>triggers/slack.yaml</span><button class="copy-btn" type="button" data-copy-from="code-347"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-347"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
+  <div class="code-head"><span>triggers/slack.yaml</span><button class="copy-btn" type="button" data-copy-from="code-363"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-363"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
 <span class="tok-c"># and sends X-Slack-Signature: v0=&lt;hex&gt; and X-Slack-Request-Timestamp. Requests older than</span>
 <span class="tok-c"># maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
 <span class="tok-c"># response: run, because Slack expects the challenge back when the URL is set up.</span>
@@ -225,8 +225,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
         <span class="tok-t">header</span>: X-Slack-Request-Timestamp</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/event.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-348"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-348"><code class="lang-yaml"><span class="tok-c"># Started by triggers/slack.yaml. When the Request URL is set up, Slack sends</span>
+  <div class="code-head"><span>workflows/event.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-364"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-364"><code class="lang-yaml"><span class="tok-c"># Started by triggers/slack.yaml. When the Request URL is set up, Slack sends</span>
 <span class="tok-c"># type url_verification and expects the challenge back; otherwise it gets 200 at once</span>
 <span class="tok-c"># and the workflow goes on with the event (event.type, e.g. app_mention).</span>
 <span class="tok-t">kind</span>: Workflow
@@ -256,8 +256,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <p><code>response: run</code> with <code>history: errors</code> (its default): successful runs do not stay in the run history; set <code>history: all</code> for tests. <code>payload: "v0:{timestamp}:{body}"</code> reproduces the text Slack signs. The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server's clock with <code>401</code>. Within that time only TLS helps against replay.</p>
           <h2 id="run-en">Running</h2><p>In the recipe folder (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-350"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-350"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-366"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-366"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret
 runnel serve .        <span class="tok-c"># in a second console</span>
 
 body='{<span class="tok-s">"type"</span>: <span class="tok-s">"event_callback"</span>, <span class="tok-s">"event"</span>: {<span class="tok-s">"type"</span>: <span class="tok-s">"app_mention"</span>, <span class="tok-s">"user"</span>: <span class="tok-s">"U123"</span>, <span class="tok-s">"channel"</span>: <span class="tok-s">"C456"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"import status?"</span>}}'

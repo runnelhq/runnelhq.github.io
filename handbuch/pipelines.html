@@ -100,8 +100,8 @@
           <h2 id="beispiel">Beispiel</h2>
           <p>Liest eine CSV-Datei im deutschen Format, wandelt Kundennummer und Umsatz in Zahlen um, behält aktive Kunden, benennt die Felder für ein CRM um und schreibt das Ergebnis. Zeilen mit ungültigen Werten gehen über den Fehler-Link in eine eigene Datei, statt die Pipeline anzuhalten.</p>
           <div class="code">
-  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-375"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-375"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
+  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-391"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-391"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: customers
 <span class="tok-t">parameters</span>:
@@ -151,8 +151,8 @@
   - { <span class="tok-t">from</span>: map, <span class="tok-t">to</span>: write }</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>Ausgabe von runnel run</span><button class="copy-btn" type="button" data-copy-from="code-377"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-377"><code class="lang-bash">INFO  [types] read 4, written 3, errors 1 in 0s
+  <div class="code-head"><span>Ausgabe von runnel run</span><button class="copy-btn" type="button" data-copy-from="code-393"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-393"><code class="lang-bash">INFO  [types] read 4, written 3, errors 1 in 0s
 INFO  [active] kept 2 of 3 records, dropped 1
 INFO  [rejected] wrote 1 row to out/customers-rejected.csv
 INFO  [write] wrote 2 rows to out/customers-crm.csv
@@ -240,8 +240,8 @@ INFO  pipeline <span class="tok-s">"customers"</span> succeeded in 1ms</code></p
           <h2 id="example">Example</h2>
           <p>Reads a CSV file in German format, converts customer number and revenue into numbers, keeps active customers, renames the fields for a CRM and writes the result. Rows with invalid values go over the error link into a separate file instead of stopping the pipeline.</p>
           <div class="code">
-  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-376"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-376"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
+  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-392"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-392"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: customers
 <span class="tok-t">parameters</span>:
@@ -291,8 +291,8 @@ INFO  pipeline <span class="tok-s">"customers"</span> succeeded in 1ms</code></p
   - { <span class="tok-t">from</span>: map, <span class="tok-t">to</span>: write }</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>Output of runnel run</span><button class="copy-btn" type="button" data-copy-from="code-378"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-378"><code class="lang-bash">INFO  [types] read 4, written 3, errors 1 in 0s
+  <div class="code-head"><span>Output of runnel run</span><button class="copy-btn" type="button" data-copy-from="code-394"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-394"><code class="lang-bash">INFO  [types] read 4, written 3, errors 1 in 0s
 INFO  [active] kept 2 of 3 records, dropped 1
 INFO  [rejected] wrote 1 row to out/customers-rejected.csv
 INFO  [write] wrote 2 rows to out/customers-crm.csv

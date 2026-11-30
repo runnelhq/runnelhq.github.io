@@ -145,7 +145,7 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
             <li><code>runnel secret missing</code> zeigt je Environment Quelle, Stand und Fundstelle und endet mit Exit-Code 1, wenn etwas fehlt – passend als Prüfung vor dem Start.</li>
             <li><strong>Windows-Dienst:</strong> Er hat einen eigenen Store in <code>%ProgramData%\runnel\secrets</code> (DPAPI des Rechners, nur für Administratoren und SYSTEM); <code>runnel secret set … --service</code> in einer Konsole „als Administrator“. <code>runnel service install</code> gibt dem Dienstkonto Lesezugriff.</li>
             <li>Ein Secret ist eine Datei, z. B. ein privater Schlüssel: <code>--from-file</code>; Binärdateien wie PFX mit <code>--base64</code>.</li>
-            <li>Im Editor zeigen Secret-Felder je Environment, ob das Secret gesetzt ist; setzen lässt es sich dort noch nicht.</li>
+            <li>Im Editor zeigt jedes Secret-Feld je Environment, woher der Wert kommt; für den lokalen Store gibt es „Set value…“, „Replace value…“ und „Delete value“. Der Dialog zeigt den Wert nie, auch nicht beim Tippen. Das Formular von <code>project.yaml</code> listet im Abschnitt „Secrets“ alle Secrets mit ihrem Stand – auch fehlende und nicht mehr genutzte Werte. Beim Windows-Dienst setzt ein Administrator die Werte mit <code>runnel secret set … --service</code>.</li>
           </ul>
 
           <h2 id="connections">Connections</h2>
@@ -162,7 +162,7 @@ with:
   password: ${secret:ERP_PASSWORD}</code></pre>
           <p>Alle Felder jedes Typs – auch <code>sftp</code>, <code>ftps</code> und <code>ftp</code> für die Actions <code>transfer.*</code> – stehen in der Referenz unter <a href="bausteine.html#connections-de">Connection-Typen</a>.</p>
           <p><strong>Weitere Typen</strong> bringen <a href="plugins.html">Plugins</a> mit, z. B. <code>ldap</code> für Active Directory; sie werden geprüft und im Editor bearbeitet wie die eingebauten.</p>
-          <p><strong>Im Editor</strong> öffnen Connections als Formular mit den Feldern ihres Typs (umschaltbar auf YAML). „Test connection“ prüft eine Connection für das gewählte Environment; Secret-Felder zeigen je Environment, ob das Secret gesetzt ist. Neue Connections legt „New → Connection“ an.</p>
+          <p><strong>Im Editor</strong> öffnen Connections als Formular mit den Feldern ihres Typs (umschaltbar auf YAML). „Test connection“ prüft eine Connection für das gewählte Environment; Secret-Felder zeigen je Environment, ob das Secret gesetzt ist, und setzen Werte im lokalen Store. „?“ neben dem Typ (oder F1) öffnet die Hilfe des Connection-Typs mit Feldern, Fehlern, Test und Beispiel. Neue Connections legt „New → Connection“ an.</p>
           <h3>SQLite (<code>sqlite</code>)</h3>
           <div class="table-scroll"><table class="doc-table">
             <tbody>
@@ -345,7 +345,7 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
             <li><code>runnel secret missing</code> shows source, state and location per environment and exits with code 1 if something is missing – a good check before starting.</li>
             <li><strong>Windows service:</strong> it has its own store in <code>%ProgramData%\runnel\secrets</code> (machine DPAPI, administrators and SYSTEM only); <code>runnel secret set … --service</code> in a console “as administrator”. <code>runnel service install</code> gives the service account read access.</li>
             <li>A secret that is a file, e.g. a private key: <code>--from-file</code>; binary files such as PFX with <code>--base64</code>.</li>
-            <li>In the editor, secret fields show per environment whether the secret is set; it cannot be set there yet.</li>
+            <li>In the editor every secret field shows per environment where the value comes from; for the local store there are “Set value…”, “Replace value…” and “Delete value”. The dialog never shows the value, not even while typing. The form of <code>project.yaml</code> lists all secrets with their state in its “Secrets” section – including missing values and values no longer used. With the Windows service an administrator sets the values with <code>runnel secret set … --service</code>.</li>
           </ul>
 
           <h2 id="connections-en">Connections</h2>
@@ -362,7 +362,7 @@ with:
   password: ${secret:ERP_PASSWORD}</code></pre>
           <p>All fields of every type – including <code>sftp</code>, <code>ftps</code> and <code>ftp</code> for the <code>transfer.*</code> actions – are listed in the reference under <a href="bausteine.html#connections-en">Connection types</a>.</p>
           <p><strong>More types</strong> come with <a href="plugins.html">plugins</a>, e.g. <code>ldap</code> for Active Directory; they are checked and edited in the editor like the built-in ones.</p>
-          <p><strong>In the editor</strong> connections open as a form with the fields of their type (switchable to YAML). “Test connection” checks a connection for the selected environment; secret fields show per environment whether the secret is set. “New → Connection” creates new ones.</p>
+          <p><strong>In the editor</strong> connections open as a form with the fields of their type (switchable to YAML). “Test connection” checks a connection for the selected environment; secret fields show per environment whether the secret is set and set values in the local store. “?” next to the type (or F1) opens the help of the connection type with fields, errors, test and example. “New → Connection” creates new ones.</p>
           <h3>SQLite (<code>sqlite</code>)</h3>
           <div class="table-scroll"><table class="doc-table">
             <tbody>
