@@ -96,7 +96,7 @@
           <p class="docs-eyebrow">Handbuch</p>
           <h1>Runnel benutzen</h1>
           <p class="docs-lead">Dieses Handbuch richtet sich an alle, die Runnel installieren, Workflows und Pipelines bauen und betreiben. Es beschreibt den Stand der Vorabversion – einige Funktionen kommen erst noch, sie sind entsprechend markiert.</p>
-          <p class="docs-source">Stand: Runnel <code>v0.1.0-alpha.13</code> vom 27.11.2026; Plugins nach <a href="https://github.com/runnelhq/sdk-go">sdk-go</a> v0.3.0, <a href="https://github.com/runnelhq/plugin-iban">plugin-iban</a> v0.3.0, <a href="https://github.com/runnelhq/plugin-ldap">plugin-ldap</a> v0.1.0, <a href="https://github.com/runnelhq/sdk-rust">sdk-rust</a> v0.2.0 und <a href="https://github.com/runnelhq/plugin-faker">plugin-faker</a> v0.2.0. Grundlage sind <a href="https://github.com/runnelhq/runnel#verwendung">README</a>, <a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md">Konzept</a> und die Beispiele unter <a href="https://github.com/runnelhq/runnel/tree/main/examples"><code>examples/</code></a>. Die Referenzen zu Bausteinen und Ausdrücken sind direkt aus dem Programm erzeugt.</p>
+          <p class="docs-source">Das Handbuch beschreibt das jeweils neueste <a href="https://github.com/runnelhq/runnel/releases">Release</a>; Plugins und SDKs haben eigene Releases in ihren Repositorys. Grundlage sind <a href="https://github.com/runnelhq/runnel#verwendung">README</a>, <a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md">Konzept</a> und die Beispiele unter <a href="https://github.com/runnelhq/runnel/tree/main/examples"><code>examples/</code></a>. Die Referenzen zu Bausteinen und Ausdrücken sind direkt aus dem Programm erzeugt.</p>
 
           <div class="callout">
             <strong>Vorabversion</strong>
@@ -120,8 +120,8 @@
 
           <h2 id="aufbau">Aufbau eines Projekts</h2>
 <div class="code">
-  <div class="code-head"><span>D:\flows</span><button class="copy-btn" type="button" data-copy-from="code-215"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-215"><code class="lang-bash">D:\flows\
+  <div class="code-head"><span>D:\flows</span><button class="copy-btn" type="button" data-copy-from="code-231"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-231"><code class="lang-bash">D:\flows\
   project.yaml                 <span class="tok-c"># Name, Standard-Environment, gemeinsame Variablen</span>
   environments\
     dev.yaml                   <span class="tok-c"># Variablen je Umgebung</span>
@@ -148,8 +148,8 @@
             <li><strong>Im Editor öffnen:</strong> <code>runnel serve D:\flows</code>, dann <code>http://127.0.0.1:7300</code> im Browser.</li>
           </ol>
 <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-216"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-216"><code class="lang-bash">runnel init D:\flows
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-232"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-232"><code class="lang-bash">runnel init D:\flows
 runnel run D:\flows\workflows\hello.workflow.yaml
 08:36:50.489 INFO  workflow <span class="tok-s">"hello"</span> started (environment dev), run 01M8E2CVNJGXKVM005PBYA30TK
 08:36:50.490 INFO  [greet] Hello, World! (development)
@@ -177,7 +177,7 @@ runnel run D:\flows\workflows\hello.workflow.yaml
           <p class="docs-eyebrow">User guide</p>
           <h1>Using Runnel</h1>
           <p class="docs-lead">This guide is for everyone who installs Runnel, builds workflows and pipelines and runs them. It describes the pre-release – some features are still to come and are marked as such.</p>
-          <p class="docs-source">As of Runnel <code>v0.1.0-alpha.13</code> on 2026-11-27; plugins as of <a href="https://github.com/runnelhq/sdk-go">sdk-go</a> v0.3.0, <a href="https://github.com/runnelhq/plugin-iban">plugin-iban</a> v0.3.0, <a href="https://github.com/runnelhq/plugin-ldap">plugin-ldap</a> v0.1.0, <a href="https://github.com/runnelhq/sdk-rust">sdk-rust</a> v0.2.0 and <a href="https://github.com/runnelhq/plugin-faker">plugin-faker</a> v0.2.0. Based on the <a href="https://github.com/runnelhq/runnel#verwendung">README</a>, the <a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md">concept</a> (German) and the examples under <a href="https://github.com/runnelhq/runnel/tree/main/examples"><code>examples/</code></a>. The component and expression references are generated directly from the program.</p>
+          <p class="docs-source">This guide describes the latest <a href="https://github.com/runnelhq/runnel/releases">release</a>; plugins and SDKs have releases of their own in their repositories. Based on the <a href="https://github.com/runnelhq/runnel#verwendung">README</a>, the <a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md">concept</a> (German) and the examples under <a href="https://github.com/runnelhq/runnel/tree/main/examples"><code>examples/</code></a>. The component and expression references are generated directly from the program.</p>
 
           <div class="callout">
             <strong>Pre-release</strong>
@@ -201,8 +201,8 @@ runnel run D:\flows\workflows\hello.workflow.yaml
 
           <h2 id="layout">Project layout</h2>
 <div class="code">
-  <div class="code-head"><span>D:\flows</span><button class="copy-btn" type="button" data-copy-from="code-217"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-217"><code class="lang-bash">D:\flows\
+  <div class="code-head"><span>D:\flows</span><button class="copy-btn" type="button" data-copy-from="code-233"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-233"><code class="lang-bash">D:\flows\
   project.yaml                 <span class="tok-c"># name, default environment, shared variables</span>
   environments\
     dev.yaml                   <span class="tok-c"># variables per environment</span>
@@ -229,8 +229,8 @@ runnel run D:\flows\workflows\hello.workflow.yaml
             <li><strong>Open in the editor:</strong> <code>runnel serve D:\flows</code>, then <code>http://127.0.0.1:7300</code> in the browser.</li>
           </ol>
 <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-218"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-218"><code class="lang-bash">runnel init D:\flows
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-234"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-234"><code class="lang-bash">runnel init D:\flows
 runnel run D:\flows\workflows\hello.workflow.yaml
 08:36:50.489 INFO  workflow <span class="tok-s">"hello"</span> started (environment dev), run 01M8E2CVNJGXKVM005PBYA30TK
 08:36:50.490 INFO  [greet] Hello, World! (development)

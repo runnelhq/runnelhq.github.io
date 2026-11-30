@@ -119,8 +119,8 @@
             <li><code>runnel triggers D:\flows</code> listet alle Trigger mit ihrem nächsten Zeitpunkt; <code>runnel validate</code> prüft Zeitplan, Ziel, Environment und Parameter.</li>
           </ul>
 <div class="code">
-  <div class="code-head"><span>runnel triggers</span><button class="copy-btn" type="button" data-copy-from="code-409"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-409"><code class="lang-bash">NAME        TYPE      SCHEDULE                      TARGET                                  NEXT
+  <div class="code-head"><span>runnel triggers</span><button class="copy-btn" type="button" data-copy-from="code-425"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-425"><code class="lang-bash">NAME        TYPE      SCHEDULE                      TARGET                                  NEXT
 import-api  http      POST /hooks/import/{DAY}      workflows/nightly-import.workflow.yaml  on request
 every15     interval  every 15m                     workflows/each.workflow.yaml            disabled
 inbox       file      new customers_*.csv in inbox  pipelines/customers.pipeline.yaml       on new files
@@ -129,8 +129,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
 
           <h2 id="cron">Zeitplan (<code>cron</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/nightly.yaml</span><button class="copy-btn" type="button" data-copy-from="code-401"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-401"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/nightly.yaml</span><button class="copy-btn" type="button" data-copy-from="code-417"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-417"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: nightly
 <span class="tok-t">description</span>: Imports every weekday at 02:00
@@ -149,8 +149,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
 
           <h2 id="interval">Intervall (<code>interval</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/every15.yaml</span><button class="copy-btn" type="button" data-copy-from="code-402"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-402"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/every15.yaml</span><button class="copy-btn" type="button" data-copy-from="code-418"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-418"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: every15
 <span class="tok-t">type</span>: interval
@@ -163,8 +163,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
 
           <h2 id="file">Neue Dateien (<code>file</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/inbox.yaml</span><button class="copy-btn" type="button" data-copy-from="code-403"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-403"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/inbox.yaml</span><button class="copy-btn" type="button" data-copy-from="code-419"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-419"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: inbox
 <span class="tok-t">type</span>: file
@@ -197,8 +197,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
 
           <h2 id="http">HTTP (<code>http</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/api.yaml</span><button class="copy-btn" type="button" data-copy-from="code-404"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-404"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/api.yaml</span><button class="copy-btn" type="button" data-copy-from="code-420"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-420"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: import-api
 <span class="tok-t">type</span>: http
@@ -214,7 +214,7 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
             <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
             <tbody>
               <tr><td><code>method</code>, <code>path</code></td><td><code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code> oder <code>DELETE</code> und ein Pfad; Platzhalter <code>{NAME}</code> werden zu Parametern</td></tr>
-              <tr><td><code>auth</code></td><td><code>{ token: ${secret:…} }</code> oder <code>${env:…}</code> – Aufrufer senden <code>Authorization: Bearer &lt;token&gt;</code>; <code>{ hmac: … }</code> prüft eine Signatur über das Body, wie Webhook-Anbieter sie senden (<span class="soon">ab dem nächsten Release</span>, siehe <a href="kochbuch.html#webhooks">Kochbuch</a>); <code>auth: none</code> muss ausdrücklich stehen</td></tr>
+              <tr><td><code>auth</code></td><td><code>{ token: ${secret:…} }</code> oder <code>${env:…}</code> – Aufrufer senden <code>Authorization: Bearer &lt;token&gt;</code>; <code>{ hmac: … }</code> prüft eine Signatur über das Body, wie Webhook-Anbieter sie senden (<span class="soon">mit dem nächsten Release</span>, siehe <a href="kochbuch.html#webhooks">Kochbuch</a>); <code>auth: none</code> muss ausdrücklich stehen</td></tr>
               <tr><td><code>response</code></td><td><code>accepted</code>: sofort <code>202</code> mit der Lauf-ID · <code>run</code>: der Aufrufer wartet auf die Antwort des Laufs</td></tr>
               <tr><td><code>timeout</code></td><td>bei <code>run</code>: so lange wartet der Aufrufer höchstens (Standard <code>30s</code>), danach <code>504</code></td></tr>
               <tr><td><code>maxConcurrentRuns</code></td><td>laufende Läufe dieses Triggers, Standard 4, darüber <code>429</code>; <code>0</code> (ohne Grenze) nur ausdrücklich</td></tr>
@@ -222,8 +222,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
             </tbody>
           </table></div>
 <div class="code">
-  <div class="code-head"><span>Aufruf (PowerShell)</span><button class="copy-btn" type="button" data-copy-from="code-410"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-410"><code class="lang-bash">curl.exe -X POST -H <span class="tok-s">"Authorization: Bearer $env:IMPORT_TOKEN"</span> http://127.0.0.1:7301/hooks/import/2026-11-22</code></pre>
+  <div class="code-head"><span>Aufruf (PowerShell)</span><button class="copy-btn" type="button" data-copy-from="code-426"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-426"><code class="lang-bash">curl.exe -X POST -H <span class="tok-s">"Authorization: Bearer $env:IMPORT_TOKEN"</span> http://127.0.0.1:7301/hooks/import/2026-11-22</code></pre>
 </div>
           <ul>
             <li><strong>Parameter</strong> kommen aus Pfad, Query und Body (JSON-Objekt oder Formular); bei gleichem Namen gilt Pfad vor Query vor Body. Feste <code>params</code> des Triggers gewinnen. Fehlt ein Pflichtparameter oder passt ein Typ nicht: <code>400</code>, ohne Lauf.</li>
@@ -262,8 +262,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
             <li><code>runnel triggers D:\flows</code> lists all triggers with their next time; <code>runnel validate</code> checks schedule, target, environment and parameters.</li>
           </ul>
 <div class="code">
-  <div class="code-head"><span>runnel triggers</span><button class="copy-btn" type="button" data-copy-from="code-411"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-411"><code class="lang-bash">NAME        TYPE      SCHEDULE                      TARGET                                  NEXT
+  <div class="code-head"><span>runnel triggers</span><button class="copy-btn" type="button" data-copy-from="code-427"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-427"><code class="lang-bash">NAME        TYPE      SCHEDULE                      TARGET                                  NEXT
 import-api  http      POST /hooks/import/{DAY}      workflows/nightly-import.workflow.yaml  on request
 every15     interval  every 15m                     workflows/each.workflow.yaml            disabled
 inbox       file      new customers_*.csv in inbox  pipelines/customers.pipeline.yaml       on new files
@@ -272,8 +272,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
 
           <h2 id="cron-en">Schedule (<code>cron</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/nightly.yaml</span><button class="copy-btn" type="button" data-copy-from="code-405"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-405"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/nightly.yaml</span><button class="copy-btn" type="button" data-copy-from="code-421"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-421"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: nightly
 <span class="tok-t">description</span>: Imports every weekday at 02:00
@@ -292,8 +292,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
 
           <h2 id="interval-en">Interval (<code>interval</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/every15.yaml</span><button class="copy-btn" type="button" data-copy-from="code-406"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-406"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/every15.yaml</span><button class="copy-btn" type="button" data-copy-from="code-422"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-422"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: every15
 <span class="tok-t">type</span>: interval
@@ -306,8 +306,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
 
           <h2 id="file-en">New files (<code>file</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/inbox.yaml</span><button class="copy-btn" type="button" data-copy-from="code-407"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-407"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/inbox.yaml</span><button class="copy-btn" type="button" data-copy-from="code-423"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-423"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: inbox
 <span class="tok-t">type</span>: file
@@ -340,8 +340,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
 
           <h2 id="http-en">HTTP (<code>http</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/api.yaml</span><button class="copy-btn" type="button" data-copy-from="code-408"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-408"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/api.yaml</span><button class="copy-btn" type="button" data-copy-from="code-424"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-424"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: import-api
 <span class="tok-t">type</span>: http
@@ -357,7 +357,7 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
             <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
             <tbody>
               <tr><td><code>method</code>, <code>path</code></td><td><code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code> or <code>DELETE</code> and a path; placeholders <code>{NAME}</code> become parameters</td></tr>
-              <tr><td><code>auth</code></td><td><code>{ token: ${secret:…} }</code> or <code>${env:…}</code> – callers send <code>Authorization: Bearer &lt;token&gt;</code>; <code>{ hmac: … }</code> checks a signature over the body as webhook providers send it (<span class="soon">from the next release</span>, see <a href="kochbuch.html#webhooks-en">cookbook</a>); <code>auth: none</code> must be stated explicitly</td></tr>
+              <tr><td><code>auth</code></td><td><code>{ token: ${secret:…} }</code> or <code>${env:…}</code> – callers send <code>Authorization: Bearer &lt;token&gt;</code>; <code>{ hmac: … }</code> checks a signature over the body as webhook providers send it (<span class="soon">with the next release</span>, see <a href="kochbuch.html#webhooks-en">cookbook</a>); <code>auth: none</code> must be stated explicitly</td></tr>
               <tr><td><code>response</code></td><td><code>accepted</code>: immediately <code>202</code> with the run ID · <code>run</code>: the caller waits for the run's response</td></tr>
               <tr><td><code>timeout</code></td><td>With <code>run</code>: longest wait for the caller (default <code>30s</code>), then <code>504</code></td></tr>
               <tr><td><code>maxConcurrentRuns</code></td><td>Running runs of this trigger, default 4, beyond that <code>429</code>; <code>0</code> (no limit) only explicitly</td></tr>
@@ -365,8 +365,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflows/nightly-import.wor
             </tbody>
           </table></div>
 <div class="code">
-  <div class="code-head"><span>Calling it (PowerShell)</span><button class="copy-btn" type="button" data-copy-from="code-412"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-412"><code class="lang-bash">curl.exe -X POST -H <span class="tok-s">"Authorization: Bearer $env:IMPORT_TOKEN"</span> http://127.0.0.1:7301/hooks/import/2026-11-22</code></pre>
+  <div class="code-head"><span>Calling it (PowerShell)</span><button class="copy-btn" type="button" data-copy-from="code-428"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-428"><code class="lang-bash">curl.exe -X POST -H <span class="tok-s">"Authorization: Bearer $env:IMPORT_TOKEN"</span> http://127.0.0.1:7301/hooks/import/2026-11-22</code></pre>
 </div>
           <ul>
             <li><strong>Parameters</strong> come from path, query and body (JSON object or form); for the same name, path beats query beats body. The trigger's fixed <code>params</code> win. If a required parameter is missing or a type doesn't fit: <code>400</code>, no run.</li>

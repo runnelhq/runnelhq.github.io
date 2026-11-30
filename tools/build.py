@@ -169,7 +169,7 @@ L10N = {
            "set": "Gesetzte Felder", "set_sub": "an jedem weitergegebenen Datensatz",
            "placeholder": "<code>&lt;…&gt;</code> ein Name aus der Konfiguration",
            "records": "Datensätze", "errors": "Fehler", "limits": "Grenzen",
-           "conn_sub": "unter <code>with:</code> der Connection-Datei", "group": "Abschnitt im Formular",
+           "conn_sub": "unter <code>with:</code> der Connection-Datei", "conn_test": "Test connection", "group": "Abschnitt im Formular",
            "version": "Stand der Referenz: Runnel", "version_main": "erzeugt aus <code>main</code>, noch kein Release",
            "error_link": "Fehler-Link"},
     "en": {"field": "Field", "type": "Type", "desc": "Description", "required": "required", "default": "default",
@@ -180,7 +180,7 @@ L10N = {
            "set": "Fields set", "set_sub": "on every record passed on",
            "placeholder": "<code>&lt;…&gt;</code> a name from the configuration",
            "records": "Records", "errors": "Errors", "limits": "Limits",
-           "conn_sub": "under <code>with:</code> of the connection file", "group": "section in the form",
+           "conn_sub": "under <code>with:</code> of the connection file", "conn_test": "Test connection", "group": "section in the form",
            "version": "Reference as of Runnel", "version_main": "built from <code>main</code>, not yet released",
            "error_link": "error link"},
 }
@@ -348,6 +348,12 @@ def blocks_reference(lang):
         parts.append(f'<h2 id="connections-{lang}">{t["connections"]}</h2>')
         for c in conns:
             body = _sub(t["fields"], t["conn_sub"], _fields_table(c.get("schema"), t, lang, conn=True))
+            if c.get("errors"):
+                body += _sub(t["errors"], "", f'<p>{html.escape(c["errors"])}</p>')
+            if c.get("test"):
+                body += _sub(t["conn_test"], "", f'<p>{html.escape(c["test"])}</p>')
+            if c.get("example"):
+                body += code_block(c["example"], "yaml", t["example"])
             parts.append(f'<section class="ref-item" id="c-{c["type"]}-{lang}"><h4><code>{html.escape(c["type"])}</code> '
                          f'<span>{html.escape(c.get("label", ""))}</span></h4><p>{html.escape(c.get("description", ""))}</p>{body}</section>')
     return "\n".join(parts)

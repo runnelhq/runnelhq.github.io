@@ -96,7 +96,7 @@
           <p class="docs-eyebrow">Entwicklerdoku · Server</p>
           <h1>Server-API</h1>
           <p class="docs-lead">Die API von <code>runnel serve</code> ist die einzige Schnittstelle des Editors zum Server – und ebenso für Skripte nutzbar. Außerhalb von <code>/api/v1</code> liefert der Server den eingebetteten <a href="editor.html">Editor</a> aus.</p>
-          <p class="docs-source">Quelle: <a href="https://github.com/runnelhq/runnel/blob/main/docs/dev/API.md"><code>docs/dev/API.md</code></a> (Stand <code>v0.1.0-alpha.13</code>) – mit allen Feldern und den Endpunkten zum Bearbeiten, Kopieren, Felder ermitteln und zur Datenvorschau. Grundlagen: <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0016-live-events-sse.md">ADR 0016</a> (Live-Ereignisse), <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0018-http-trigger.md">ADR 0018</a> (HTTP-Trigger).</p>
+          <p class="docs-source">Quelle: <a href="https://github.com/runnelhq/runnel/blob/main/docs/dev/API.md"><code>docs/dev/API.md</code></a> – mit allen Feldern und den Endpunkten zum Bearbeiten, Kopieren, Felder ermitteln und zur Datenvorschau. Grundlagen: <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0016-live-events-sse.md">ADR 0016</a> (Live-Ereignisse), <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0018-http-trigger.md">ADR 0018</a> (HTTP-Trigger).</p>
 <div class="code">
   <div class="code-head"><span>Server starten</span><button class="copy-btn" type="button" data-copy-from="code-27"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-27"><code class="lang-bash">runnel serve examples/hello     <span class="tok-c"># Projekt im Ordner oder darüber, Port 7300</span>
@@ -109,7 +109,7 @@ runnel serve --port 0 .          <span class="tok-c"># freier Port; die Ausgabe 
               <tr><th scope="row">Adresse</th><td>nur <code>127.0.0.1</code>; HTTP-Trigger haben einen eigenen Listener</td></tr>
               <tr><th scope="row">Präfix</th><td>alle Endpunkte unter <code>/api/v1</code></td></tr>
               <tr><th scope="row">Format</th><td>JSON (UTF-8, eingerückt); Dateiinhalte als Rohdaten</td></tr>
-              <tr><th scope="row">Fehler</th><td>Statuscode und <code>{"error": "…"}</code> mit englischer, verständlicher Meldung; manche mit festem <code>code</code>, z. B. <code>no_project</code></td></tr>
+              <tr><th scope="row">Fehler</th><td>Statuscode und <code>{"error": "…"}</code> mit englischer, verständlicher Meldung; manche mit festem <code>code</code>, z. B. <code>no_project</code> oder bei Secrets <code>secrets_read_only</code>, <code>not_local</code>, <code>other_key</code></td></tr>
               <tr><th scope="row">Schutz</th><td>Anfragen müssen an <code>localhost</code>, <code>127.0.0.1</code> oder <code>[::1]</code> gerichtet sein (Schutz vor DNS-Rebinding); ein <code>Origin</code>-Header muss zum Server passen (Schutz vor fremden Webseiten). Sonst <code>403</code></td></tr>
               <tr><th scope="row">Pfade</th><td>relativ zum Projektordner, Trenner <code>/</code>; versteckte Einträge, <code>..</code>, <code>\</code>, <code>:</code> und unter Windows reservierte Namen (<code>CON</code>, <code>NUL</code> …) werden mit <code>400</code> abgelehnt</td></tr>
             </tbody>
@@ -133,9 +133,10 @@ runnel serve --port 0 .          <span class="tok-c"># freier Port; die Ausgabe 
               <tr><td>GET</td><td><code>/schemas/{kind}</code></td><td>intern</td><td>JSON Schema einer Dateiart (<code>project</code>, <code>environment</code>, <code>trigger</code>, <code>connection</code>) – wie <code>runnel schema</code></td></tr>
               <tr><td>GET</td><td><code>/connections</code></td><td>intern</td><td>Connections des Projekts mit Name, Typ und Datei – für die Auswahl von <code>connection:</code></td></tr>
               <tr><td>POST</td><td><code>/connections/{name}/test</code></td><td>intern</td><td>Connection für ein Environment testen; Antwort <code>{ok, message, environment, durationMs}</code>, Meldungen ohne Secrets</td></tr>
-              <tr><td>GET</td><td><code>/secrets</code></td><td>intern</td><td>Secrets des Projekts mit Fundstellen und Stand je Environment (<code>set</code>, <code>missing</code>, <code>unavailable</code>) – ohne Werte</td></tr>
+              <tr><td>GET</td><td><code>/secrets</code></td><td>intern</td><td>Secrets des Projekts mit Fundstellen und Stand je Environment (<code>set</code>, <code>missing</code>, <code>unavailable</code>), Änderungszeit, nicht mehr genutzte Werte und ob der lokale Store schreibbar ist – ohne Werte</td></tr>
+              <tr><td>PUT · DELETE</td><td><code>/secrets/{name}</code></td><td>intern</td><td>Wert im lokalen Store des Projekts setzen bzw. löschen (<code>{"value", "environment"}</code>); nur Quelle <code>local</code> (sonst <code>409</code> <code>not_local</code>), beim Windows-Dienst <code>403</code> <code>secrets_read_only</code>, Wert über 1 MB <code>413</code>; Werte nie in Antwort oder Log</td></tr>
               <tr><td>POST</td><td><code>/forms/edit</code></td><td>intern</td><td>Connection, Trigger, Environment oder <code>project.yaml</code> für das Formular lesen und ein Feld setzen (nicht speichern)</td></tr>
-              <tr><td>GET</td><td><code>/catalog</code></td><td><strong>öffentlich</strong></td><td>Descriptors aller Actions und Transforms – wie <code>runnel catalog --json</code></td></tr>
+              <tr><td>GET</td><td><code>/catalog</code></td><td><strong>öffentlich</strong></td><td>Descriptors aller Actions und Transforms und die Connection-Typen (<code>connectionTypes</code>, auch die freigegebener Plugins) – wie <code>runnel catalog --json</code></td></tr>
               <tr><td>GET</td><td><code>/expressions</code></td><td><strong>öffentlich</strong></td><td>Referenz für den Ausdruckseditor: Kontext, Funktionen, Variablen</td></tr>
               <tr><td>POST</td><td><code>/validate</code></td><td>intern</td><td>Workflow, Pipeline oder Projektdatei prüfen – gespeichert oder mit ungespeichertem <code>content</code>, genau wie <code>runnel validate</code></td></tr>
               <tr><td>POST</td><td><code>/workflows/edit</code>, <code>/pipelines/edit</code></td><td>intern</td><td>Änderung vom Canvas zeilengenau auf den Text anwenden (nicht speichern)</td></tr>
@@ -144,6 +145,7 @@ runnel serve --port 0 .          <span class="tok-c"># freier Port; die Ausgabe 
               <tr><td>POST</td><td><code>/preview</code></td><td>intern</td><td>Datenvorschau einer Pipeline bis zu einem Transform</td></tr>
               <tr><td>POST · GET</td><td><code>/runs</code>, <code>/runs/{id}</code></td><td><strong>öffentlich</strong></td><td>Lauf starten; Läufe aus Speicher und Run-Historie auflisten (mit Filtern) bzw. mit Status je Action und Log lesen</td></tr>
               <tr><td>POST</td><td><code>/runs/{id}/cancel</code></td><td><strong>öffentlich</strong></td><td>Lauf abbrechen (<code>202</code>; bereits beendet <code>409</code>)</td></tr>
+              <tr><td>GET</td><td><code>/runs/{id}/steps</code>, <code>/runs/{id}/steps/{action}</code></td><td>intern</td><td>Daten je Schritt des zuletzt im Editor gestarteten Workflow-Laufs: Input (Secrets nur als Referenz), aufgelöste Connection, Output oder Fehler, Versuche; <code>?run=</code> und <code>?entry=</code> für Wiederholungen und Einträge von <code>forEach</code>. Nur im Speicher, bis 1 MB je Schritt und 20 MB je Lauf (darüber gekürzt, mit <code>truncated</code>); <code>404</code> für andere Läufe</td></tr>
               <tr><td>GET</td><td><code>/events</code></td><td>intern</td><td>Live-Ereignisse als Server-Sent Events</td></tr>
               <tr><td>GET</td><td><code>/triggers</code></td><td>intern</td><td>Trigger des Projekts mit Zeitplan, nächstem Zeitpunkt und letztem Ergebnis</td></tr>
               <tr><td>GET · POST</td><td><code>/plugins</code>, <code>/plugins/{name}/trust</code>, <code>…/untrust</code>, <code>…/reload</code></td><td>intern</td><td>Plugins mit Stand, Typen und Verwendung; freigeben, Freigabe zurücknehmen, neu starten</td></tr>
@@ -214,7 +216,7 @@ curl <span class="tok-s">"http://127.0.0.1:7300/api/v1/runs?status=failed&amp;pa
   <div class="code-head"><span>GET /api/v1/health (gekürzt)</span><button class="copy-btn" type="button" data-copy-from="code-28"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-28"><code class="lang-bash">{
   <span class="tok-s">"status"</span>: <span class="tok-s">"ok"</span>,
-  <span class="tok-s">"version"</span>: <span class="tok-s">"v0.1.0-alpha.13"</span>,
+  <span class="tok-s">"version"</span>: <span class="tok-s">"v1.2.3"</span>,
   <span class="tok-s">"uptimeSeconds"</span>: 1,
   <span class="tok-s">"startedAt"</span>: <span class="tok-s">"2026-11-27T08:37:22.477Z"</span>,
   <span class="tok-s">"project"</span>: { <span class="tok-s">"name"</span>: <span class="tok-s">"flows"</span>, <span class="tok-s">"dir"</span>: <span class="tok-s">"D:\\flows"</span> },
@@ -263,10 +265,10 @@ data: {<span class="tok-s">"seq"</span>:7,<span class="tok-s">"kind"</span>:<spa
 <div class="code">
   <div class="code-head"><span>GET /api/v1/plugins (gekürzt)</span><button class="copy-btn" type="button" data-copy-from="code-29"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-29"><code class="lang-bash">{ <span class="tok-s">"plugins"</span>: [ {
-    <span class="tok-s">"name"</span>: <span class="tok-s">"iban"</span>, <span class="tok-s">"version"</span>: <span class="tok-s">"0.2.0"</span>, <span class="tok-s">"namespace"</span>: <span class="tok-s">"iban"</span>,
+    <span class="tok-s">"name"</span>: <span class="tok-s">"iban"</span>, <span class="tok-s">"version"</span>: <span class="tok-s">"1.0.0"</span>, <span class="tok-s">"namespace"</span>: <span class="tok-s">"iban"</span>,
     <span class="tok-s">"folder"</span>: <span class="tok-s">"plugins/iban"</span>, <span class="tok-s">"program"</span>: <span class="tok-s">"bin/iban.exe"</span>, <span class="tok-s">"hash"</span>: <span class="tok-s">"8b0d5e…41d2"</span>,
     <span class="tok-s">"state"</span>: <span class="tok-s">"trusted"</span>,
-    <span class="tok-s">"user"</span>: { <span class="tok-s">"version"</span>: <span class="tok-s">"0.2.0"</span>, <span class="tok-s">"hash"</span>: <span class="tok-s">"8b0d5e…41d2"</span>, <span class="tok-s">"trusted"</span>: <span class="tok-s">"2026-11-25T09:12:00Z"</span>, <span class="tok-s">"current"</span>: true },
+    <span class="tok-s">"user"</span>: { <span class="tok-s">"version"</span>: <span class="tok-s">"1.0.0"</span>, <span class="tok-s">"hash"</span>: <span class="tok-s">"8b0d5e…41d2"</span>, <span class="tok-s">"trusted"</span>: <span class="tok-s">"2026-11-25T09:12:00Z"</span>, <span class="tok-s">"current"</span>: true },
     <span class="tok-s">"types"</span>: { <span class="tok-s">"actions"</span>: [ … ], <span class="tok-s">"transforms"</span>: [ … ], <span class="tok-s">"connectionTypes"</span>: [ … ] },
     <span class="tok-s">"uses"</span>: [ { <span class="tok-s">"file"</span>: <span class="tok-s">"pipelines/accounts.pipeline.yaml"</span>, <span class="tok-s">"kind"</span>: <span class="tok-s">"transform"</span>, <span class="tok-s">"id"</span>: <span class="tok-s">"check"</span>, <span class="tok-s">"type"</span>: <span class="tok-s">"iban.validate"</span> } ] } ],
   <span class="tok-s">"serviceApprovals"</span>: false, <span class="tok-s">"canTrust"</span>: true }</code></pre>
@@ -297,7 +299,7 @@ data: {<span class="tok-s">"seq"</span>:7,<span class="tok-s">"kind"</span>:<spa
           <p class="docs-eyebrow">Developer docs · Server</p>
           <h1>Server API</h1>
           <p class="docs-lead">The API of <code>runnel serve</code> is the editor's only interface to the server – and just as usable from scripts. Outside <code>/api/v1</code> the server delivers the embedded <a href="editor.html">editor</a>.</p>
-          <p class="docs-source">Source (German): <a href="https://github.com/runnelhq/runnel/blob/main/docs/dev/API.md"><code>docs/dev/API.md</code></a> (as of <code>v0.1.0-alpha.13</code>) – with every field and the endpoints for editing, copying, field detection and data preview. Background: <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0016-live-events-sse.md">ADR 0016</a> (live events), <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0018-http-trigger.md">ADR 0018</a> (HTTP triggers).</p>
+          <p class="docs-source">Source (German): <a href="https://github.com/runnelhq/runnel/blob/main/docs/dev/API.md"><code>docs/dev/API.md</code></a> – with every field and the endpoints for editing, copying, field detection and data preview. Background: <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0016-live-events-sse.md">ADR 0016</a> (live events), <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0018-http-trigger.md">ADR 0018</a> (HTTP triggers).</p>
 <div class="code">
   <div class="code-head"><span>Start the server</span><button class="copy-btn" type="button" data-copy-from="code-30"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-30"><code class="lang-bash">runnel serve examples/hello     <span class="tok-c"># project in the folder or above, port 7300</span>
@@ -310,7 +312,7 @@ runnel serve --port 0 .          <span class="tok-c"># free port; the output nam
               <tr><th scope="row">Address</th><td><code>127.0.0.1</code> only; HTTP triggers have their own listener</td></tr>
               <tr><th scope="row">Prefix</th><td>all endpoints under <code>/api/v1</code></td></tr>
               <tr><th scope="row">Format</th><td>JSON (UTF-8, indented); file contents as raw data</td></tr>
-              <tr><th scope="row">Errors</th><td>Status code and <code>{"error": "…"}</code> with an understandable English message; some with a fixed <code>code</code>, e.g. <code>no_project</code></td></tr>
+              <tr><th scope="row">Errors</th><td>Status code and <code>{"error": "…"}</code> with an understandable English message; some with a fixed <code>code</code>, e.g. <code>no_project</code> or for secrets <code>secrets_read_only</code>, <code>not_local</code>, <code>other_key</code></td></tr>
               <tr><th scope="row">Protection</th><td>Requests must target <code>localhost</code>, <code>127.0.0.1</code> or <code>[::1]</code> (DNS rebinding protection); an <code>Origin</code> header must match the server (protection against other web pages). Otherwise <code>403</code></td></tr>
               <tr><th scope="row">Paths</th><td>relative to the project folder, separator <code>/</code>; hidden entries, <code>..</code>, <code>\</code>, <code>:</code> and names reserved on Windows (<code>CON</code>, <code>NUL</code> …) are rejected with <code>400</code></td></tr>
             </tbody>
@@ -334,9 +336,10 @@ runnel serve --port 0 .          <span class="tok-c"># free port; the output nam
               <tr><td>GET</td><td><code>/schemas/{kind}</code></td><td>internal</td><td>JSON Schema of a file kind (<code>project</code>, <code>environment</code>, <code>trigger</code>, <code>connection</code>) – like <code>runnel schema</code></td></tr>
               <tr><td>GET</td><td><code>/connections</code></td><td>internal</td><td>Project connections with name, type and file – for choosing <code>connection:</code></td></tr>
               <tr><td>POST</td><td><code>/connections/{name}/test</code></td><td>internal</td><td>Test a connection for an environment; response <code>{ok, message, environment, durationMs}</code>, messages without secrets</td></tr>
-              <tr><td>GET</td><td><code>/secrets</code></td><td>internal</td><td>Project secrets with usages and state per environment (<code>set</code>, <code>missing</code>, <code>unavailable</code>) – without values</td></tr>
+              <tr><td>GET</td><td><code>/secrets</code></td><td>internal</td><td>Project secrets with usages and state per environment (<code>set</code>, <code>missing</code>, <code>unavailable</code>), time of change, values no longer used and whether the local store is writable – without values</td></tr>
+              <tr><td>PUT · DELETE</td><td><code>/secrets/{name}</code></td><td>internal</td><td>Set or delete a value in the project's local store (<code>{"value", "environment"}</code>); source <code>local</code> only (otherwise <code>409</code> <code>not_local</code>), with the Windows service <code>403</code> <code>secrets_read_only</code>, value over 1 MB <code>413</code>; values never in response or log</td></tr>
               <tr><td>POST</td><td><code>/forms/edit</code></td><td>internal</td><td>Read a connection, trigger, environment or <code>project.yaml</code> for the form and set a field (without saving)</td></tr>
-              <tr><td>GET</td><td><code>/catalog</code></td><td><strong>public</strong></td><td>Descriptors of all actions and transforms – like <code>runnel catalog --json</code></td></tr>
+              <tr><td>GET</td><td><code>/catalog</code></td><td><strong>public</strong></td><td>Descriptors of all actions and transforms and the connection types (<code>connectionTypes</code>, including those of trusted plugins) – like <code>runnel catalog --json</code></td></tr>
               <tr><td>GET</td><td><code>/expressions</code></td><td><strong>public</strong></td><td>Reference for the expression editor: context, functions, variables</td></tr>
               <tr><td>POST</td><td><code>/validate</code></td><td>internal</td><td>Check a workflow, pipeline or project file – saved or with unsaved <code>content</code>, exactly like <code>runnel validate</code></td></tr>
               <tr><td>POST</td><td><code>/workflows/edit</code>, <code>/pipelines/edit</code></td><td>internal</td><td>Apply a canvas change to the text line by line (without saving)</td></tr>
@@ -345,6 +348,7 @@ runnel serve --port 0 .          <span class="tok-c"># free port; the output nam
               <tr><td>POST</td><td><code>/preview</code></td><td>internal</td><td>Data preview of a pipeline up to a transform</td></tr>
               <tr><td>POST · GET</td><td><code>/runs</code>, <code>/runs/{id}</code></td><td><strong>public</strong></td><td>Start a run; list runs from memory and run history (with filters) or read one with status per action and log</td></tr>
               <tr><td>POST</td><td><code>/runs/{id}/cancel</code></td><td><strong>public</strong></td><td>Cancel a run (<code>202</code>; already finished <code>409</code>)</td></tr>
+              <tr><td>GET</td><td><code>/runs/{id}/steps</code>, <code>/runs/{id}/steps/{action}</code></td><td>internal</td><td>Data per step of the workflow run last started from the editor: input (secrets only as reference), resolved connection, output or error, attempts; <code>?run=</code> and <code>?entry=</code> for repeats and <code>forEach</code> entries. In memory only, up to 1 MB per step and 20 MB per run (truncated beyond, with <code>truncated</code>); <code>404</code> for other runs</td></tr>
               <tr><td>GET</td><td><code>/events</code></td><td>internal</td><td>Live events as server-sent events</td></tr>
               <tr><td>GET</td><td><code>/triggers</code></td><td>internal</td><td>Project triggers with schedule, next time and last result</td></tr>
               <tr><td>GET · POST</td><td><code>/plugins</code>, <code>/plugins/{name}/trust</code>, <code>…/untrust</code>, <code>…/reload</code></td><td>internal</td><td>Plugins with state, types and usage; trust, withdraw approval, restart</td></tr>
@@ -415,7 +419,7 @@ curl <span class="tok-s">"http://127.0.0.1:7300/api/v1/runs?status=failed&amp;pa
   <div class="code-head"><span>GET /api/v1/health (shortened)</span><button class="copy-btn" type="button" data-copy-from="code-31"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-31"><code class="lang-bash">{
   <span class="tok-s">"status"</span>: <span class="tok-s">"ok"</span>,
-  <span class="tok-s">"version"</span>: <span class="tok-s">"v0.1.0-alpha.13"</span>,
+  <span class="tok-s">"version"</span>: <span class="tok-s">"v1.2.3"</span>,
   <span class="tok-s">"uptimeSeconds"</span>: 1,
   <span class="tok-s">"startedAt"</span>: <span class="tok-s">"2026-11-27T08:37:22.477Z"</span>,
   <span class="tok-s">"project"</span>: { <span class="tok-s">"name"</span>: <span class="tok-s">"flows"</span>, <span class="tok-s">"dir"</span>: <span class="tok-s">"D:\\flows"</span> },
@@ -464,10 +468,10 @@ data: {<span class="tok-s">"seq"</span>:7,<span class="tok-s">"kind"</span>:<spa
 <div class="code">
   <div class="code-head"><span>GET /api/v1/plugins (shortened)</span><button class="copy-btn" type="button" data-copy-from="code-32"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-32"><code class="lang-bash">{ <span class="tok-s">"plugins"</span>: [ {
-    <span class="tok-s">"name"</span>: <span class="tok-s">"iban"</span>, <span class="tok-s">"version"</span>: <span class="tok-s">"0.2.0"</span>, <span class="tok-s">"namespace"</span>: <span class="tok-s">"iban"</span>,
+    <span class="tok-s">"name"</span>: <span class="tok-s">"iban"</span>, <span class="tok-s">"version"</span>: <span class="tok-s">"1.0.0"</span>, <span class="tok-s">"namespace"</span>: <span class="tok-s">"iban"</span>,
     <span class="tok-s">"folder"</span>: <span class="tok-s">"plugins/iban"</span>, <span class="tok-s">"program"</span>: <span class="tok-s">"bin/iban.exe"</span>, <span class="tok-s">"hash"</span>: <span class="tok-s">"8b0d5e…41d2"</span>,
     <span class="tok-s">"state"</span>: <span class="tok-s">"trusted"</span>,
-    <span class="tok-s">"user"</span>: { <span class="tok-s">"version"</span>: <span class="tok-s">"0.2.0"</span>, <span class="tok-s">"hash"</span>: <span class="tok-s">"8b0d5e…41d2"</span>, <span class="tok-s">"trusted"</span>: <span class="tok-s">"2026-11-25T09:12:00Z"</span>, <span class="tok-s">"current"</span>: true },
+    <span class="tok-s">"user"</span>: { <span class="tok-s">"version"</span>: <span class="tok-s">"1.0.0"</span>, <span class="tok-s">"hash"</span>: <span class="tok-s">"8b0d5e…41d2"</span>, <span class="tok-s">"trusted"</span>: <span class="tok-s">"2026-11-25T09:12:00Z"</span>, <span class="tok-s">"current"</span>: true },
     <span class="tok-s">"types"</span>: { <span class="tok-s">"actions"</span>: [ … ], <span class="tok-s">"transforms"</span>: [ … ], <span class="tok-s">"connectionTypes"</span>: [ … ] },
     <span class="tok-s">"uses"</span>: [ { <span class="tok-s">"file"</span>: <span class="tok-s">"pipelines/accounts.pipeline.yaml"</span>, <span class="tok-s">"kind"</span>: <span class="tok-s">"transform"</span>, <span class="tok-s">"id"</span>: <span class="tok-s">"check"</span>, <span class="tok-s">"type"</span>: <span class="tok-s">"iban.validate"</span> } ] } ],
   <span class="tok-s">"serviceApprovals"</span>: false, <span class="tok-s">"canTrust"</span>: true }</code></pre>

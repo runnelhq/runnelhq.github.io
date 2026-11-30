@@ -133,14 +133,14 @@
               <tr><td><a href="kochbuch-webhook-slack.html">Slack</a></td><td><code>X-Slack-Signature</code></td><td>Zeitstempel im eigenen Header, Antwort auf die Prüfanfrage</td></tr>
             </tbody>
           </table></div>
-          <p>Jedes Rezept ist ein kleines, vollständiges Projekt: <code>project.yaml</code>, Connection, Workflows und Pipelines, bei Datei-Rezepten mit Beispieldaten. Alle Dateien sind mit <code>runnel validate</code> geprüft; API-Rezepte laufen gegen einen Testserver, der die API nachbildet, Datei-Rezepte vollständig mit ihren Beispieldaten. Rezepte mit Plugin brauchen das Plugin im Ordner <code>plugins/</code> – siehe <a href="plugins.html">Plugins</a>. Die Quellen liegen auf <a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch">GitHub</a>.</p>
+          <p>Jedes Rezept ist ein kleines, vollständiges Projekt: <code>project.yaml</code>, Connection, Workflows und Pipelines, bei Datei-Rezepten mit Beispieldaten. Geprüft werden die Rezepte mit dem jeweils neuesten Release von Runnel und der Plugins: alle Dateien mit <code>runnel validate</code>; API-Rezepte laufen gegen einen Testserver, der die API nachbildet, Datei-Rezepte vollständig mit ihren Beispieldaten. Rezepte mit Plugin brauchen das Plugin im Ordner <code>plugins/</code> – siehe <a href="plugins.html">Plugins</a>. Die Quellen liegen auf <a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch">GitHub</a>.</p>
           <p><strong>Übernehmen:</strong> Ordner des Rezepts in ein eigenes Projekt kopieren – oder nur die Connection und die Workflows übernehmen – und die Werte unter „Anpassen“ setzen. APIs ändern sich; vor dem produktiven Einsatz die Anfragen mit der aktuellen Dokumentation des Anbieters abgleichen.</p>
 
           <h2 id="connection">Die Connection <code>http</code></h2>
           <p>Eine Connection beschreibt eine API einmal für das ganze Projekt: Basisadresse, feste Header und Anmeldung. Workflows nennen sie mit <code>connection:</code> und geben nur noch den Pfad an.</p>
 <div class="code">
-  <div class="code-head"><span>connections/shop.yaml</span><button class="copy-btn" type="button" data-copy-from="code-369"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-369"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>connections/shop.yaml</span><button class="copy-btn" type="button" data-copy-from="code-385"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-385"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: shop
 <span class="tok-t">type</span>: http
@@ -152,8 +152,8 @@
     <span class="tok-t">Accept</span>: application/json</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>Action</span><button class="copy-btn" type="button" data-copy-from="code-370"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-370"><code class="lang-yaml">- <span class="tok-t">id</span>: orders
+  <div class="code-head"><span>Action</span><button class="copy-btn" type="button" data-copy-from="code-386"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-386"><code class="lang-yaml">- <span class="tok-t">id</span>: orders
   <span class="tok-t">type</span>: http.request
   <span class="tok-t">with</span>:
     <span class="tok-t">connection</span>: shop
@@ -201,10 +201,10 @@
           <p>Was bei anderen Werkzeugen ein fertiger Knoten ist, ist in Runnel ein kleiner Workflow mit <strong>Parametern</strong> und <strong>Outputs</strong>, z. B. <code>create-contact.workflow.yaml</code> mit dem Parameter <code>EMAIL</code> und dem Output <code>ID</code>. Andere Workflows rufen ihn mit <code>core.run-workflow</code> auf und lesen das Ergebnis aus <code>results.&lt;id&gt;.output</code>. So bleibt die Anbindung an einer Stelle, und sie lässt sich einzeln testen: <code>runnel run --param EMAIL=… workflows/create-contact.workflow.yaml</code>.</p>
 
           <h2 id="webhooks">Webhooks mit Signatur</h2>
-          <p>Viele Dienste melden Ereignisse per Webhook und signieren dabei das Body mit einem gemeinsamen Secret (HMAC). Ein HTTP-Trigger prüft das mit <code>auth.hmac</code>, <span class="soon">ab dem nächsten Release nach <code>v0.1.0-alpha.15</code></span>. Die Felder sind nach dem Verfahren benannt, nicht nach Anbietern – Runnel hat keinen Anbieter fest eingebaut; die Rezepte zeigen die Werte nach der Dokumentation der Anbieter.</p>
+          <p>Viele Dienste melden Ereignisse per Webhook und signieren dabei das Body mit einem gemeinsamen Secret (HMAC). Ein HTTP-Trigger prüft das mit <code>auth.hmac</code>, <span class="soon">mit dem nächsten Release</span>. Die Felder sind nach dem Verfahren benannt, nicht nach Anbietern – Runnel hat keinen Anbieter fest eingebaut; die Rezepte zeigen die Werte nach der Dokumentation der Anbieter.</p>
 <div class="code">
-  <div class="code-head"><span>auth.hmac</span><button class="copy-btn" type="button" data-copy-from="code-371"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-371"><code class="lang-yaml"><span class="tok-t">auth</span>:
+  <div class="code-head"><span>auth.hmac</span><button class="copy-btn" type="button" data-copy-from="code-387"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-387"><code class="lang-yaml"><span class="tok-t">auth</span>:
   <span class="tok-t">hmac</span>:
     <span class="tok-t">secret</span>: ${secret:NAME}             <span class="tok-c"># Pflicht; nur ${secret:…} oder ${env:…}</span>
     <span class="tok-t">header</span>: X-Hub-Signature-256        <span class="tok-c"># Pflicht: Header mit der Signatur</span>
@@ -228,7 +228,7 @@
             <li><strong>Zweck</strong> und <strong>Voraussetzungen</strong>: Konto, Token, Variablen und Secrets</li>
             <li><strong>Dateien</strong>: Projekt, Connection, Workflows – mit <code>runnel validate</code> geprüft</li>
             <li><strong>Ausführen</strong> und <strong>Anpassen</strong></li>
-            <li><strong>Stand</strong>: womit das Rezept geprüft ist und wann</li>
+            <li><strong>Stand</strong>: wie das Rezept geprüft ist</li>
           </ul>
         </article>
 
@@ -274,14 +274,14 @@
               <tr><td><a href="kochbuch-webhook-slack.html">Slack</a></td><td><code>X-Slack-Signature</code></td><td>Timestamp in its own header, answer to the check request</td></tr>
             </tbody>
           </table></div>
-          <p>Every recipe is a small, complete project: <code>project.yaml</code>, connection, workflows and pipelines, with sample data for file recipes. All files are checked with <code>runnel validate</code>; API recipes run against a test server that mimics the API, file recipes run completely with their sample data. Recipes with a plugin need the plugin in the <code>plugins/</code> folder – see <a href="plugins.html">Plugins</a>. The sources are on <a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch">GitHub</a>.</p>
+          <p>Every recipe is a small, complete project: <code>project.yaml</code>, connection, workflows and pipelines, with sample data for file recipes. The recipes are checked with the latest release of Runnel and of the plugins: all files with <code>runnel validate</code>; API recipes run against a test server that mimics the API, file recipes run completely with their sample data. Recipes with a plugin need the plugin in the <code>plugins/</code> folder – see <a href="plugins.html">Plugins</a>. The sources are on <a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch">GitHub</a>.</p>
           <p><strong>Taking it over:</strong> copy the recipe folder into your own project – or only the connection and workflows – and set the values under “Adapting”. APIs change; check the requests against the provider's current documentation before production use.</p>
 
           <h2 id="connection-en">The <code>http</code> connection</h2>
           <p>A connection describes an API once for the whole project: base address, fixed headers and sign-in. Workflows name it with <code>connection:</code> and only give the path.</p>
 <div class="code">
-  <div class="code-head"><span>connections/shop.yaml</span><button class="copy-btn" type="button" data-copy-from="code-372"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-372"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>connections/shop.yaml</span><button class="copy-btn" type="button" data-copy-from="code-388"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-388"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: shop
 <span class="tok-t">type</span>: http
@@ -293,8 +293,8 @@
     <span class="tok-t">Accept</span>: application/json</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>Action</span><button class="copy-btn" type="button" data-copy-from="code-373"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-373"><code class="lang-yaml">- <span class="tok-t">id</span>: orders
+  <div class="code-head"><span>Action</span><button class="copy-btn" type="button" data-copy-from="code-389"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-389"><code class="lang-yaml">- <span class="tok-t">id</span>: orders
   <span class="tok-t">type</span>: http.request
   <span class="tok-t">with</span>:
     <span class="tok-t">connection</span>: shop
@@ -342,10 +342,10 @@
           <p>What other tools ship as a ready-made node is a small workflow with <strong>parameters</strong> and <strong>outputs</strong> in Runnel, e.g. <code>create-contact.workflow.yaml</code> with the parameter <code>EMAIL</code> and the output <code>ID</code>. Other workflows call it with <code>core.run-workflow</code> and read the result from <code>results.&lt;id&gt;.output</code>. The integration stays in one place and can be tested on its own: <code>runnel run --param EMAIL=… workflows/create-contact.workflow.yaml</code>.</p>
 
           <h2 id="webhooks-en">Webhooks with signature</h2>
-          <p>Many services report events by webhook and sign the body with a shared secret (HMAC). An HTTP trigger checks this with <code>auth.hmac</code>, <span class="soon">from the next release after <code>v0.1.0-alpha.15</code></span>. The fields are named after the method, not after providers – Runnel has no provider built in; the recipes show the values per the providers' documentation.</p>
+          <p>Many services report events by webhook and sign the body with a shared secret (HMAC). An HTTP trigger checks this with <code>auth.hmac</code>, <span class="soon">with the next release</span>. The fields are named after the method, not after providers – Runnel has no provider built in; the recipes show the values per the providers' documentation.</p>
 <div class="code">
-  <div class="code-head"><span>auth.hmac</span><button class="copy-btn" type="button" data-copy-from="code-374"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-374"><code class="lang-yaml"><span class="tok-t">auth</span>:
+  <div class="code-head"><span>auth.hmac</span><button class="copy-btn" type="button" data-copy-from="code-390"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-390"><code class="lang-yaml"><span class="tok-t">auth</span>:
   <span class="tok-t">hmac</span>:
     <span class="tok-t">secret</span>: ${secret:NAME}             <span class="tok-c"># required; only ${secret:…} or ${env:…}</span>
     <span class="tok-t">header</span>: X-Hub-Signature-256        <span class="tok-c"># required: header with the signature</span>
@@ -369,7 +369,7 @@
             <li><strong>Purpose</strong> and <strong>prerequisites</strong>: account, token, variables and secrets</li>
             <li><strong>Files</strong>: project, connection, workflows – checked with <code>runnel validate</code></li>
             <li><strong>Running</strong> and <strong>adapting</strong></li>
-            <li><strong>Status</strong>: what the recipe was checked with and when</li>
+            <li><strong>Status</strong>: how the recipe was checked</li>
           </ul>
         </article>
       </div>

@@ -64,7 +64,7 @@ Das Skript lädt beide Dateien und `SHA256SUMS`, prüft die Prüfsummen und dass
 passt, und schreibt erst dann. Bei einem Fehler bleiben die vorhandenen Dateien unverändert. Die Website zeigt damit
 immer den Stand eines Releases, nicht den von `main`.
 
-Hat ein Release die Dateien noch nicht (alle Releases vor E15a), nimmt `--local` sie aus einem Runnel-Programm,
+Hat ein Release die Dateien nicht, nimmt `--local` sie aus einem Runnel-Programm,
 z. B. aus `main` gebaut. Den Commit dann im PR vermerken:
 
 ```bash
@@ -117,10 +117,12 @@ for r in _src/kochbuch/*; do GITHUB_TOKEN=x HUBSPOT_TOKEN=x LEXWARE_API_KEY=x TE
 Die Rezeptseiten erzeugt `tools/kochbuch.py` aus einer Liste (Titel, Texte DE/EN, Dateien, Voraussetzungen). Ein neues
 Rezept: Ordner unter `_src/kochbuch/` anlegen, Eintrag in `tools/kochbuch.py` ergänzen, in `GUIDE_NAV` (Gruppe
 „Kochbuch“) und in die Tabelle auf `_src/guide-kochbuch.html` eintragen, dann `python3 tools/kochbuch.py` und
-`python3 tools/build.py`. Jede Seite nennt unter „Stand“, womit das Rezept geprüft ist.
+`python3 tools/build.py`. Jede Seite nennt unter „Stand“, wie das Rezept geprüft ist – ohne Datum und Version;
+geprüft wird mit dem jeweils neuesten Release (Satz in den Grundlagen von `_src/guide-kochbuch.html`). Die Website
+nennt keine Versionen von Runnel, Plugins und SDKs im Text; nur die Referenz zeigt, aus welchem Release sie stammt.
 
-Die Rezepte „Webhook: …“ brauchen `auth.hmac` (Runnel-Schritt S38d). Sobald ein Release S38d enthält, in
-`tools/kochbuch.py` `S38D_SINCE` auf diese Version setzen und die Hinweise „ab dem nächsten Release“ in
+Die Rezepte „Webhook: …“ brauchen `auth.hmac`. Sobald ein Release es enthält, in `tools/kochbuch.py`
+`HMAC_RELEASED = True` setzen und die Hinweise „mit dem nächsten Release“ in
 `_src/guide-kochbuch.html` (Abschnitt Webhooks) und `_src/guide-trigger.html` (Feld `auth`) anpassen.
 
 ## Entwicklerdoku

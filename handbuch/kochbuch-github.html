@@ -95,14 +95,14 @@
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
           <h1>GitHub</h1>
           <p class="docs-lead">Liest alle offenen Issues eines Repositorys Seite für Seite und legt bei Bedarf ein neues Issue an – etwa wenn ein nächtlicher Import scheitert.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://docs.github.com/en/rest">GitHub REST API</a>, Version <code>2022-11-28</code></dd><dt>Anmeldung</dt><dd>Personal Access Token als <code>bearer</code></dd><dt>Stand</dt><dd>Runnel-seitig geprüft am 27.11.2026 mit Runnel <code>v0.1.0-alpha.13</code>: <code>runnel validate</code> und Ausführung gegen einen Testserver, der die API nachbildet. Gegen die echte API noch nicht ausgeführt – Endpunkte und Felder nach der Dokumentation des Anbieters (Stand 11/2026).</dd></dl>
+          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://docs.github.com/en/rest">GitHub REST API</a>, Version <code>2022-11-28</code></dd><dt>Anmeldung</dt><dd>Personal Access Token als <code>bearer</code></dd><dt>Stand</dt><dd>Runnel-seitig geprüft: <code>runnel validate</code> und Ausführung gegen einen Testserver, der die API nachbildet. Gegen die echte API noch nicht ausgeführt – Endpunkte und Felder nach der Dokumentation des Anbieters (Stand 11/2026).</dd></dl>
           <h2 id="prereq">Voraussetzungen</h2>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>GITHUB_TOKEN</code></td><td>Secret</td><td>Fine-grained Personal Access Token mit Lesezugriff auf Issues (zum Anlegen: Schreibzugriff)</td></tr></tbody></table></div>
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-235"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-235"><code class="lang-yaml"><span class="tok-c"># Recipe: GitHub REST API with a personal access token from GITHUB_TOKEN.</span>
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-251"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-251"><code class="lang-yaml"><span class="tok-c"># Recipe: GitHub REST API with a personal access token from GITHUB_TOKEN.</span>
 <span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: github
@@ -112,8 +112,8 @@
   <span class="tok-t">GITHUB_URL</span>: https://api.github.com/</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>connections/github.yaml</span><button class="copy-btn" type="button" data-copy-from="code-236"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-236"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>connections/github.yaml</span><button class="copy-btn" type="button" data-copy-from="code-252"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-252"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: github
 <span class="tok-t">description</span>: GitHub REST API with a token
@@ -127,8 +127,8 @@
     <span class="tok-t">X-GitHub-Api-Version</span>: <span class="tok-s">"2022-11-28"</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/open-issues.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-237"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-237"><code class="lang-yaml"><span class="tok-c"># Reads all open issues of a repository, page by page (GitHub names the next page in</span>
+  <div class="code-head"><span>workflows/open-issues.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-253"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-253"><code class="lang-yaml"><span class="tok-c"># Reads all open issues of a repository, page by page (GitHub names the next page in</span>
 <span class="tok-c"># the header Link), and logs them.</span>
 <span class="tok-c">#   runnel run --param REPO=owner/name workflows/open-issues.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -167,8 +167,8 @@
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report, <span class="tok-t">when</span>: <span class="tok-s">"{{ results.fetch.output.count &gt; 0 }}"</span> }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/create-issue.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-238"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-238"><code class="lang-yaml"><span class="tok-c"># Creates an issue; other workflows call it with core.run-workflow.</span>
+  <div class="code-head"><span>workflows/create-issue.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-254"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-254"><code class="lang-yaml"><span class="tok-c"># Creates an issue; other workflows call it with core.run-workflow.</span>
 <span class="tok-c">#   runnel run --param REPO=owner/name --param TITLE="Import failed" workflows/create-issue.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -204,8 +204,8 @@
           <p>GitHub nennt die nächste Seite im Header <code>Link</code>, daher <code>style: link</code>. Ohne Token funktionieren öffentliche Repositories mit deutlich weniger Anfragen pro Stunde – dafür <code>auth</code> und <code>token</code> in der Connection weglassen.</p>
           <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (PowerShell):</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-243"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-243"><code class="lang-bash">$env:GITHUB_TOKEN = <span class="tok-s">"github_pat_…"</span>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-259"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-259"><code class="lang-bash">$env:GITHUB_TOKEN = <span class="tok-s">"github_pat_…"</span>
 runnel run --param REPO=owner/name workflows/open-issues.workflow.yaml
 runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import failed"</span> workflows/create-issue.workflow.yaml</code></pre>
 </div>
@@ -217,14 +217,14 @@ runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import fai
           <p class="docs-eyebrow">User guide · Cookbook</p>
           <h1>GitHub</h1>
           <p class="docs-lead">Reads all open issues of a repository page by page and creates a new issue when needed – e.g. when a nightly import fails.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://docs.github.com/en/rest">GitHub REST API</a>, version <code>2022-11-28</code></dd><dt>Sign-in</dt><dd>Personal access token as <code>bearer</code></dd><dt>Status</dt><dd>Checked on the Runnel side on 2026-11-27 with Runnel <code>v0.1.0-alpha.13</code>: <code>runnel validate</code> and runs against a test server that mimics the API. Not yet run against the real API – endpoints and fields per the provider's documentation (as of 11/2026).</dd></dl>
+          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://docs.github.com/en/rest">GitHub REST API</a>, version <code>2022-11-28</code></dd><dt>Sign-in</dt><dd>Personal access token as <code>bearer</code></dd><dt>Status</dt><dd>Checked on the Runnel side: <code>runnel validate</code> and runs against a test server that mimics the API. Not yet run against the real API – endpoints and fields per the provider's documentation (as of 11/2026).</dd></dl>
           <h2 id="prereq-en">Prerequisites</h2>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>GITHUB_TOKEN</code></td><td>Secret</td><td>Fine-grained personal access token with read access to issues (to create: write access)</td></tr></tbody></table></div>
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-239"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-239"><code class="lang-yaml"><span class="tok-c"># Recipe: GitHub REST API with a personal access token from GITHUB_TOKEN.</span>
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-255"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-255"><code class="lang-yaml"><span class="tok-c"># Recipe: GitHub REST API with a personal access token from GITHUB_TOKEN.</span>
 <span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: github
@@ -234,8 +234,8 @@ runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import fai
   <span class="tok-t">GITHUB_URL</span>: https://api.github.com/</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>connections/github.yaml</span><button class="copy-btn" type="button" data-copy-from="code-240"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-240"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>connections/github.yaml</span><button class="copy-btn" type="button" data-copy-from="code-256"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-256"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: github
 <span class="tok-t">description</span>: GitHub REST API with a token
@@ -249,8 +249,8 @@ runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import fai
     <span class="tok-t">X-GitHub-Api-Version</span>: <span class="tok-s">"2022-11-28"</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/open-issues.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-241"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-241"><code class="lang-yaml"><span class="tok-c"># Reads all open issues of a repository, page by page (GitHub names the next page in</span>
+  <div class="code-head"><span>workflows/open-issues.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-257"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-257"><code class="lang-yaml"><span class="tok-c"># Reads all open issues of a repository, page by page (GitHub names the next page in</span>
 <span class="tok-c"># the header Link), and logs them.</span>
 <span class="tok-c">#   runnel run --param REPO=owner/name workflows/open-issues.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -289,8 +289,8 @@ runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import fai
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report, <span class="tok-t">when</span>: <span class="tok-s">"{{ results.fetch.output.count &gt; 0 }}"</span> }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/create-issue.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-242"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-242"><code class="lang-yaml"><span class="tok-c"># Creates an issue; other workflows call it with core.run-workflow.</span>
+  <div class="code-head"><span>workflows/create-issue.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-258"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-258"><code class="lang-yaml"><span class="tok-c"># Creates an issue; other workflows call it with core.run-workflow.</span>
 <span class="tok-c">#   runnel run --param REPO=owner/name --param TITLE="Import failed" workflows/create-issue.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -326,8 +326,8 @@ runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import fai
           <p>GitHub names the next page in the <code>Link</code> header, hence <code>style: link</code>. Public repositories work without a token at far fewer requests per hour – then omit <code>auth</code> and <code>token</code> in the connection.</p>
           <h2 id="run-en">Running</h2><p>In the recipe folder (PowerShell):</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-244"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-244"><code class="lang-bash">$env:GITHUB_TOKEN = <span class="tok-s">"github_pat_…"</span>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-260"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-260"><code class="lang-bash">$env:GITHUB_TOKEN = <span class="tok-s">"github_pat_…"</span>
 runnel run --param REPO=owner/name workflows/open-issues.workflow.yaml
 runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import failed"</span> workflows/create-issue.workflow.yaml</code></pre>
 </div>
