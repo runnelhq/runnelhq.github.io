@@ -37,7 +37,7 @@
               <tr><td><code>layout</code></td><td>Positionen der Actions im Editor; ohne Einfluss auf die Ausführung</td></tr>
             </tbody>
           </table></div>
-          <p>Unbekannte Felder sind ein Fehler – Tippfehler fallen so sofort auf, meist mit Vorschlag. Zeitangaben haben eine Einheit: <code>30s</code>, <code>5m</code>, <code>2h</code>, <code>1h30m</code>.</p>
+          <p>Unbekannte Felder sind ein Fehler – Tippfehler fallen so sofort auf, meist mit Vorschlag. Zeitangaben haben eine Einheit: <code>30s</code>, <code>5m</code>, <code>2h</code>, <code>1h30m</code>. <code>timeout</code>, <code>joinTimeout</code>, <code>retry.backoff</code> und <code>settings.timeout</code> dürfen Variablen enthalten, z. B. <code>timeout: ${IMPORT_TIMEOUT}</code> oder <code>${MINUTES}m</code>; Secrets sind dort nicht erlaubt.</p>
 
           <h2 id="actions">Actions</h2>
           <div class="table-scroll"><table class="doc-table">
@@ -88,11 +88,12 @@
             <thead><tr><th><code>join</code></th><th>Verhalten</th></tr></thead>
             <tbody>
               <tr><td><code>all</code> (Standard)</td><td>startet einmal, wenn alle Vorgänger entschieden sind, die noch ein Signal liefern können. Zweige, die nicht durchlaufen werden, zählen als erledigt (Status <code>skipped</code>).</td></tr>
+              <tr><td><code>allSucceeded</code></td><td>startet nur, wenn <strong>alle</strong> eingehenden Links gefeuert haben. Ist einer tot (Vorgänger fehlgeschlagen oder übersprungen, Bedingung falsch), wird die Action sofort übersprungen – und mit ihr ihre ausgehenden Links.</td></tr>
               <tr><td><code>first</code></td><td>startet beim ersten eingehenden Link, die weiteren werden ignoriert</td></tr>
               <tr><td><code>each</code></td><td>startet bei jedem eingehenden Link erneut</td></tr>
             </tbody>
           </table></div>
-          <p><code>joinTimeout</code> begrenzt bei <code>all</code> das Warten. Der Projektstandard steht in <code>project.yaml</code> unter <code>settings.defaultJoin</code>. Als Sammelpunkt mehrerer Zweige eignet sich <code>core.dummy</code>. Beachte: <code>join: all</code> startet auch, wenn ein Zweig fehlgeschlagen ist – Fehlerpfade daher eigens modellieren.</p>
+          <p><code>joinTimeout</code> begrenzt bei <code>all</code> und <code>allSucceeded</code> das Warten. Der Projektstandard steht in <code>project.yaml</code> unter <code>settings.defaultJoin</code>. Als Sammelpunkt mehrerer Zweige eignet sich <code>core.dummy</code>. Beachte: <code>join: all</code> startet auch, wenn ein Zweig fehlgeschlagen ist – soll der Schritt nur nach lauter Erfolgen laufen, <code>allSucceeded</code> nehmen. Im Editor zeigt ein Schild über der Action den Join (∧ <code>all</code>, ∧✔ <code>allSucceeded</code>, ∨ <code>first</code>, ⇉ <code>each</code>), wenn er vom Projektstandard abweicht.</p>
 
           <h2 id="ergebnisse">Ergebnisse weiterverwenden</h2>
           <p>Viele Actions liefern Ausgabedaten, z. B. <code>file.list</code> die Dateien, <code>http.request</code> Status und Antwort, <code>core.run-pipeline</code> die Zähler der Transforms. In Ausdrücken:</p>
@@ -144,7 +145,7 @@
               <tr><td><code>layout</code></td><td>Positions of the actions in the editor; no effect on execution</td></tr>
             </tbody>
           </table></div>
-          <p>Unknown fields are an error – typos show up immediately, usually with a suggestion. Durations have a unit: <code>30s</code>, <code>5m</code>, <code>2h</code>, <code>1h30m</code>.</p>
+          <p>Unknown fields are an error – typos show up immediately, usually with a suggestion. Durations have a unit: <code>30s</code>, <code>5m</code>, <code>2h</code>, <code>1h30m</code>. <code>timeout</code>, <code>joinTimeout</code>, <code>retry.backoff</code> and <code>settings.timeout</code> may contain variables, e.g. <code>timeout: ${IMPORT_TIMEOUT}</code> or <code>${MINUTES}m</code>; secrets are not allowed there.</p>
 
           <h2 id="actions-en">Actions</h2>
           <div class="table-scroll"><table class="doc-table">
@@ -195,11 +196,12 @@
             <thead><tr><th><code>join</code></th><th>Behavior</th></tr></thead>
             <tbody>
               <tr><td><code>all</code> (default)</td><td>Starts once all predecessors that can still deliver a signal have decided. Branches that are not taken count as done (status <code>skipped</code>).</td></tr>
+              <tr><td><code>allSucceeded</code></td><td>Starts only when <strong>all</strong> incoming links have fired. If one is dead (predecessor failed or skipped, condition false), the action is skipped at once – and its outgoing links with it.</td></tr>
               <tr><td><code>first</code></td><td>Starts on the first incoming link; further ones are ignored</td></tr>
               <tr><td><code>each</code></td><td>Starts again for every incoming link</td></tr>
             </tbody>
           </table></div>
-          <p><code>joinTimeout</code> limits the wait with <code>all</code>. The project default is <code>settings.defaultJoin</code> in <code>project.yaml</code>. <code>core.dummy</code> works well as a collection point for several branches. Note: <code>join: all</code> also starts if a branch failed – model failure paths separately.</p>
+          <p><code>joinTimeout</code> limits the wait with <code>all</code> and <code>allSucceeded</code>. The project default is <code>settings.defaultJoin</code> in <code>project.yaml</code>. <code>core.dummy</code> works well as a collection point for several branches. Note: <code>join: all</code> also starts if a branch failed – if the step should only run after all succeeded, use <code>allSucceeded</code>. In the editor a badge above the action shows the join (∧ <code>all</code>, ∧✔ <code>allSucceeded</code>, ∨ <code>first</code>, ⇉ <code>each</code>) when it differs from the project default.</p>
 
           <h2 id="results">Using results</h2>
           <p>Many actions return output data, e.g. <code>file.list</code> the files, <code>http.request</code> status and response, <code>core.run-pipeline</code> the transform counts. In expressions:</p>
