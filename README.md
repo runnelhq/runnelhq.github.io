@@ -8,6 +8,7 @@ Statische Seite für GitHub Pages, ohne Build-Schritt. Zweisprachig (Deutsch/Eng
 index.html              # Startseite; zugleich Vorlage für Kopf, Header und Footer aller Seiten
 impressum.html          # erzeugt aus _src/ (nicht von Hand bearbeiten)
 datenschutz.html        # erzeugt
+vergleich.html          # Vergleich mit Power Automate, n8n, Apache Hop, Kestra (erzeugt; Stand und Quellen in _src/vergleich.html)
 docs/index.html         # Entwicklerdoku: Übersicht (erzeugt)
 docs/actions.html       # Entwicklerdoku: Actions entwickeln (erzeugt)
 docs/transforms.html    # Entwicklerdoku: Transforms entwickeln (erzeugt)

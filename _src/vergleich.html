@@ -1,0 +1,336 @@
+<!-- {
+  "out": "vergleich.html",
+  "title": {
+    "de": "Runnel im Vergleich",
+    "en": "Runnel compared"
+  },
+  "description": {
+    "de": "Runnel im Vergleich mit Power Automate, n8n, Apache Hop und Kestra – mit Quellen und Hinweisen, wann eine Alternative besser passt.",
+    "en": "Runnel compared with Power Automate, n8n, Apache Hop and Kestra – with sources and notes on when an alternative fits better."
+  },
+  "nav": "vergleich.html",
+  "main_class": "compare-page"
+} -->
+<!-- Nach dem Mockup design/mockups/website-vergleich.html (runnel, freigegeben mit PR #456).
+     Angaben zu anderen Produkten: Stand 6. Dezember 2026; bei Änderungen Datum und Quellen anpassen. -->
+<div data-lang-block="de" lang="de">
+  <section class="cmp-head">
+    <div class="wrap">
+      <span class="label">Einordnung</span>
+      <h1>Runnel im Vergleich</h1>
+      <p class="cmp-lead">Runnel ist eine Workflow- und Datenintegrations-Plattform für Windows in einer einzigen exe. Hier steht, worin sich Runnel von Power Automate, n8n, Apache Hop und Kestra unterscheidet – und wann eines davon besser passt.</p>
+      <div class="cmp-audience">
+        <article class="feature">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+          <h3>Windows-Admins und IT-Abteilungen</h3>
+          <p>Dateien, Datenbanken und APIs verbinden – auf eigenen Servern, als Windows-Dienst, ohne Cloud-Konto.</p>
+        </article>
+        <article class="feature">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
+          <h3>Fachanwender mit Daten</h3>
+          <p>Wiederkehrende Aufgaben mit CSV, Excel, XML und SFTP: einlesen, prüfen, umwandeln, weitergeben.</p>
+        </article>
+        <article class="feature">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 6"/></svg></span>
+          <h3>Teams, die versionieren</h3>
+          <p>Automatisierung wie Code: YAML-Dateien in Git, Review im Pull Request, <code>runnel validate</code> in der CI.</p>
+        </article>
+      </div>
+      <div class="cmp-note">
+        <svg class="cmp-note-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <div><p><b>Runnel ist eine Vorabversion.</b> Die Zusagen zur Stabilität gelten ab Version 1.0.</p><p class="cmp-muted">Die anderen Werkzeuge sind ausgereift und in vielem umfangreicher. Der Vergleich zeigt Unterschiede im Ansatz, keine Rangliste.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--muted">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Auf einen Blick</h2>
+        <p>Zehn Merkmale, die für den Betrieb unter Windows und für versionierte Automatisierung zählen.</p>
+      </div>
+      <p class="scroll-hint">Tabelle seitlich verschieben →</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Vergleichstabelle">
+        <table class="compare compare--full">
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Merkmal</span></th><th scope="col" class="us">Runnel</th><th scope="col">Power Automate</th><th scope="col">n8n</th><th scope="col">Apache Hop</th><th scope="col">Kestra</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Installation und Laufzeit</th><td class="us">eine <code>runnel.exe</code> (Windows, Linux amd64), keine Runtime, kein Datenbank-Server</td><td>Cloud-Dienst; Desktop-App für Windows 10/11 und Server 2016–2025, kein ARM<sup class="fn"><a href="#de-q1">1</a></sup></td><td>Node.js 20.19–24.x oder Docker (empfohlen)<sup class="fn"><a href="#de-q13">13</a></sup><sup class="fn"><a href="#de-q14">14</a></sup></td><td>Java 21<sup class="fn"><a href="#de-q23">23</a></sup>; Desktop-GUI, Hop Web im Browser<sup class="fn"><a href="#de-q24">24</a></sup></td><td>Docker, Kubernetes oder JAR mit Java 25<sup class="fn"><a href="#de-q30">30</a></sup><sup class="fn"><a href="#de-q31">31</a></sup></td></tr>
+            <tr><th scope="row">Windows-Dienst</th><td class="us"><code>runnel service install</code>; Trigger laufen im Dienst</td><td>unbeaufsichtigte Desktop-Flows auf registrierten Rechnern, gesteuert aus der Cloud<sup class="fn"><a href="#de-q2">2</a></sup><sup class="fn"><a href="#de-q3">3</a></sup></td><td><span class="nd">in der Doku nicht beschrieben</span></td><td>kein eigener Zeitplaner; extern, z. B. Windows-Aufgabenplanung<sup class="fn"><a href="#de-q25">25</a></sup></td><td><span class="nd">in der Doku nicht beschrieben</span>; unter Windows als JAR<sup class="fn"><a href="#de-q31">31</a></sup></td></tr>
+            <tr><th scope="row">Dateiformat und Git</th><td class="us">YAML-Dateien (<code>runnel/v1</code>) im Projektordner</td><td>Flows in Dataverse<sup class="fn"><a href="#de-q4">4</a></sup>; Git-Integration für Solutions<sup class="fn"><a href="#de-q5">5</a></sup></td><td>in der Datenbank<sup class="fn"><a href="#de-q15">15</a></sup>; Git nur in den Plänen Business und Enterprise<sup class="fn"><a href="#de-q16">16</a></sup></td><td>Dateien <code>.hpl</code>/<code>.hwf</code> (XML); Git in der GUI<sup class="fn"><a href="#de-q26">26</a></sup></td><td>YAML-Flows, Git<sup class="fn"><a href="#de-q32">32</a></sup></td></tr>
+            <tr><th scope="row">Prüfung vor dem Lauf, CI</th><td class="us"><code>runnel validate</code> mit Datei:Zeile:Spalte und Exit-Code</td><td>Flow-Checker im Designer<sup class="fn"><a href="#de-q6">6</a></sup>; Solution-Checker in Build-Pipelines<sup class="fn"><a href="#de-q7">7</a></sup></td><td>Prüfung beim Veröffentlichen (<code>publish:workflow</code>)<sup class="fn"><a href="#de-q17">17</a></sup></td><td>Linter für die CI (Plugin)<sup class="fn"><a href="#de-q27">27</a></sup>, Unit-Tests<sup class="fn"><a href="#de-q29">29</a></sup></td><td>Prüfung von Flows in der CI (GitHub Action)<sup class="fn"><a href="#de-q33">33</a></sup></td></tr>
+            <tr><th scope="row">ETL mit Datensätzen</th><td class="us">Pipelines: Datensätze als Strom mit Backpressure, Batches, parallelen Kopien</td><td>Aktionen und „Apply to each“ (bis 5.000 bzw. 100.000 Elemente je Schleife)<sup class="fn"><a href="#de-q8">8</a></sup></td><td>Items je Node; Datenmenge nicht begrenzt, Aufteilen in Batches empfohlen<sup class="fn"><a href="#de-q18">18</a></sup></td><td>Datensätze als Strom, 250+ Transforms<sup class="fn"><a href="#de-q28">28</a></sup></td><td>Orchestrierung; Daten verarbeiten Tasks und Skripte<sup class="fn"><a href="#de-q34">34</a></sup></td></tr>
+            <tr><th scope="row">Editor</th><td class="us">im Browser (<code>runnel serve</code>): Canvas, Formulare, YAML, Datenvorschau, „Try it“</td><td>Designer im Portal; Desktop-App mit Rekorder<sup class="fn"><a href="#de-q9">9</a></sup></td><td>visueller Editor</td><td>Hop GUI (Windows, macOS, Linux), Hop Web<sup class="fn"><a href="#de-q24">24</a></sup></td><td>Web-Oberfläche mit YAML- und No-Code-Editor<sup class="fn"><a href="#de-q32">32</a></sup></td></tr>
+            <tr><th scope="row">Lizenz</th><td class="us">MIT</td><td>proprietär, Abo je Benutzer bzw. Bot<sup class="fn"><a href="#de-q11">11</a></sup>; Microsoft 365 nur Standard-Konnektoren<sup class="fn"><a href="#de-q10">10</a></sup></td><td>Sustainable Use License, Enterprise-Teile eigene Lizenz<sup class="fn"><a href="#de-q19">19</a></sup></td><td>Apache 2.0</td><td>Apache 2.0; Enterprise Edition kommerziell<sup class="fn"><a href="#de-q35">35</a></sup></td></tr>
+            <tr><th scope="row">Cloud nötig</th><td class="us">nein</td><td>ja: Dataverse-Umgebung, Internet<sup class="fn"><a href="#de-q1">1</a></sup></td><td>nein (selbst betrieben)<sup class="fn"><a href="#de-q20">20</a></sup></td><td>nein</td><td>nein (selbst betrieben)<sup class="fn"><a href="#de-q30">30</a></sup></td></tr>
+            <tr><th scope="row">Erweiterbarkeit</th><td class="us">Plugins in jeder Sprache über ein offenes Protokoll (JSON-RPC)</td><td>über 1.000 Konnektoren, eigene aus OpenAPI<sup class="fn"><a href="#de-q12">12</a></sup></td><td>über 400 Integrationen, eigene Nodes<sup class="fn"><a href="#de-q21">21</a></sup></td><td>Plugins in Java</td><td>Plugins in Java</td></tr>
+            <tr><th scope="row">Stabilitätszusage</th><td class="us">ab 1.0 nach SemVer für Dateiformate, Ausdrücke, CLI, Plugin-Protokoll und HTTP-Trigger</td><td><span class="nd">keine Zusage für Flows gefunden</span></td><td>SemVer; Preview-Funktionen ausgenommen<sup class="fn"><a href="#de-q22">22</a></sup></td><td><span class="nd">keine Zusage gefunden</span></td><td>Patch-Releases ohne Brüche<sup class="fn"><a href="#de-q36">36</a></sup></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Stand der Angaben zu anderen Produkten: 6. Dezember 2026, jede mit Quelle. „In der Doku nicht beschrieben“ heißt: Wir haben keine Angabe gefunden – nicht, dass es unmöglich ist. Fehler gefunden? <a href="https://github.com/runnelhq/runnelhq.github.io/issues">Bitte als Issue melden.</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Wann eine Alternative besser passt</h2>
+        <p>Für manche Aufgaben ist ein anderes Werkzeug die bessere Wahl.</p>
+      </div>
+      <div class="cmp-choose">
+        <article class="cmp-alt">
+          <h3>Power Automate</h3>
+          <p>Wenn Ihre Abläufe vor allem in Microsoft 365 leben – Teams, SharePoint, Outlook – und die Lizenzen ohnehin vorhanden sind. Oder wenn Oberflächen von Desktop- und Web-Anwendungen bedient werden müssen: RPA mit Rekorder kann Runnel nicht.</p>
+          <span class="cmp-src">Quellen <sup class="fn"><a href="#de-q9">9</a></sup><sup class="fn"><a href="#de-q10">10</a></sup></span>
+        </article>
+        <article class="cmp-alt">
+          <h3>n8n</h3>
+          <p>Wenn viele fertige Integrationen für Cloud-Dienste zählen, Sie KI-Agenten bauen möchten oder einen gehosteten Dienst suchen.</p>
+          <span class="cmp-src">Quellen <sup class="fn"><a href="#de-q20">20</a></sup><sup class="fn"><a href="#de-q21">21</a></sup></span>
+        </article>
+        <article class="cmp-alt">
+          <h3>Apache Hop</h3>
+          <p>Für große ETL-Projekte: deutlich mehr Transforms, Unit-Tests für Pipelines und Ausführung auf Spark, Flink oder Google Dataflow. Hop ist aus Kettle (Pentaho Data Integration) hervorgegangen – das Vorbild für das Modell von Runnel.</p>
+          <span class="cmp-src">Quellen <sup class="fn"><a href="#de-q24">24</a></sup><sup class="fn"><a href="#de-q28">28</a></sup><sup class="fn"><a href="#de-q29">29</a></sup></span>
+        </article>
+        <article class="cmp-alt">
+          <h3>Kestra</h3>
+          <p>Wenn viele Teams und Systeme zentral orchestriert werden sollen – auf Kubernetes, mit Skripten in beliebigen Sprachen und vielen Plugins.</p>
+          <span class="cmp-src">Quellen <sup class="fn"><a href="#de-q30">30</a></sup><sup class="fn"><a href="#de-q34">34</a></sup></span>
+        </article>
+      </div>
+      <p class="cmp-also"><b>Ebenfalls betrachtet:</b> Redpanda Connect – Stream-Verarbeitung als einzelnes Binary mit YAML<sup class="fn"><a href="#de-q37">37</a></sup> · SSIS – Teil von SQL Server, nicht in der Express-Edition<sup class="fn"><a href="#de-q38">38</a></sup> · Node-RED – braucht Node.js<sup class="fn"><a href="#de-q39">39</a></sup> · Talend Open Studio – seit 31. Januar 2024 eingestellt<sup class="fn"><a href="#de-q40">40</a></sup>.</p>
+    </div>
+  </section>
+
+  <section class="section section--muted">
+    <div class="wrap cmp-try">
+      <div>
+        <h2>Selbst ausprobieren</h2>
+        <p>ZIP herunterladen, entpacken, ein Projekt anlegen und den Editor öffnen. Keine Installation, kein Konto.</p>
+        <div class="cmp-actions">
+          <a class="btn btn--primary" href="https://github.com/runnelhq/runnel/releases"><svg aria-hidden="true"><use href="#i-download"/></svg>Herunterladen</a>
+          <a class="btn btn--outline" href="{{root}}handbuch/installation.html">Handbuch</a>
+        </div>
+      </div>
+      <pre class="cmp-cmd"><span class="cmp-c"># im entpackten Ordner</span>
+<span class="cmp-p">&gt; </span>runnel init demo
+<span class="cmp-p">&gt; </span>runnel serve demo
+<span class="cmp-c"># Editor unter http://127.0.0.1:7300</span></pre>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Quellen</h2>
+        <p>Offizielle Seiten der Anbieter, geöffnet am 6. Dezember 2026.</p>
+      </div>
+      <ol class="cmp-sources">
+        <li id="de-q1"><b>1</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/desktop-flows/requirements">Prerequisites and limitations (desktop flows)</a> – <q>devices with ARM processors aren't supported … An active connection to the Internet</q></span></li>
+        <li id="de-q2"><b>2</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/desktop-flows/manage-machines">Manage machines</a> – <q>Gateways for desktop flows are no longer supported</q></span></li>
+        <li id="de-q3"><b>3</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/desktop-flows/pad-architecture">Desktop flows architecture</a> – <q>relays to allow the Microsoft cloud to connect to on-premises machines</q></span></li>
+        <li id="de-q4"><b>4</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/drafts-versioning">Drafts and versioning</a> – <q>Solution cloud flows are defined in Dataverse</q></span></li>
+        <li id="de-q5"><b>5</b><span>Power Platform: <a href="https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview">Source control integration overview</a> – <q>a supported Git provider, such as Azure DevOps or GitHub</q></span></li>
+        <li id="de-q6"><b>6</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/error-checker">Find and fix errors with Flow Checker</a> – <q>Flow Checker</q></span></li>
+        <li id="de-q7"><b>7</b><span>Power Platform: <a href="https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tool-tasks">Build tool tasks</a> – <q>The output of the Checker task is a SARIF file</q></span></li>
+        <li id="de-q8"><b>8</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/limits-and-config">Limits and configuration</a> – <q>Apply to each array item: 5,000 for Low, 100,000 for all others</q></span></li>
+        <li id="de-q9"><b>9</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/desktop-flows/getting-started-windows-11">Get started in Windows 11</a> – <q>preinstalled Power Automate for desktop app … a recorder that captures mouse and keyboard functions</q></span></li>
+        <li id="de-q10"><b>10</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-platform/admin/power-automate-licensing/faqs">Licensing FAQ</a> – <q>Users with the free plan or one of the Microsoft 365 license plans can only access standard connectors</q></span></li>
+        <li id="de-q11"><b>11</b><span>Power Automate: <a href="https://www.microsoft.com/en-us/power-platform/products/power-automate/pricing">Pricing</a> – <q>Premium: user/month · Process: bot/month</q></span></li>
+        <li id="de-q12"><b>12</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/">Custom connectors</a> – <q>over 1,000 connectors</q></span></li>
+        <li id="de-q13"><b>13</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/install-options/install-with-npm">Install with npm</a> – <q>n8n requires a Node.js version between 20.19 and 24.x</q></span></li>
+        <li id="de-q14"><b>14</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/install-options/install-with-docker">Install with Docker</a> – <q>n8n recommends using Docker for most self-hosting needs</q></span></li>
+        <li id="de-q15"><b>15</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/configure-n8n/choose-n8ns-database">Choose n8n's database</a> – <q>n8n uses SQLite to save credentials, past executions, and workflows</q></span></li>
+        <li id="de-q16"><b>16</b><span>n8n: <a href="https://docs.n8n.io/administer/use-source-control-and-environments">Source control and environments</a> – <q>n8n Cloud: Enterprise · Self-hosted: Business, Enterprise</q></span></li>
+        <li id="de-q17"><b>17</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/configure-n8n/use-the-command-line">CLI commands</a> – <q>publish:workflow runs the same checks as publishing from the editor</q></span></li>
+        <li id="de-q18"><b>18</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/configure-n8n/scaling/fix-memory-issues">Memory-related errors</a> – <q>n8n doesn't restrict the amount of data each node can fetch and process</q></span></li>
+        <li id="de-q19"><b>19</b><span>n8n: <a href="https://github.com/n8n-io/n8n/blob/master/LICENSE.md">Sustainable Use License</a> – <q>only for your own internal business purposes or for non-commercial or personal use</q></span></li>
+        <li id="de-q20"><b>20</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/community-edition-features">Community edition</a> – <q>You can stick with the free Community edition indefinitely</q></span></li>
+        <li id="de-q21"><b>21</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/deploy-with-the-ai-starter-kit">AI starter kit</a> – <q>over 400 integrations</q></span></li>
+        <li id="de-q22"><b>22</b><span>n8n: <a href="https://docs.n8n.io/changelog/release-notes">Release notes</a> – <q>n8n uses semantic versioning</q></span></li>
+        <li id="de-q23"><b>23</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/getting-started/hop-download-install.html">Download and install</a> – <q>The official Java version for Hop is 21</q></span></li>
+        <li id="de-q24"><b>24</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/getting-started/hop-what-is-hop.html">What is Hop</a> – <q>Hop Gui, available on Windows, macOS and Linux and in the browser as Hop Web</q></span></li>
+        <li id="de-q25"><b>25</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/how-to-guides/scheduling-workflows-and-pipelines.html">Scheduling workflows and pipelines</a> – <q>Hop has no calendar of its own … Windows Task Scheduler</q></span></li>
+        <li id="de-q26"><b>26</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/hop-gui/hop-gui-git.html">Working with git</a> – <q>Git commit to review and commit your changes, and Git for branches, tags and the commit history</q></span></li>
+        <li id="de-q27"><b>27</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/linting/index.html">Linter</a> – <q>safe to run on any project at any time, including in a build</q></span></li>
+        <li id="de-q28"><b>28</b><span>Apache Hop: <a href="https://hop.apache.org/">Website</a> – <q>250+ pipeline transforms</q></span></li>
+        <li id="de-q29"><b>29</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/pipeline/pipeline-unit-testing.html">Unit testing</a> – <q>validates output against Golden data sets</q></span></li>
+        <li id="de-q30"><b>30</b><span>Kestra: <a href="https://kestra.io/docs/installation">Installation</a> – <q>Docker · Docker Compose · Kubernetes · Standalone JAR</q></span></li>
+        <li id="de-q31"><b>31</b><span>Kestra: <a href="https://kestra.io/docs/installation/windows">Install on Windows</a> – <q>standalone executable JAR — no Docker required … Install Java JRE 25</q></span></li>
+        <li id="de-q32"><b>32</b><span>Kestra: <a href="https://github.com/kestra-io/kestra">README</a> – <q>a few lines of YAML … store your flows in Git repositories</q></span></li>
+        <li id="de-q33"><b>33</b><span>Kestra: <a href="https://kestra.io/docs/version-control-cicd/cicd">CI/CD</a> – <q>Validate a folder of flows before deployment</q></span></li>
+        <li id="de-q34"><b>34</b><span>Kestra: <a href="https://kestra.io/docs/why-kestra">Why Kestra</a> – <q>you can call it from Kestra as-is</q></span></li>
+        <li id="de-q35"><b>35</b><span>Kestra: <a href="https://kestra.io/docs/installation/standalone-server">Standalone server</a> – <q>The EE JAR requires license credentials</q></span></li>
+        <li id="de-q36"><b>36</b><span>Kestra: <a href="https://kestra.io/docs/releases">Releases</a> – <q>Security fixes and non-breaking bug fixes</q></span></li>
+        <li id="de-q37"><b>37</b><span>Redpanda Connect: <a href="https://github.com/redpanda-data/connect">README</a> – <q>runs as a single static binary … a stream topology fits in a single YAML file</q></span></li>
+        <li id="de-q38"><b>38</b><span>SSIS: <a href="https://learn.microsoft.com/en-us/sql/integration-services/install-windows/install-integration-services">Install Integration Services</a> – <q>SSIS isn't included with the Express edition of SQL Server</q></span></li>
+        <li id="de-q39"><b>39</b><span>Node-RED: <a href="https://nodered.org/docs/getting-started/local">Running locally</a> – <q>you will need a supported version of Node.js</q></span></li>
+        <li id="de-q40"><b>40</b><span>Talend Open Studio: <a href="https://www.qlik.com/us/products/talend-open-studio">Qlik</a> – <q>As of January 31, 2024, the open-source version of Talend Studio was retired</q></span></li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<div data-lang-block="en" lang="en">
+  <section class="cmp-head">
+    <div class="wrap">
+      <span class="label">Positioning</span>
+      <h1>Runnel compared</h1>
+      <p class="cmp-lead">Runnel is a workflow and data integration platform for Windows in a single executable. This page shows how Runnel differs from Power Automate, n8n, Apache Hop and Kestra – and when one of them is the better fit.</p>
+      <div class="cmp-audience">
+        <article class="feature">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+          <h3>Windows admins and IT departments</h3>
+          <p>Connect files, databases and APIs – on your own servers, as a Windows service, without a cloud account.</p>
+        </article>
+        <article class="feature">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
+          <h3>Business users with data</h3>
+          <p>Recurring tasks with CSV, Excel, XML and SFTP: read, check, transform, hand on.</p>
+        </article>
+        <article class="feature">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 6"/></svg></span>
+          <h3>Teams that use version control</h3>
+          <p>Automation as code: YAML files in Git, review in a pull request, <code>runnel validate</code> in CI.</p>
+        </article>
+      </div>
+      <div class="cmp-note">
+        <svg class="cmp-note-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <div><p><b>Runnel is a pre-release.</b> The stability commitments apply from version 1.0.</p><p class="cmp-muted">The other tools are mature and in many ways more comprehensive. The comparison shows differences in approach, not a ranking.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--muted">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>At a glance</h2>
+        <p>Ten aspects that matter for running on Windows and for automation under version control.</p>
+      </div>
+      <p class="scroll-hint">Scroll the table sideways →</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Comparison table">
+        <table class="compare compare--full">
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Aspect</span></th><th scope="col" class="us">Runnel</th><th scope="col">Power Automate</th><th scope="col">n8n</th><th scope="col">Apache Hop</th><th scope="col">Kestra</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Installation and runtime</th><td class="us">a single <code>runnel.exe</code> (Windows, Linux amd64), no runtime, no database server</td><td>cloud service; desktop app for Windows 10/11 and Server 2016–2025, no ARM<sup class="fn"><a href="#en-q1">1</a></sup></td><td>Node.js 20.19–24.x or Docker (recommended)<sup class="fn"><a href="#en-q13">13</a></sup><sup class="fn"><a href="#en-q14">14</a></sup></td><td>Java 21<sup class="fn"><a href="#en-q23">23</a></sup>; desktop GUI, Hop Web in the browser<sup class="fn"><a href="#en-q24">24</a></sup></td><td>Docker, Kubernetes or JAR with Java 25<sup class="fn"><a href="#en-q30">30</a></sup><sup class="fn"><a href="#en-q31">31</a></sup></td></tr>
+            <tr><th scope="row">Windows service</th><td class="us"><code>runnel service install</code>; triggers run in the service</td><td>unattended desktop flows on registered machines, controlled from the cloud<sup class="fn"><a href="#en-q2">2</a></sup><sup class="fn"><a href="#en-q3">3</a></sup></td><td><span class="nd">not described in the docs</span></td><td>no built-in scheduler; external, e.g. Windows Task Scheduler<sup class="fn"><a href="#en-q25">25</a></sup></td><td><span class="nd">not described in the docs</span>; on Windows as a JAR<sup class="fn"><a href="#en-q31">31</a></sup></td></tr>
+            <tr><th scope="row">File format and Git</th><td class="us">YAML files (<code>runnel/v1</code>) in the project folder</td><td>flows in Dataverse<sup class="fn"><a href="#en-q4">4</a></sup>; Git integration for solutions<sup class="fn"><a href="#en-q5">5</a></sup></td><td>in the database<sup class="fn"><a href="#en-q15">15</a></sup>; Git only in the Business and Enterprise plans<sup class="fn"><a href="#en-q16">16</a></sup></td><td><code>.hpl</code>/<code>.hwf</code> files (XML); Git in the GUI<sup class="fn"><a href="#en-q26">26</a></sup></td><td>YAML flows, Git<sup class="fn"><a href="#en-q32">32</a></sup></td></tr>
+            <tr><th scope="row">Checks before the run, CI</th><td class="us"><code>runnel validate</code> with file:line:column and exit code</td><td>Flow Checker in the designer<sup class="fn"><a href="#en-q6">6</a></sup>; Solution Checker in build pipelines<sup class="fn"><a href="#en-q7">7</a></sup></td><td>checks when publishing (<code>publish:workflow</code>)<sup class="fn"><a href="#en-q17">17</a></sup></td><td>linter for CI (plugin)<sup class="fn"><a href="#en-q27">27</a></sup>, unit tests<sup class="fn"><a href="#en-q29">29</a></sup></td><td>validating flows in CI (GitHub Action)<sup class="fn"><a href="#en-q33">33</a></sup></td></tr>
+            <tr><th scope="row">ETL with records</th><td class="us">pipelines: records as a stream with backpressure, batches, parallel copies</td><td>actions and “Apply to each” (up to 5,000 or 100,000 items per loop)<sup class="fn"><a href="#en-q8">8</a></sup></td><td>items per node; data volume not limited, splitting into batches recommended<sup class="fn"><a href="#en-q18">18</a></sup></td><td>records as a stream, 250+ transforms<sup class="fn"><a href="#en-q28">28</a></sup></td><td>orchestration; tasks and scripts process the data<sup class="fn"><a href="#en-q34">34</a></sup></td></tr>
+            <tr><th scope="row">Editor</th><td class="us">in the browser (<code>runnel serve</code>): canvas, forms, YAML, data preview, “Try it”</td><td>designer in the portal; desktop app with recorder<sup class="fn"><a href="#en-q9">9</a></sup></td><td>visual editor</td><td>Hop GUI (Windows, macOS, Linux), Hop Web<sup class="fn"><a href="#en-q24">24</a></sup></td><td>web UI with YAML and no-code editor<sup class="fn"><a href="#en-q32">32</a></sup></td></tr>
+            <tr><th scope="row">License</th><td class="us">MIT</td><td>proprietary, subscription per user or bot<sup class="fn"><a href="#en-q11">11</a></sup>; Microsoft 365 standard connectors only<sup class="fn"><a href="#en-q10">10</a></sup></td><td>Sustainable Use License, enterprise parts under their own license<sup class="fn"><a href="#en-q19">19</a></sup></td><td>Apache 2.0</td><td>Apache 2.0; Enterprise Edition commercial<sup class="fn"><a href="#en-q35">35</a></sup></td></tr>
+            <tr><th scope="row">Cloud required</th><td class="us">no</td><td>yes: Dataverse environment, Internet<sup class="fn"><a href="#en-q1">1</a></sup></td><td>no (self-hosted)<sup class="fn"><a href="#en-q20">20</a></sup></td><td>no</td><td>no (self-hosted)<sup class="fn"><a href="#en-q30">30</a></sup></td></tr>
+            <tr><th scope="row">Extensibility</th><td class="us">plugins in any language via an open protocol (JSON-RPC)</td><td>over 1,000 connectors, custom ones from OpenAPI<sup class="fn"><a href="#en-q12">12</a></sup></td><td>over 400 integrations, custom nodes<sup class="fn"><a href="#en-q21">21</a></sup></td><td>plugins in Java</td><td>plugins in Java</td></tr>
+            <tr><th scope="row">Stability commitment</th><td class="us">from 1.0, SemVer for file formats, expressions, CLI, plugin protocol and HTTP triggers</td><td><span class="nd">no commitment for flows found</span></td><td>SemVer; preview features excluded<sup class="fn"><a href="#en-q22">22</a></sup></td><td><span class="nd">no commitment found</span></td><td>patch releases without breaking changes<sup class="fn"><a href="#en-q36">36</a></sup></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Information on other products as of December 6, 2026, each with a source. “Not described in the docs” means we found no statement – not that it is impossible. Found a mistake? <a href="https://github.com/runnelhq/runnelhq.github.io/issues">Please open an issue.</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>When an alternative fits better</h2>
+        <p>For some tasks, a different tool is the better choice.</p>
+      </div>
+      <div class="cmp-choose">
+        <article class="cmp-alt">
+          <h3>Power Automate</h3>
+          <p>When your processes live mainly in Microsoft 365 – Teams, SharePoint, Outlook – and the licenses are already in place. Or when user interfaces of desktop and web applications have to be operated: Runnel does not do RPA with a recorder.</p>
+          <span class="cmp-src">Sources <sup class="fn"><a href="#en-q9">9</a></sup><sup class="fn"><a href="#en-q10">10</a></sup></span>
+        </article>
+        <article class="cmp-alt">
+          <h3>n8n</h3>
+          <p>When many ready-made integrations for cloud services matter, you want to build AI agents or you are looking for a hosted service.</p>
+          <span class="cmp-src">Sources <sup class="fn"><a href="#en-q20">20</a></sup><sup class="fn"><a href="#en-q21">21</a></sup></span>
+        </article>
+        <article class="cmp-alt">
+          <h3>Apache Hop</h3>
+          <p>For large ETL projects: considerably more transforms, unit tests for pipelines and execution on Spark, Flink or Google Dataflow. Hop grew out of Kettle (Pentaho Data Integration) – the model Runnel’s design is based on.</p>
+          <span class="cmp-src">Sources <sup class="fn"><a href="#en-q24">24</a></sup><sup class="fn"><a href="#en-q28">28</a></sup><sup class="fn"><a href="#en-q29">29</a></sup></span>
+        </article>
+        <article class="cmp-alt">
+          <h3>Kestra</h3>
+          <p>When many teams and systems are to be orchestrated centrally – on Kubernetes, with scripts in any language and many plugins.</p>
+          <span class="cmp-src">Sources <sup class="fn"><a href="#en-q30">30</a></sup><sup class="fn"><a href="#en-q34">34</a></sup></span>
+        </article>
+      </div>
+      <p class="cmp-also"><b>Also considered:</b> Redpanda Connect – stream processing as a single binary with YAML<sup class="fn"><a href="#en-q37">37</a></sup> · SSIS – part of SQL Server, not in the Express edition<sup class="fn"><a href="#en-q38">38</a></sup> · Node-RED – requires Node.js<sup class="fn"><a href="#en-q39">39</a></sup> · Talend Open Studio – retired since January 31, 2024<sup class="fn"><a href="#en-q40">40</a></sup>.</p>
+    </div>
+  </section>
+
+  <section class="section section--muted">
+    <div class="wrap cmp-try">
+      <div>
+        <h2>Try it yourself</h2>
+        <p>Download the ZIP, unpack it, create a project and open the editor. No installation, no account.</p>
+        <div class="cmp-actions">
+          <a class="btn btn--primary" href="https://github.com/runnelhq/runnel/releases"><svg aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+          <a class="btn btn--outline" href="{{root}}handbuch/installation.html">User guide</a>
+        </div>
+      </div>
+      <pre class="cmp-cmd"><span class="cmp-c"># in the unpacked folder</span>
+<span class="cmp-p">&gt; </span>runnel init demo
+<span class="cmp-p">&gt; </span>runnel serve demo
+<span class="cmp-c"># editor at http://127.0.0.1:7300</span></pre>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Sources</h2>
+        <p>Official vendor pages, accessed on December 6, 2026.</p>
+      </div>
+      <ol class="cmp-sources">
+        <li id="en-q1"><b>1</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/desktop-flows/requirements">Prerequisites and limitations (desktop flows)</a> – <q>devices with ARM processors aren't supported … An active connection to the Internet</q></span></li>
+        <li id="en-q2"><b>2</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/desktop-flows/manage-machines">Manage machines</a> – <q>Gateways for desktop flows are no longer supported</q></span></li>
+        <li id="en-q3"><b>3</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/desktop-flows/pad-architecture">Desktop flows architecture</a> – <q>relays to allow the Microsoft cloud to connect to on-premises machines</q></span></li>
+        <li id="en-q4"><b>4</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/drafts-versioning">Drafts and versioning</a> – <q>Solution cloud flows are defined in Dataverse</q></span></li>
+        <li id="en-q5"><b>5</b><span>Power Platform: <a href="https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview">Source control integration overview</a> – <q>a supported Git provider, such as Azure DevOps or GitHub</q></span></li>
+        <li id="en-q6"><b>6</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/error-checker">Find and fix errors with Flow Checker</a> – <q>Flow Checker</q></span></li>
+        <li id="en-q7"><b>7</b><span>Power Platform: <a href="https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tool-tasks">Build tool tasks</a> – <q>The output of the Checker task is a SARIF file</q></span></li>
+        <li id="en-q8"><b>8</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/limits-and-config">Limits and configuration</a> – <q>Apply to each array item: 5,000 for Low, 100,000 for all others</q></span></li>
+        <li id="en-q9"><b>9</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-automate/desktop-flows/getting-started-windows-11">Get started in Windows 11</a> – <q>preinstalled Power Automate for desktop app … a recorder that captures mouse and keyboard functions</q></span></li>
+        <li id="en-q10"><b>10</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/power-platform/admin/power-automate-licensing/faqs">Licensing FAQ</a> – <q>Users with the free plan or one of the Microsoft 365 license plans can only access standard connectors</q></span></li>
+        <li id="en-q11"><b>11</b><span>Power Automate: <a href="https://www.microsoft.com/en-us/power-platform/products/power-automate/pricing">Pricing</a> – <q>Premium: user/month · Process: bot/month</q></span></li>
+        <li id="en-q12"><b>12</b><span>Power Automate: <a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/">Custom connectors</a> – <q>over 1,000 connectors</q></span></li>
+        <li id="en-q13"><b>13</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/install-options/install-with-npm">Install with npm</a> – <q>n8n requires a Node.js version between 20.19 and 24.x</q></span></li>
+        <li id="en-q14"><b>14</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/install-options/install-with-docker">Install with Docker</a> – <q>n8n recommends using Docker for most self-hosting needs</q></span></li>
+        <li id="en-q15"><b>15</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/configure-n8n/choose-n8ns-database">Choose n8n's database</a> – <q>n8n uses SQLite to save credentials, past executions, and workflows</q></span></li>
+        <li id="en-q16"><b>16</b><span>n8n: <a href="https://docs.n8n.io/administer/use-source-control-and-environments">Source control and environments</a> – <q>n8n Cloud: Enterprise · Self-hosted: Business, Enterprise</q></span></li>
+        <li id="en-q17"><b>17</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/configure-n8n/use-the-command-line">CLI commands</a> – <q>publish:workflow runs the same checks as publishing from the editor</q></span></li>
+        <li id="en-q18"><b>18</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/configure-n8n/scaling/fix-memory-issues">Memory-related errors</a> – <q>n8n doesn't restrict the amount of data each node can fetch and process</q></span></li>
+        <li id="en-q19"><b>19</b><span>n8n: <a href="https://github.com/n8n-io/n8n/blob/master/LICENSE.md">Sustainable Use License</a> – <q>only for your own internal business purposes or for non-commercial or personal use</q></span></li>
+        <li id="en-q20"><b>20</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/community-edition-features">Community edition</a> – <q>You can stick with the free Community edition indefinitely</q></span></li>
+        <li id="en-q21"><b>21</b><span>n8n: <a href="https://docs.n8n.io/deploy/host-n8n/deploy-with-the-ai-starter-kit">AI starter kit</a> – <q>over 400 integrations</q></span></li>
+        <li id="en-q22"><b>22</b><span>n8n: <a href="https://docs.n8n.io/changelog/release-notes">Release notes</a> – <q>n8n uses semantic versioning</q></span></li>
+        <li id="en-q23"><b>23</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/getting-started/hop-download-install.html">Download and install</a> – <q>The official Java version for Hop is 21</q></span></li>
+        <li id="en-q24"><b>24</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/getting-started/hop-what-is-hop.html">What is Hop</a> – <q>Hop Gui, available on Windows, macOS and Linux and in the browser as Hop Web</q></span></li>
+        <li id="en-q25"><b>25</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/how-to-guides/scheduling-workflows-and-pipelines.html">Scheduling workflows and pipelines</a> – <q>Hop has no calendar of its own … Windows Task Scheduler</q></span></li>
+        <li id="en-q26"><b>26</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/hop-gui/hop-gui-git.html">Working with git</a> – <q>Git commit to review and commit your changes, and Git for branches, tags and the commit history</q></span></li>
+        <li id="en-q27"><b>27</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/linting/index.html">Linter</a> – <q>safe to run on any project at any time, including in a build</q></span></li>
+        <li id="en-q28"><b>28</b><span>Apache Hop: <a href="https://hop.apache.org/">Website</a> – <q>250+ pipeline transforms</q></span></li>
+        <li id="en-q29"><b>29</b><span>Apache Hop: <a href="https://hop.apache.org/manual/latest/pipeline/pipeline-unit-testing.html">Unit testing</a> – <q>validates output against Golden data sets</q></span></li>
+        <li id="en-q30"><b>30</b><span>Kestra: <a href="https://kestra.io/docs/installation">Installation</a> – <q>Docker · Docker Compose · Kubernetes · Standalone JAR</q></span></li>
+        <li id="en-q31"><b>31</b><span>Kestra: <a href="https://kestra.io/docs/installation/windows">Install on Windows</a> – <q>standalone executable JAR — no Docker required … Install Java JRE 25</q></span></li>
+        <li id="en-q32"><b>32</b><span>Kestra: <a href="https://github.com/kestra-io/kestra">README</a> – <q>a few lines of YAML … store your flows in Git repositories</q></span></li>
+        <li id="en-q33"><b>33</b><span>Kestra: <a href="https://kestra.io/docs/version-control-cicd/cicd">CI/CD</a> – <q>Validate a folder of flows before deployment</q></span></li>
+        <li id="en-q34"><b>34</b><span>Kestra: <a href="https://kestra.io/docs/why-kestra">Why Kestra</a> – <q>you can call it from Kestra as-is</q></span></li>
+        <li id="en-q35"><b>35</b><span>Kestra: <a href="https://kestra.io/docs/installation/standalone-server">Standalone server</a> – <q>The EE JAR requires license credentials</q></span></li>
+        <li id="en-q36"><b>36</b><span>Kestra: <a href="https://kestra.io/docs/releases">Releases</a> – <q>Security fixes and non-breaking bug fixes</q></span></li>
+        <li id="en-q37"><b>37</b><span>Redpanda Connect: <a href="https://github.com/redpanda-data/connect">README</a> – <q>runs as a single static binary … a stream topology fits in a single YAML file</q></span></li>
+        <li id="en-q38"><b>38</b><span>SSIS: <a href="https://learn.microsoft.com/en-us/sql/integration-services/install-windows/install-integration-services">Install Integration Services</a> – <q>SSIS isn't included with the Express edition of SQL Server</q></span></li>
+        <li id="en-q39"><b>39</b><span>Node-RED: <a href="https://nodered.org/docs/getting-started/local">Running locally</a> – <q>you will need a supported version of Node.js</q></span></li>
+        <li id="en-q40"><b>40</b><span>Talend Open Studio: <a href="https://www.qlik.com/us/products/talend-open-studio">Qlik</a> – <q>As of January 31, 2024, the open-source version of Talend Studio was retired</q></span></li>
+      </ol>
+    </div>
+  </section>
+</div>
