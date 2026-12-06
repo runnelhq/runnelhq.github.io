@@ -59,7 +59,7 @@
       <a href="#model" data-i18n="nav.model">Modell</a>
       <a href="#plugins" data-i18n="nav.plugins">Plugins</a>
       <a href="#modes" data-i18n="nav.modes">Betrieb</a>
-      <a href="#compare" data-i18n="nav.compare">Vergleich</a>
+      <a href="vergleich.html" data-i18n="nav.compare">Vergleich</a>
       <a href="handbuch/" data-i18n="nav.guide">Handbuch</a>
       <a href="docs/" data-i18n="nav.docs">Doku</a>
     </nav>
@@ -82,7 +82,7 @@
         <li><a href="#model" data-i18n="nav.model">Modell</a></li>
         <li><a href="#plugins" data-i18n="nav.plugins">Plugins</a></li>
         <li><a href="#modes" data-i18n="nav.modes">Betrieb</a></li>
-        <li><a href="#compare" data-i18n="nav.compare">Vergleich</a></li>
+        <li><a href="vergleich.html" data-i18n="nav.compare">Vergleich</a></li>
         <li><a href="handbuch/" data-i18n="nav.guide">Handbuch</a></li>
         <li><a href="docs/" data-i18n="nav.docs">Doku</a></li>
       </ul>
@@ -144,7 +144,7 @@
   <section class="section" id="features">
     <div class="wrap">
       <div class="section-head">
-        <span class="label" data-i18n="features.label">Warum Runnel</span>
+        <span class="label" data-i18n="features.label">Funktionen</span>
         <h2 data-i18n="features.title">Automatisierung ohne Plattform-Ballast</h2>
         <p data-i18n="features.lead">Runnel verbindet die visuelle Einfachheit von n8n und Make mit dem sauberen Modell von Apache Hop – als schlanke Anwendung auf dem eigenen Rechner oder Server: im Browser gestalten, über die Konsole oder als Windows-Dienst ausführen.</p>
       </div>
@@ -432,30 +432,40 @@
     </div>
   </section>
 
-  <!-- ============ Vergleich ============ -->
+  <!-- ============ Warum Runnel? (Mockup website-vergleich.html, Zustand home) ============ -->
   <section class="section section--muted" id="compare">
     <div class="wrap">
       <div class="section-head">
-        <span class="label" data-i18n="compare.label">Einordnung</span>
-        <h2 data-i18n="compare.title">Wo Runnel steht</h2>
-        <p data-i18n="compare.lead">n8n, Make und Apache Hop sind ausgereifte Werkzeuge mit eigenen Stärken. Runnel setzt bewusst auf einen anderen Schwerpunkt: wenig Betriebsaufwand unter Windows.</p>
+        <span class="label" data-i18n="why.label">Einordnung</span>
+        <h2 data-i18n="why.title">Warum Runnel?</h2>
+        <p data-i18n="why.lead">Power Automate, n8n, Apache Hop und Kestra sind ausgereifte Werkzeuge. Runnel setzt einen anderen Schwerpunkt: wenig Betriebsaufwand unter Windows und Automatisierung, die man versionieren kann.</p>
       </div>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Vergleichstabelle" data-i18n-attr="aria-label:compare.region">
-        <table class="compare">
-          <thead>
-            <tr><th scope="col"><span class="sr-only" data-i18n="compare.aspect">Merkmal</span></th><th scope="col" class="us">Runnel</th><th scope="col">n8n</th><th scope="col">Make</th><th scope="col">Apache Hop</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row" data-i18n="c.runtime">Runtime</th><td class="us" data-i18n="c.runtime.us">Native Binary</td><td>Node.js (+DB)</td><td>Cloud</td><td>Java (JVM)</td></tr>
-            <tr><th scope="row" data-i18n="c.windows">Betrieb unter Windows</th><td class="us" data-i18n="c.windows.us">Konsole, Editor oder Dienst</td><td data-i18n="c.windows.n8n">möglich, aufwendig</td><td data-i18n="c.windows.make">– (SaaS)</td><td data-i18n="c.windows.hop">möglich, schwergewichtig</td></tr>
-            <tr><th scope="row" data-i18n="c.model">Modell</th><td class="us">Workflow + Pipeline</td><td data-i18n="c.model.n8n">Item-basierter Graph</td><td data-i18n="c.model.make">Szenario</td><td>Workflow + Pipeline</td></tr>
-            <tr><th scope="row" data-i18n="c.etl">Datenstrom / ETL</th><td class="us" data-i18n="c.etl.us">mittel bis stark</td><td data-i18n="c.etl.limited">eingeschränkt</td><td data-i18n="c.etl.limited">eingeschränkt</td><td data-i18n="c.etl.strong">stark</td></tr>
-            <tr><th scope="row" data-i18n="c.format">Speicherformat</th><td class="us" data-i18n="c.format.us">YAML-Dateien</td><td data-i18n="c.format.n8n">Datenbank (JSON-Export)</td><td>Cloud</td><td data-i18n="c.format.hop">XML-Dateien</td></tr>
-            <tr><th scope="row" data-i18n="c.connectors">SaaS-Konnektoren</th><td class="us" data-i18n="c.connectors.us">generisch: HTTP, SQL, Dateien, Skript, Plugins</td><td data-i18n="c.connectors.many">sehr viele</td><td data-i18n="c.connectors.many">sehr viele</td><td data-i18n="c.connectors.some">einige</td></tr>
-          </tbody>
-        </table>
+      <div class="why-grid">
+        <article class="feature">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>
+          <h3 data-i18n="why.exe.title">Eine exe statt Plattform</h3>
+          <p data-i18n="why.exe.text">Keine Runtime, kein Datenbank-Server, kein Cloud-Konto. Läuft als Windows-Dienst.</p>
+        </article>
+        <article class="feature">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+          <h3 data-i18n="why.files.title">Dateien statt Datenbank</h3>
+          <p data-i18n="why.files.text">YAML in Git, Review im Pull Request, <code>runnel validate</code> in der CI.</p>
+        </article>
+        <article class="feature">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10a3 3 0 0 1 0 6H10a3 3 0 0 0 0 6h10"/></svg></span>
+          <h3 data-i18n="why.etl.title">Workflows und ETL in einem</h3>
+          <p data-i18n="why.etl.text">Ablaufsteuerung mit Links und Pipelines mit Datensätzen als Strom.</p>
+        </article>
+        <article class="feature">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8a4 4 0 0 1 8 0v3M5 11h14v10H5z"/></svg></span>
+          <h3 data-i18n="why.open.title">Offen</h3>
+          <p data-i18n="why.open.text">MIT-Lizenz, Plugins in jeder Sprache über ein offenes Protokoll.</p>
+        </article>
       </div>
-      <p class="table-note" data-i18n="compare.note">Für viele Cloud-Dienste mit fertigen Konnektoren bleiben n8n und Make die bessere Wahl; für Big Data im Cluster Apache Hop.</p>
+      <div class="why-foot">
+        <a class="btn btn--outline" href="vergleich.html"><span data-i18n="why.cta">Runnel im Vergleich</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p data-i18n="why.more">Tabelle mit Power Automate, n8n, Apache Hop und Kestra – mit Quellen und dem Hinweis, wann eine Alternative besser passt.</p>
+      </div>
     </div>
   </section>
 
@@ -487,6 +497,7 @@
         <h4 data-i18n="footer.product">Produkt</h4>
         <ul>
           <li><a href="#features" data-i18n="nav.features">Funktionen</a></li>
+          <li><a href="vergleich.html" data-i18n="nav.compare">Vergleich</a></li>
           <li><a href="handbuch/" data-i18n="footer.guide">Handbuch</a></li>
           <li><a href="https://github.com/runnelhq/runnel/releases" data-i18n="footer.releases">Releases</a></li>
         </ul>

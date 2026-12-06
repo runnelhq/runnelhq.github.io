@@ -646,3 +646,56 @@ a.docs-card:hover { border-color: var(--ring); box-shadow: var(--rn-shadow-sm); 
 .recipe-meta dt { color: var(--muted-foreground); }
 .recipe-meta dd { margin: 0; }
 @media (max-width: 600px) { .recipe-meta { grid-template-columns: 1fr; gap: 2px; } .recipe-meta dd + dt { margin-top: 8px; } }
+
+/* ---------- Vergleich (vergleich.html, Mockup website-vergleich.html) ---------- */
+.cmp-head { padding: 72px 0 64px; }
+.cmp-head h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.15; letter-spacing: -0.02em; }
+.cmp-lead { margin-top: 16px; max-width: 68ch; font-size: 19px; line-height: 1.55; color: var(--muted-foreground); }
+.cmp-audience { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
+.cmp-note { display: flex; gap: 12px; max-width: 880px; margin-top: 32px; padding: 16px 20px; font-size: 15px;
+            border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: var(--rn-radius-md); background: var(--card); }
+.cmp-note-ico { width: 18px; height: 18px; flex: none; margin-top: 3px; color: var(--primary); }
+.cmp-note p + p { margin-top: 6px; }
+.cmp-muted { color: var(--muted-foreground); }
+table.compare--full { min-width: 1000px; font-size: 14px; line-height: 1.5; }
+.compare--full th, .compare--full td { padding: 14px 16px; }
+.compare--full tbody th { width: 150px; white-space: normal; font-weight: 600; color: var(--foreground); }
+.compare--full .us { font-weight: 500; }
+.compare .nd { color: var(--muted-foreground); font-style: italic; }
+sup.fn { font-size: 11px; line-height: 0; margin-left: 2px; }
+sup.fn a { font-family: var(--rn-font-mono); text-decoration: none; }
+sup.fn a:hover { text-decoration: underline; }
+.compare-page .table-note { max-width: 80ch; }
+.scroll-hint { display: none; margin-bottom: 8px; font-size: 13px; color: var(--muted-foreground); }
+.cmp-choose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.cmp-alt { padding: 24px; border: 1px solid var(--border); border-radius: var(--rn-radius-lg); background: var(--card); }
+.cmp-alt p { margin-top: 8px; font-size: 15px; }
+.cmp-src { display: block; margin-top: 10px; font-size: 13px; color: var(--muted-foreground); }
+.cmp-also { max-width: 90ch; margin-top: 32px; font-size: 15px; color: var(--muted-foreground); }
+.cmp-also b { color: var(--foreground); }
+.cmp-try { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: center; }
+.cmp-try p { margin-top: 12px; font-size: 17px; color: var(--muted-foreground); }
+.cmp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.cmp-cmd { margin: 0; padding: 20px 24px; overflow-x: auto; border-radius: var(--rn-radius-lg);
+           background: var(--rn-tiefe-950); color: var(--rn-tiefe-100); font-size: 15px; line-height: 1.8; }
+.cmp-c { color: var(--rn-tiefe-400); }
+.cmp-p { color: var(--rn-strom-300); user-select: none; }
+.cmp-sources { columns: 2; column-gap: 40px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
+.cmp-sources li { display: grid; grid-template-columns: 32px minmax(0, 1fr); margin-bottom: 10px; break-inside: avoid; scroll-margin-top: 88px; }
+.cmp-sources li:target { color: var(--foreground); }
+.cmp-sources b { font-family: var(--rn-font-mono); font-weight: 500; color: var(--foreground); }
+.cmp-sources a { overflow-wrap: anywhere; }
+@media (max-width: 1040px) { .scroll-hint { display: block; } }
+@media (max-width: 860px) { .cmp-audience, .cmp-choose, .cmp-try { grid-template-columns: 1fr; } .cmp-sources { columns: 1; } }
+@media (max-width: 600px) { .cmp-head { padding: 40px 0 48px; } table.compare--full { min-width: 860px; } .compare--full tbody th { width: 120px; min-width: 0; } }
+
+/* Startseite: Warum Runnel? */
+.why-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.why-grid .feature { padding: 24px; }
+.why-grid .feature h3 { font-size: 16px; }
+.why-grid .feature p { font-size: 14px; }
+.why-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 32px; }
+.why-foot p { max-width: 60ch; font-size: 15px; color: var(--muted-foreground); }
+.why-foot .btn svg { width: 18px; height: 18px; }
+@media (max-width: 1000px) { .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .why-grid { grid-template-columns: 1fr; gap: 16px; } }
