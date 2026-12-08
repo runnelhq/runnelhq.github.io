@@ -101,25 +101,24 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-359"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-359"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-361"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-361"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: webhook-slack
 <span class="tok-t">description</span>: Receives signed events from a Slack app
 <span class="tok-t">secretStore</span>: env                   <span class="tok-c"># SLACK_SIGNING_SECRET from an environment variable</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>triggers/slack.yaml</span><button class="copy-btn" type="button" data-copy-from="code-360"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-360"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
+  <div class="code-head"><span>triggers/slack.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-362"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-362"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
 <span class="tok-c"># and sends X-Slack-Signature: v0=&lt;hex&gt; and X-Slack-Request-Timestamp. Requests older than</span>
 <span class="tok-c"># maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
 <span class="tok-c"># response: run, because Slack expects the challenge back when the URL is set up.</span>
 <span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: slack
 <span class="tok-t">description</span>: Events of a Slack app, only with a valid and recent signature
 <span class="tok-t">type</span>: http
-<span class="tok-t">target</span>: workflows/event.workflow.yaml
+<span class="tok-t">workflow</span>: event
 <span class="tok-t">with</span>:
   <span class="tok-t">method</span>: POST
   <span class="tok-t">path</span>: /hooks/slack
@@ -135,13 +134,12 @@
         <span class="tok-t">header</span>: X-Slack-Request-Timestamp</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/event.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-361"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-361"><code class="lang-yaml"><span class="tok-c"># Started by triggers/slack.yaml. When the Request URL is set up, Slack sends</span>
+  <div class="code-head"><span>workflows/event.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-363"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-363"><code class="lang-yaml"><span class="tok-c"># Started by triggers/slack.trigger.yaml. When the Request URL is set up, Slack sends</span>
 <span class="tok-c"># type url_verification and expects the challenge back; otherwise it gets 200 at once</span>
 <span class="tok-c"># and the workflow goes on with the event (event.type, e.g. app_mention).</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: event
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
     <span class="tok-t">type</span>: core.start
@@ -166,8 +164,8 @@
           <p><code>response: run</code> mit <code>history: errors</code> (Standard dafür): Erfolgreiche Läufe bleiben nicht in der Run-Historie; für Tests <code>history: all</code> setzen. <code>payload: "v0:{timestamp}:{body}"</code> bildet den Text nach, den Slack signiert. Der Zeitstempel ist Teil der Signatur: Aufrufe, die mehr als <code>maxAge</code> (Standard 5 Minuten) von der Uhr des Servers abweichen, lehnt Runnel mit <code>401</code> ab. Innerhalb dieser Zeit hilft gegen Wiederholung nur TLS.</p>
           <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-365"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-365"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-367"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-367"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret
 runnel serve .        <span class="tok-c"># in a second console</span>
 
 body='{<span class="tok-s">"type"</span>: <span class="tok-s">"event_callback"</span>, <span class="tok-s">"event"</span>: {<span class="tok-s">"type"</span>: <span class="tok-s">"app_mention"</span>, <span class="tok-s">"user"</span>: <span class="tok-s">"U123"</span>, <span class="tok-s">"channel"</span>: <span class="tok-s">"C456"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"import status?"</span>}}'
@@ -191,25 +189,24 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-362"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-362"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-364"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-364"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: webhook-slack
 <span class="tok-t">description</span>: Receives signed events from a Slack app
 <span class="tok-t">secretStore</span>: env                   <span class="tok-c"># SLACK_SIGNING_SECRET from an environment variable</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>triggers/slack.yaml</span><button class="copy-btn" type="button" data-copy-from="code-363"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-363"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
+  <div class="code-head"><span>triggers/slack.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-365"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-365"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
 <span class="tok-c"># and sends X-Slack-Signature: v0=&lt;hex&gt; and X-Slack-Request-Timestamp. Requests older than</span>
 <span class="tok-c"># maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
 <span class="tok-c"># response: run, because Slack expects the challenge back when the URL is set up.</span>
 <span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: slack
 <span class="tok-t">description</span>: Events of a Slack app, only with a valid and recent signature
 <span class="tok-t">type</span>: http
-<span class="tok-t">target</span>: workflows/event.workflow.yaml
+<span class="tok-t">workflow</span>: event
 <span class="tok-t">with</span>:
   <span class="tok-t">method</span>: POST
   <span class="tok-t">path</span>: /hooks/slack
@@ -225,13 +222,12 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
         <span class="tok-t">header</span>: X-Slack-Request-Timestamp</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/event.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-364"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-364"><code class="lang-yaml"><span class="tok-c"># Started by triggers/slack.yaml. When the Request URL is set up, Slack sends</span>
+  <div class="code-head"><span>workflows/event.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-366"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-366"><code class="lang-yaml"><span class="tok-c"># Started by triggers/slack.trigger.yaml. When the Request URL is set up, Slack sends</span>
 <span class="tok-c"># type url_verification and expects the challenge back; otherwise it gets 200 at once</span>
 <span class="tok-c"># and the workflow goes on with the event (event.type, e.g. app_mention).</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: event
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
     <span class="tok-t">type</span>: core.start
@@ -256,8 +252,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <p><code>response: run</code> with <code>history: errors</code> (its default): successful runs do not stay in the run history; set <code>history: all</code> for tests. <code>payload: "v0:{timestamp}:{body}"</code> reproduces the text Slack signs. The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server's clock with <code>401</code>. Within that time only TLS helps against replay.</p>
           <h2 id="run-en">Running</h2><p>In the recipe folder (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-366"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-366"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-368"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-368"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret
 runnel serve .        <span class="tok-c"># in a second console</span>
 
 body='{<span class="tok-s">"type"</span>: <span class="tok-s">"event_callback"</span>, <span class="tok-s">"event"</span>: {<span class="tok-s">"type"</span>: <span class="tok-s">"app_mention"</span>, <span class="tok-s">"user"</span>: <span class="tok-s">"U123"</span>, <span class="tok-s">"channel"</span>: <span class="tok-s">"C456"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"import status?"</span>}}'

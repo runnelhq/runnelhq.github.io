@@ -87,7 +87,7 @@
               <tr><td><code>schema:"example=…"</code></td><td>Beispielwert; für Pflichtfelder empfohlen, der Vertragstest verwendet ihn</td></tr>
               <tr><td><code>format=runnel-duration</code></td><td>Zeitangabe wie <code>30s</code>, <code>5m</code>, <code>1h30m</code></td></tr>
               <tr><td><code>format=runnel-text</code></td><td>mehrzeiliger Text; der Editor zeigt ein wachsendes Textfeld</td></tr>
-              <tr><td><code>connection=sqlite</code></td><td>Name einer Connection (<code>connections/&lt;name&gt;.yaml</code>) der genannten Typen; die Action holt sie mit <code>ec.Connection(ctx, name)</code> – Werte nie ausgeben (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0022-connections-secrets.md">ADR 0022</a>)</td></tr>
+              <tr><td><code>connection=sqlite</code></td><td>Name einer Connection (<code>&lt;name&gt;.connection.yaml</code>) der genannten Typen; die Action holt sie mit <code>ec.Connection(ctx, name)</code> – Werte nie ausgeben (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0022-connections-secrets.md">ADR 0022</a>)</td></tr>
               <tr><td><code>format=runnel-sql</code></td><td>SQL-Anweisung, unverändert übergeben; <code>${…}</code> und <code>{{ … }}</code> darin sind ein Fehler, Werte als <code>@name</code> mit einem Feld <code>params</code></td></tr>
               <tr><td><code>format=runnel-secret</code></td><td>Secret wie Passwort oder Token: nur hier ist <code>${secret:…}</code> erlaubt; der Wert wird in Log, Fehlern und Ergebnissen maskiert – die Action gibt ihn trotzdem nie selbst aus</td></tr>
             </tbody>
@@ -269,7 +269,7 @@
               <tr><td><code>schema:"example=…"</code></td><td>Example value; recommended for required fields, used by the contract test</td></tr>
               <tr><td><code>format=runnel-duration</code></td><td>Duration such as <code>30s</code>, <code>5m</code>, <code>1h30m</code></td></tr>
               <tr><td><code>format=runnel-text</code></td><td>Multi-line text; the editor shows a growing text area</td></tr>
-              <tr><td><code>connection=sqlite</code></td><td>Name of a connection (<code>connections/&lt;name&gt;.yaml</code>) of the given types; the action gets it with <code>ec.Connection(ctx, name)</code> – never print its values (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0022-connections-secrets.md">ADR 0022</a>)</td></tr>
+              <tr><td><code>connection=sqlite</code></td><td>Name of a connection (<code>&lt;name&gt;.connection.yaml</code>) of the given types; the action gets it with <code>ec.Connection(ctx, name)</code> – never print its values (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0022-connections-secrets.md">ADR 0022</a>)</td></tr>
               <tr><td><code>format=runnel-sql</code></td><td>SQL statement, passed unchanged; <code>${…}</code> and <code>{{ … }}</code> inside are an error, values as <code>@name</code> with a <code>params</code> field</td></tr>
               <tr><td><code>format=runnel-secret</code></td><td>Secret such as a password or token: the only place <code>${secret:…}</code> is allowed; the value is masked in log, errors and results – the action still never prints it itself</td></tr>
             </tbody>

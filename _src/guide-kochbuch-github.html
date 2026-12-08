@@ -26,7 +26,7 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           {{snippet:../kochbuch/github/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/github/connections/github.yaml|connections/github.yaml}}
+          {{snippet:../kochbuch/github/connections/github.connection.yaml|connections/github.connection.yaml}}
           {{snippet:../kochbuch/github/workflows/open-issues.workflow.yaml|workflows/open-issues.workflow.yaml}}
           {{snippet:../kochbuch/github/workflows/create-issue.workflow.yaml|workflows/create-issue.workflow.yaml}}
           <p>GitHub nennt die nächste Seite im Header <code>Link</code>, daher <code>style: link</code>. Ohne Token funktionieren öffentliche Repositories mit deutlich weniger Anfragen pro Stunde – dafür <code>auth</code> und <code>token</code> in der Connection weglassen.</p>
@@ -48,7 +48,7 @@ runnel run --param REPO=owner/name --param TITLE=&quot;Import failed&quot; workf
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           {{snippet:../kochbuch/github/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/github/connections/github.yaml|connections/github.yaml}}
+          {{snippet:../kochbuch/github/connections/github.connection.yaml|connections/github.connection.yaml}}
           {{snippet:../kochbuch/github/workflows/open-issues.workflow.yaml|workflows/open-issues.workflow.yaml}}
           {{snippet:../kochbuch/github/workflows/create-issue.workflow.yaml|workflows/create-issue.workflow.yaml}}
           <p>GitHub names the next page in the <code>Link</code> header, hence <code>style: link</code>. Public repositories work without a token at far fewer requests per hour – then omit <code>auth</code> and <code>token</code> in the connection.</p>

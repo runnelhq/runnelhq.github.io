@@ -1,6 +1,5 @@
 kind: Pipeline
 apiVersion: runnel/v1
-name: users
 description: Reads the active users of an OU page by page and writes them to a CSV file
 parameters:
   - name: OU

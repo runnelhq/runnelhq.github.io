@@ -26,7 +26,7 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           {{snippet:../kochbuch/webhook-slack/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/webhook-slack/triggers/slack.yaml|triggers/slack.yaml}}
+          {{snippet:../kochbuch/webhook-slack/triggers/slack.trigger.yaml|triggers/slack.trigger.yaml}}
           {{snippet:../kochbuch/webhook-slack/workflows/event.workflow.yaml|workflows/event.workflow.yaml}}
           <p><code>response: run</code> mit <code>history: errors</code> (Standard dafür): Erfolgreiche Läufe bleiben nicht in der Run-Historie; für Tests <code>history: all</code> setzen. <code>payload: "v0:{timestamp}:{body}"</code> bildet den Text nach, den Slack signiert. Der Zeitstempel ist Teil der Signatur: Aufrufe, die mehr als <code>maxAge</code> (Standard 5 Minuten) von der Uhr des Servers abweichen, lehnt Runnel mit <code>401</code> ab. Innerhalb dieser Zeit hilft gegen Wiederholung nur TLS.</p>
           <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (Bash):</p>
@@ -53,7 +53,7 @@ curl -X POST -H &quot;Content-Type: application/json&quot; -H &quot;X-Slack-Requ
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           {{snippet:../kochbuch/webhook-slack/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/webhook-slack/triggers/slack.yaml|triggers/slack.yaml}}
+          {{snippet:../kochbuch/webhook-slack/triggers/slack.trigger.yaml|triggers/slack.trigger.yaml}}
           {{snippet:../kochbuch/webhook-slack/workflows/event.workflow.yaml|workflows/event.workflow.yaml}}
           <p><code>response: run</code> with <code>history: errors</code> (its default): successful runs do not stay in the run history; set <code>history: all</code> for tests. <code>payload: "v0:{timestamp}:{body}"</code> reproduces the text Slack signs. The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server's clock with <code>401</code>. Within that time only TLS helps against replay.</p>
           <h2 id="run-en">Running</h2><p>In the recipe folder (Bash):</p>

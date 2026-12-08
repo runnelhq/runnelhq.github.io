@@ -1,6 +1,5 @@
 kind: Workflow
 apiVersion: runnel/v1
-name: nightly-import
 description: Imports the customers of the previous day
 parameters:
   - name: DAY
@@ -25,7 +24,7 @@ actions:
     timeout: 20m
     retry: { attempts: 3, backoff: 1m }
     with:
-      pipeline: pipelines/customers.pipeline.yaml
+      pipeline: customers
       params:
         FILE: ${INBOX}\customers_${DAY}.csv
   - id: archive

@@ -100,10 +100,9 @@
           <h2 id="beispiel">Beispiel</h2>
           <p>Wartet auf die Kundendatei des Vortags, lädt sie über eine Pipeline, archiviert sie – und meldet einen Fehler, wenn die Datei nicht kommt oder der Import scheitert. Geprüft mit <code>runnel validate</code>.</p>
           <div class="code">
-  <div class="code-head"><span>workflows/nightly-import.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-429"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-429"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
+  <div class="code-head"><span>workflows/nightly-import.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-431"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-431"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: nightly-import
 <span class="tok-t">description</span>: Imports the customers of the previous day
 <span class="tok-t">parameters</span>:
   - <span class="tok-t">name</span>: DAY
@@ -128,7 +127,7 @@
     <span class="tok-t">timeout</span>: 20m
     <span class="tok-t">retry</span>: { <span class="tok-t">attempts</span>: 3, <span class="tok-t">backoff</span>: 1m }
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: pipelines/customers.pipeline.yaml
+      <span class="tok-t">pipeline</span>: customers
       <span class="tok-t">params</span>:
         <span class="tok-t">FILE</span>: ${INBOX}\customers_${DAY}.csv
   - <span class="tok-t">id</span>: archive
@@ -156,7 +155,7 @@
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
             <tbody>
-              <tr><td><code>kind</code>, <code>apiVersion</code>, <code>name</code></td><td>Pflicht: <code>Workflow</code>, <code>runnel/v1</code> und ein Name</td></tr>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Pflicht: <code>Workflow</code> und <code>runnel/v1</code>; der Name kommt aus dem Dateinamen (<code>import.workflow.yaml</code> heißt <code>import</code>)</td></tr>
               <tr><td><code>description</code></td><td>Zweck des Workflows</td></tr>
               <tr><td><code>parameters</code></td><td>Eingaben mit Typ, Standardwert und erlaubten Werten – siehe <a href="projekt.html#parameter">Parameter</a></td></tr>
               <tr><td><code>outputs</code></td><td>Ergebnis des Workflows: <code>name</code>, optional <code>type</code> und <code>description</code>, <code>value</code> (meist ein Ausdruck); nur bei Erfolg ausgewertet</td></tr>
@@ -187,8 +186,8 @@
 
           <h2 id="links">Links und Bedingungen</h2>
 <div class="code">
-  <div class="code-head"><span>links</span><button class="copy-btn" type="button" data-copy-from="code-433"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-433"><code class="lang-yaml"><span class="tok-t">links</span>:
+  <div class="code-head"><span>links</span><button class="copy-btn" type="button" data-copy-from="code-435"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-435"><code class="lang-yaml"><span class="tok-t">links</span>:
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: fetch }                       <span class="tok-c"># when: success (Standard)</span>
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report, <span class="tok-t">when</span>: failure }
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: cleanup, <span class="tok-t">when</span>: always }
@@ -238,10 +237,9 @@
           <h2 id="foreach">Wiederholung je Eintrag (<code>forEach</code>)</h2>
           <p>Jede Action kann für jeden Eintrag einer Liste laufen – etwa eine Pipeline je Datei. Der aktuelle Eintrag heißt <code>row</code>.</p>
           <div class="code">
-  <div class="code-head"><span>workflows/each.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-430"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-430"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
+  <div class="code-head"><span>workflows/each.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-432"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-432"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: each-file
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
     <span class="tok-t">type</span>: core.start
@@ -256,7 +254,7 @@
     <span class="tok-t">parallel</span>: 2
     <span class="tok-t">continueOnEntryError</span>: true
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: pipelines/customers.pipeline.yaml
+      <span class="tok-t">pipeline</span>: customers
       <span class="tok-t">params</span>:
         <span class="tok-t">FILE</span>: <span class="tok-s">"{{ row.path }}"</span>
   - <span class="tok-t">id</span>: summary
@@ -278,7 +276,7 @@
           <ul>
             <li><code>core.run-workflow</code> startet einen anderen Workflow mit <code>params</code>; dessen <code>outputs</code> sind das Ergebnis. Sein Log erscheint bei der aufrufenden Action.</li>
             <li><code>core.run-pipeline</code> startet eine Pipeline; Ergebnis sind die Zähler je Transform (<code>output.transforms.&lt;id&gt;.read/written/errors</code>) und <code>output.errors</code>. Mit <code>records</code> gehen Datensätze hinein, mit <code>core.to-result</code> kommen sie als <code>output.records</code> zurück.</li>
-            <li>Pfade sind relativ zum Projekt und dürfen es nicht verlassen. Ist der Pfad dynamisch (<code>${…}</code>), schränkt <code>allowedTargets</code> die erlaubten Ziele ein.</li>
+            <li>Das Ziel steht als <strong>Name</strong> da (<code>workflow: import</code>, <code>pipeline: count</code>), nicht als Pfad – wo die Datei im Projekt liegt, spielt keine Rolle. Ist der Name dynamisch (<code>${…}</code> oder <code>{{ … }}</code>), schränkt <code>allowedTargets</code> mit Mustern wie <code>import-*</code> die erlaubten Ziele ein.</li>
             <li>Übergeben werden nur die genannten Parameter; der aufgerufene Workflow sieht seine eigenen Standardwerte und die Variablen des Projekts.</li>
           </ul>
         </article>
@@ -292,10 +290,9 @@
           <h2 id="example">Example</h2>
           <p>Waits for the previous day's customer file, loads it through a pipeline, archives it – and reports an error if the file doesn't arrive or the import fails. Checked with <code>runnel validate</code>.</p>
           <div class="code">
-  <div class="code-head"><span>workflows/nightly-import.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-431"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-431"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
+  <div class="code-head"><span>workflows/nightly-import.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-433"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-433"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: nightly-import
 <span class="tok-t">description</span>: Imports the customers of the previous day
 <span class="tok-t">parameters</span>:
   - <span class="tok-t">name</span>: DAY
@@ -320,7 +317,7 @@
     <span class="tok-t">timeout</span>: 20m
     <span class="tok-t">retry</span>: { <span class="tok-t">attempts</span>: 3, <span class="tok-t">backoff</span>: 1m }
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: pipelines/customers.pipeline.yaml
+      <span class="tok-t">pipeline</span>: customers
       <span class="tok-t">params</span>:
         <span class="tok-t">FILE</span>: ${INBOX}\customers_${DAY}.csv
   - <span class="tok-t">id</span>: archive
@@ -348,7 +345,7 @@
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
             <tbody>
-              <tr><td><code>kind</code>, <code>apiVersion</code>, <code>name</code></td><td>Required: <code>Workflow</code>, <code>runnel/v1</code> and a name</td></tr>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Required: <code>Workflow</code> and <code>runnel/v1</code>; the name comes from the file name (<code>import.workflow.yaml</code> is called <code>import</code>)</td></tr>
               <tr><td><code>description</code></td><td>Purpose of the workflow</td></tr>
               <tr><td><code>parameters</code></td><td>Inputs with type, default and allowed values – see <a href="projekt.html#parameters">Parameters</a></td></tr>
               <tr><td><code>outputs</code></td><td>Result of the workflow: <code>name</code>, optional <code>type</code> and <code>description</code>, <code>value</code> (usually an expression); evaluated only on success</td></tr>
@@ -379,8 +376,8 @@
 
           <h2 id="links-en">Links and conditions</h2>
 <div class="code">
-  <div class="code-head"><span>links</span><button class="copy-btn" type="button" data-copy-from="code-434"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-434"><code class="lang-yaml"><span class="tok-t">links</span>:
+  <div class="code-head"><span>links</span><button class="copy-btn" type="button" data-copy-from="code-436"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-436"><code class="lang-yaml"><span class="tok-t">links</span>:
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: fetch }                       <span class="tok-c"># when: success (default)</span>
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report, <span class="tok-t">when</span>: failure }
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: cleanup, <span class="tok-t">when</span>: always }
@@ -430,10 +427,9 @@
           <h2 id="foreach-en">Repetition per entry (<code>forEach</code>)</h2>
           <p>Any action can run for each entry of a list – e.g. a pipeline per file. The current entry is called <code>row</code>.</p>
           <div class="code">
-  <div class="code-head"><span>workflows/each.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-432"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-432"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
+  <div class="code-head"><span>workflows/each.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-434"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-434"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: each-file
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
     <span class="tok-t">type</span>: core.start
@@ -448,7 +444,7 @@
     <span class="tok-t">parallel</span>: 2
     <span class="tok-t">continueOnEntryError</span>: true
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: pipelines/customers.pipeline.yaml
+      <span class="tok-t">pipeline</span>: customers
       <span class="tok-t">params</span>:
         <span class="tok-t">FILE</span>: <span class="tok-s">"{{ row.path }}"</span>
   - <span class="tok-t">id</span>: summary
@@ -470,7 +466,7 @@
           <ul>
             <li><code>core.run-workflow</code> starts another workflow with <code>params</code>; its <code>outputs</code> are the result. Its log appears with the calling action.</li>
             <li><code>core.run-pipeline</code> starts a pipeline; the result is the counts per transform (<code>output.transforms.&lt;id&gt;.read/written/errors</code>) and <code>output.errors</code>. Records go in with <code>records</code> and come back as <code>output.records</code> via <code>core.to-result</code>.</li>
-            <li>Paths are relative to the project and must not leave it. If the path is dynamic (<code>${…}</code>), <code>allowedTargets</code> restricts the allowed targets.</li>
+            <li>The target is given by <strong>name</strong> (<code>workflow: import</code>, <code>pipeline: count</code>), not by path – where the file lives in the project does not matter. If the name is dynamic (<code>${…}</code> or <code>{{ … }}</code>), <code>allowedTargets</code> restricts the allowed targets with patterns such as <code>import-*</code>.</li>
             <li>Only the named parameters are passed; the called workflow sees its own defaults and the project's variables.</li>
           </ul>
         </article>

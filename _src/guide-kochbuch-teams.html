@@ -26,7 +26,7 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           {{snippet:../kochbuch/teams/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/teams/connections/teams.yaml|connections/teams.yaml}}
+          {{snippet:../kochbuch/teams/connections/teams.connection.yaml|connections/teams.connection.yaml}}
           {{snippet:../kochbuch/teams/workflows/notify.workflow.yaml|workflows/notify.workflow.yaml}}
           {{snippet:../kochbuch/teams/workflows/notify-on-failure.workflow.yaml|workflows/notify-on-failure.workflow.yaml}}
           <p>Die Action nennt die vollständige Adresse (<code>url: ${TEAMS_URL}</code>), weil die Query der Webhook-Adresse erhalten bleiben muss; die Connection hängt die Signatur an. Ein Aufruf aus einem anderen Workflow steht in <code>notify-on-failure.workflow.yaml</code>.</p>
@@ -47,7 +47,7 @@ runnel run --param TITLE=&quot;Import done&quot; --param TEXT=&quot;1.234 rows&q
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           {{snippet:../kochbuch/teams/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/teams/connections/teams.yaml|connections/teams.yaml}}
+          {{snippet:../kochbuch/teams/connections/teams.connection.yaml|connections/teams.connection.yaml}}
           {{snippet:../kochbuch/teams/workflows/notify.workflow.yaml|workflows/notify.workflow.yaml}}
           {{snippet:../kochbuch/teams/workflows/notify-on-failure.workflow.yaml|workflows/notify-on-failure.workflow.yaml}}
           <p>The action names the full address (<code>url: ${TEAMS_URL}</code>) because the query of the webhook address must be kept; the connection adds the signature. A call from another workflow is in <code>notify-on-failure.workflow.yaml</code>.</p>

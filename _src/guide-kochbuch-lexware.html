@@ -26,7 +26,7 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           {{snippet:../kochbuch/lexware/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/lexware/connections/lexware.yaml|connections/lexware.yaml}}
+          {{snippet:../kochbuch/lexware/connections/lexware.connection.yaml|connections/lexware.connection.yaml}}
           {{snippet:../kochbuch/lexware/workflows/contacts.workflow.yaml|workflows/contacts.workflow.yaml}}
           <p>Die offizielle Dokumentation (developers.lexware.io) war beim Erstellen nicht erreichbar; Host, Paging und Rate-Limit stammen aus mehreren übereinstimmenden Quellen. Vor dem Einsatz bitte dort prüfen.</p>
           <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (PowerShell):</p>
@@ -46,7 +46,7 @@ runnel run workflows/contacts.workflow.yaml</code></pre>
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           {{snippet:../kochbuch/lexware/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/lexware/connections/lexware.yaml|connections/lexware.yaml}}
+          {{snippet:../kochbuch/lexware/connections/lexware.connection.yaml|connections/lexware.connection.yaml}}
           {{snippet:../kochbuch/lexware/workflows/contacts.workflow.yaml|workflows/contacts.workflow.yaml}}
           <p>The official documentation (developers.lexware.io) could not be reached when this recipe was written; host, paging and rate limit come from several matching sources. Please check there before use.</p>
           <h2 id="run-en">Running</h2><p>In the recipe folder (PowerShell):</p>

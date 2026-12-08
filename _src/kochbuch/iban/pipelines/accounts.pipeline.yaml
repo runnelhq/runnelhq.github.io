@@ -1,6 +1,5 @@
 kind: Pipeline
 apiVersion: runnel/v1
-name: accounts
 description: Checks every IBAN; valid ones go to accounts-ok.csv, invalid ones with the reason to accounts-rejected.csv
 transforms:
   - id: read

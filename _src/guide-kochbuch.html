@@ -60,9 +60,8 @@
 
           <h2 id="connection">Die Connection <code>http</code></h2>
           <p>Eine Connection beschreibt eine API einmal für das ganze Projekt: Basisadresse, feste Header und Anmeldung. Workflows nennen sie mit <code>connection:</code> und geben nur noch den Pfad an.</p>
-<pre><code class="lang-yaml" data-caption="connections/shop.yaml">kind: Connection
+<pre><code class="lang-yaml" data-caption="connections/shop.connection.yaml">kind: Connection
 apiVersion: runnel/v1
-name: shop
 type: http
 with:
   baseUrl: https://api.example.com/v1/
@@ -192,9 +191,8 @@ with:
 
           <h2 id="connection-en">The <code>http</code> connection</h2>
           <p>A connection describes an API once for the whole project: base address, fixed headers and sign-in. Workflows name it with <code>connection:</code> and only give the path.</p>
-<pre><code class="lang-yaml" data-caption="connections/shop.yaml">kind: Connection
+<pre><code class="lang-yaml" data-caption="connections/shop.connection.yaml">kind: Connection
 apiVersion: runnel/v1
-name: shop
 type: http
 with:
   baseUrl: https://api.example.com/v1/

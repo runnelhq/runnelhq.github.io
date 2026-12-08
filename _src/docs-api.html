@@ -42,12 +42,13 @@ runnel serve --port 0 .          # freier Port; die Ausgabe nennt die Adresse</c
               <tr><td>GET</td><td><code>/health</code></td><td><strong>öffentlich</strong></td><td>Zustand für Monitoring wie <code>runnel health</code>: <code>200</code> bei <code>ok</code> und <code>degraded</code>, <code>503</code> bei <code>fail</code> – siehe <a href="#zustand">Zustand</a></td></tr>
               <tr><td>GET · POST</td><td><code>/project</code></td><td>intern</td><td>Ob der Ordner des Servers ein Projekt hat; Projekt anlegen wie <code>runnel init</code> (Startseite „No project here“ des Editors)</td></tr>
               <tr><td>GET</td><td><code>/metrics</code></td><td><strong>öffentlich</strong></td><td>Metriken im Textformat von Prometheus (<code>runnel_runs_total</code>, <code>runnel_run_duration_seconds</code>, <code>runnel_triggers</code>, <code>runnel_disk_free_bytes</code> …), auch unter <code>/metrics</code> ohne Präfix; Namen und Labels ab 1.0 zugesagt</td></tr>
-              <tr><td>GET</td><td><code>/projects/current</code></td><td>intern</td><td>Name, Ordner, Environments, Standard-Environment, Aufbewahrung der Historie, <code>onError</code> und <code>defaultJoin</code></td></tr>
+              <tr><td>GET</td><td><code>/projects/current</code></td><td>intern</td><td>Name, Ordner, Environments, Standard-Environment, Aufbewahrung der Historie, <code>onError</code> (Name des Fehler-Workflows) und <code>defaultJoin</code></td></tr>
               <tr><td>GET</td><td><code>/projects/current/tree</code></td><td>intern</td><td>Dateibaum mit Art je Datei (<code>workflow</code>, <code>pipeline</code>, <code>project</code>, <code>environment</code>, <code>trigger</code>, <code>document</code>, <code>image</code>, <code>other</code>)</td></tr>
               <tr><td>GET · PUT · DELETE</td><td><code>/files/{path}</code></td><td>intern</td><td>Datei lesen (mit <code>ETag</code>), speichern (max. 10 MiB) oder löschen – mit Konfliktschutz</td></tr>
               <tr><td>POST · DELETE</td><td><code>/folders</code></td><td>intern</td><td>Ordner anlegen bzw. leeren Ordner löschen</td></tr>
-              <tr><td>POST</td><td><code>/rename</code></td><td>intern</td><td>Datei oder Ordner umbenennen oder verschieben, Verweise auf Wunsch mit ändern</td></tr>
-              <tr><td>GET</td><td><code>/references/{path}</code></td><td>intern</td><td>Stellen, die auf eine Datei verweisen (Trigger-Ziele, Aufrufe mit festem Pfad)</td></tr>
+              <tr><td>POST</td><td><code>/rename</code></td><td>intern</td><td>Datei oder Ordner umbenennen oder verschieben; beim Umbenennen eines Workflows, einer Pipeline oder Connection auf Wunsch die Verweise über den Namen mit ändern (Verschieben ändert keine Verweise)</td></tr>
+              <tr><td>GET</td><td><code>/references/{path}</code></td><td>intern</td><td>Stellen, die über den Namen auf einen Workflow, eine Pipeline oder eine Connection verweisen (Trigger, <code>core.run-workflow</code>, <code>core.run-pipeline</code>, <code>onError</code>, <code>connection</code>) – vor dem Umbenennen und Löschen</td></tr>
+              <tr><td>GET</td><td><code>/search</code></td><td>intern</td><td>Text in den Dateien des Projekts suchen: <code>?q=…</code> mit <code>case</code>, <code>word</code>, <code>regex</code> (RE2) und Mustern in <code>files</code> (z. B. <code>workflows/**,!data/</code>); mit Grenzen für Treffer, Dateien und Zeit</td></tr>
               <tr><td>GET</td><td><code>/variables</code></td><td>intern</td><td>Variablen des Projekts mit Werten je Ebene und Fundstellen</td></tr>
               <tr><td>GET</td><td><code>/schemas/{kind}</code></td><td>intern</td><td>JSON Schema einer Dateiart (<code>project</code>, <code>environment</code>, <code>trigger</code>, <code>connection</code>) – wie <code>runnel schema</code></td></tr>
               <tr><td>GET</td><td><code>/connections</code></td><td>intern</td><td>Connections des Projekts mit Name, Typ und Datei – für die Auswahl von <code>connection:</code></td></tr>
@@ -68,7 +69,7 @@ runnel serve --port 0 .          # freier Port; die Ausgabe nennt die Adresse</c
               <tr><td>GET</td><td><code>/runs/{id}/steps</code>, <code>/runs/{id}/steps/{action}</code></td><td>intern</td><td>Daten je Schritt des zuletzt im Editor gestarteten Workflow-Laufs: Input (Secrets nur als Referenz), aufgelöste Connection, Output oder Fehler, Versuche; <code>?run=</code> und <code>?entry=</code> für Wiederholungen und Einträge von <code>forEach</code>. Nur im Speicher, bis 1 MB je Schritt und 20 MB je Lauf (darüber gekürzt, mit <code>truncated</code>); <code>404</code> für andere Läufe; <code>startedBy</code> nennt den Link, der einen Join gestartet hat</td></tr>
               <tr><td>GET</td><td><code>/runs/{id}/links</code></td><td>intern</td><td>Ergebnis jedes Links im letzten Lauf aus dem Editor: gefolgt, nicht gefolgt oder nicht ausgewertet, bei <code>when</code> mit den Werten der Teile</td></tr>
               <tr><td>GET</td><td><code>/events</code></td><td>intern</td><td>Live-Ereignisse als Server-Sent Events</td></tr>
-              <tr><td>GET</td><td><code>/triggers</code></td><td>intern</td><td>Trigger des Projekts mit Zeitplan, nächstem Zeitpunkt und letztem Ergebnis</td></tr>
+              <tr><td>GET</td><td><code>/triggers</code></td><td>intern</td><td>Trigger des Projekts mit Name, Ziel (<code>workflow</code> bzw. <code>pipeline</code> als Name, <code>target</code> als aufgelöster Pfad), Zeitplan, nächstem Zeitpunkt und letztem Ergebnis</td></tr>
               <tr><td>GET · POST</td><td><code>/plugins</code>, <code>/plugins/{name}/trust</code>, <code>…/untrust</code>, <code>…/reload</code></td><td>intern</td><td>Plugins mit Stand, Typen und Verwendung; freigeben, Freigabe zurücknehmen, neu starten</td></tr>
             </tbody>
           </table></div>
@@ -88,7 +89,7 @@ runnel serve --port 0 .          # freier Port; die Ausgabe nennt die Adresse</c
 
           <h2 id="laeufe">Läufe</h2>
           {{snippet:api-runs.sh|Lauf starten und verfolgen}}
-          <p>Gestartet wird die <strong>gespeicherte</strong> Datei – Workflow oder Pipeline –, vorher wird sie wie bei <code>runnel run</code> geprüft. Statt <code>path</code> startet <code>{"trigger": "triggers/nightly.yaml"}</code> das Ziel einer gespeicherten Trigger-Datei mit deren Environment und Parametern („Run target now“).</p>
+          <p>Gestartet wird die <strong>gespeicherte</strong> Datei – Workflow oder Pipeline –, vorher wird sie wie bei <code>runnel run</code> geprüft. Statt <code>path</code> startet <code>{"trigger": "triggers/nightly.trigger.yaml"}</code> (Pfad der Trigger-Datei) den Workflow bzw. die Pipeline einer gespeicherten Trigger-Datei mit deren Environment und Parametern („Run target now“); ist der Name unter <code>workflow</code>/<code>pipeline</code> nicht zu finden, antwortet der Server mit <code>422</code>.</p>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Antwort</th><th>Bedeutung</th></tr></thead>
             <tbody>
@@ -205,12 +206,13 @@ runnel serve --port 0 .          # free port; the output names the address</code
               <tr><td>GET</td><td><code>/health</code></td><td><strong>public</strong></td><td>Health for monitoring like <code>runnel health</code>: <code>200</code> for <code>ok</code> and <code>degraded</code>, <code>503</code> for <code>fail</code> – see <a href="#health">Health</a></td></tr>
               <tr><td>GET · POST</td><td><code>/project</code></td><td>internal</td><td>Whether the server's folder has a project; create one like <code>runnel init</code> (the editor's “No project here” page)</td></tr>
               <tr><td>GET</td><td><code>/metrics</code></td><td><strong>public</strong></td><td>Metrics in the Prometheus text format (<code>runnel_runs_total</code>, <code>runnel_run_duration_seconds</code>, <code>runnel_triggers</code>, <code>runnel_disk_free_bytes</code> …), also at <code>/metrics</code> without prefix; names and labels promised from 1.0</td></tr>
-              <tr><td>GET</td><td><code>/projects/current</code></td><td>internal</td><td>Name, folder, environments, default environment, history retention, <code>onError</code> and <code>defaultJoin</code></td></tr>
+              <tr><td>GET</td><td><code>/projects/current</code></td><td>internal</td><td>Name, folder, environments, default environment, history retention, <code>onError</code> (name of the error workflow) and <code>defaultJoin</code></td></tr>
               <tr><td>GET</td><td><code>/projects/current/tree</code></td><td>internal</td><td>File tree with a kind per file (<code>workflow</code>, <code>pipeline</code>, <code>project</code>, <code>environment</code>, <code>trigger</code>, <code>document</code>, <code>image</code>, <code>other</code>)</td></tr>
               <tr><td>GET · PUT · DELETE</td><td><code>/files/{path}</code></td><td>internal</td><td>Read a file (with <code>ETag</code>), save it (max. 10 MiB) or delete it – with conflict protection</td></tr>
               <tr><td>POST · DELETE</td><td><code>/folders</code></td><td>internal</td><td>Create a folder or delete an empty one</td></tr>
-              <tr><td>POST</td><td><code>/rename</code></td><td>internal</td><td>Rename or move a file or folder, optionally updating references</td></tr>
-              <tr><td>GET</td><td><code>/references/{path}</code></td><td>internal</td><td>Places that refer to a file (trigger targets, calls with a fixed path)</td></tr>
+              <tr><td>POST</td><td><code>/rename</code></td><td>internal</td><td>Rename or move a file or folder; when renaming a workflow, pipeline or connection, optionally update the references by name (moving changes no references)</td></tr>
+              <tr><td>GET</td><td><code>/references/{path}</code></td><td>internal</td><td>Places that refer to a workflow, pipeline or connection by name (triggers, <code>core.run-workflow</code>, <code>core.run-pipeline</code>, <code>onError</code>, <code>connection</code>) – before renaming and deleting</td></tr>
+              <tr><td>GET</td><td><code>/search</code></td><td>internal</td><td>Search text in the project files: <code>?q=…</code> with <code>case</code>, <code>word</code>, <code>regex</code> (RE2) and patterns in <code>files</code> (e.g. <code>workflows/**,!data/</code>); limited in hits, files and time</td></tr>
               <tr><td>GET</td><td><code>/variables</code></td><td>internal</td><td>Project variables with values per level and usages</td></tr>
               <tr><td>GET</td><td><code>/schemas/{kind}</code></td><td>internal</td><td>JSON Schema of a file kind (<code>project</code>, <code>environment</code>, <code>trigger</code>, <code>connection</code>) – like <code>runnel schema</code></td></tr>
               <tr><td>GET</td><td><code>/connections</code></td><td>internal</td><td>Project connections with name, type and file – for choosing <code>connection:</code></td></tr>
@@ -231,7 +233,7 @@ runnel serve --port 0 .          # free port; the output names the address</code
               <tr><td>GET</td><td><code>/runs/{id}/steps</code>, <code>/runs/{id}/steps/{action}</code></td><td>internal</td><td>Data per step of the workflow run last started from the editor: input (secrets only as reference), resolved connection, output or error, attempts; <code>?run=</code> and <code>?entry=</code> for repeats and <code>forEach</code> entries. In memory only, up to 1 MB per step and 20 MB per run (truncated beyond, with <code>truncated</code>); <code>404</code> for other runs; <code>startedBy</code> names the link that started a join</td></tr>
               <tr><td>GET</td><td><code>/runs/{id}/links</code></td><td>internal</td><td>Result of every link in the editor's last run: followed, not followed or not evaluated, with the values of the parts for <code>when</code></td></tr>
               <tr><td>GET</td><td><code>/events</code></td><td>internal</td><td>Live events as server-sent events</td></tr>
-              <tr><td>GET</td><td><code>/triggers</code></td><td>internal</td><td>Project triggers with schedule, next time and last result</td></tr>
+              <tr><td>GET</td><td><code>/triggers</code></td><td>internal</td><td>Project triggers with name, target (<code>workflow</code> or <code>pipeline</code> as a name, <code>target</code> as the resolved path), schedule, next time and last result</td></tr>
               <tr><td>GET · POST</td><td><code>/plugins</code>, <code>/plugins/{name}/trust</code>, <code>…/untrust</code>, <code>…/reload</code></td><td>internal</td><td>Plugins with state, types and usage; trust, withdraw approval, restart</td></tr>
             </tbody>
           </table></div>
@@ -251,7 +253,7 @@ runnel serve --port 0 .          # free port; the output names the address</code
 
           <h2 id="runs">Runs</h2>
           {{snippet:api-runs-en.sh|Start and follow a run}}
-          <p>The <strong>saved</strong> file is started – workflow or pipeline – after the same checks as <code>runnel run</code>. Instead of <code>path</code>, <code>{"trigger": "triggers/nightly.yaml"}</code> starts the target of a saved trigger file with its environment and parameters (“Run target now”).</p>
+          <p>The <strong>saved</strong> file is started – workflow or pipeline – after the same checks as <code>runnel run</code>. Instead of <code>path</code>, <code>{"trigger": "triggers/nightly.trigger.yaml"}</code> starts the target of a saved trigger file with its environment and parameters (“Run target now”); if the name under <code>workflow</code>/<code>pipeline</code> cannot be found, the server answers <code>422</code>.</p>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Response</th><th>Meaning</th></tr></thead>
             <tbody>

@@ -2,7 +2,6 @@
 # ends as failed.
 kind: Workflow
 apiVersion: runnel/v1
-name: notify-on-failure
 actions:
   - id: start
     type: core.start
@@ -14,7 +13,7 @@ actions:
   - id: tell-teams
     type: core.run-workflow
     with:
-      workflow: workflows/notify.workflow.yaml
+      workflow: notify
       params:
         TITLE: "Run {{ run.id }} failed"
         TEXT: "{{ results.work.error }}"

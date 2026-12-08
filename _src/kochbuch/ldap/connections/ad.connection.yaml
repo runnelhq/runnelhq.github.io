@@ -1,6 +1,5 @@
 kind: Connection
 apiVersion: runnel/v1
-name: ad
 description: Active Directory, read only
 type: ldap                         # connection type of the plugin ldap
 with:

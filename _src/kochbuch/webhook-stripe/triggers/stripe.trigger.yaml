@@ -3,10 +3,9 @@
 # than maxAge (default 5m) are refused, like those without a valid signature: 401.
 kind: Trigger
 apiVersion: runnel/v1
-name: stripe
 description: Payment events from Stripe, only with a valid and recent signature
 type: http
-target: workflows/payment.workflow.yaml
+workflow: payment
 with:
   method: POST
   path: /hooks/stripe

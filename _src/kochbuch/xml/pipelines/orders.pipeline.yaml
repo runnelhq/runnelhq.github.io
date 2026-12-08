@@ -7,7 +7,6 @@
 # - "export": as: places each field – as attribute (@number) or nested (customer/name).
 kind: Pipeline
 apiVersion: runnel/v1
-name: orders
 parameters:
   - name: OUTPUT
     description: CSV file to write

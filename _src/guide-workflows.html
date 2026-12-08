@@ -27,7 +27,7 @@
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
             <tbody>
-              <tr><td><code>kind</code>, <code>apiVersion</code>, <code>name</code></td><td>Pflicht: <code>Workflow</code>, <code>runnel/v1</code> und ein Name</td></tr>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Pflicht: <code>Workflow</code> und <code>runnel/v1</code>; der Name kommt aus dem Dateinamen (<code>import.workflow.yaml</code> heißt <code>import</code>)</td></tr>
               <tr><td><code>description</code></td><td>Zweck des Workflows</td></tr>
               <tr><td><code>parameters</code></td><td>Eingaben mit Typ, Standardwert und erlaubten Werten – siehe <a href="projekt.html#parameter">Parameter</a></td></tr>
               <tr><td><code>outputs</code></td><td>Ergebnis des Workflows: <code>name</code>, optional <code>type</code> und <code>description</code>, <code>value</code> (meist ein Ausdruck); nur bei Erfolg ausgewertet</td></tr>
@@ -116,7 +116,7 @@
           <ul>
             <li><code>core.run-workflow</code> startet einen anderen Workflow mit <code>params</code>; dessen <code>outputs</code> sind das Ergebnis. Sein Log erscheint bei der aufrufenden Action.</li>
             <li><code>core.run-pipeline</code> startet eine Pipeline; Ergebnis sind die Zähler je Transform (<code>output.transforms.&lt;id&gt;.read/written/errors</code>) und <code>output.errors</code>. Mit <code>records</code> gehen Datensätze hinein, mit <code>core.to-result</code> kommen sie als <code>output.records</code> zurück.</li>
-            <li>Pfade sind relativ zum Projekt und dürfen es nicht verlassen. Ist der Pfad dynamisch (<code>${…}</code>), schränkt <code>allowedTargets</code> die erlaubten Ziele ein.</li>
+            <li>Das Ziel steht als <strong>Name</strong> da (<code>workflow: import</code>, <code>pipeline: count</code>), nicht als Pfad – wo die Datei im Projekt liegt, spielt keine Rolle. Ist der Name dynamisch (<code>${…}</code> oder <code>{{ … }}</code>), schränkt <code>allowedTargets</code> mit Mustern wie <code>import-*</code> die erlaubten Ziele ein.</li>
             <li>Übergeben werden nur die genannten Parameter; der aufgerufene Workflow sieht seine eigenen Standardwerte und die Variablen des Projekts.</li>
           </ul>
         </article>
@@ -135,7 +135,7 @@
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
             <tbody>
-              <tr><td><code>kind</code>, <code>apiVersion</code>, <code>name</code></td><td>Required: <code>Workflow</code>, <code>runnel/v1</code> and a name</td></tr>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Required: <code>Workflow</code> and <code>runnel/v1</code>; the name comes from the file name (<code>import.workflow.yaml</code> is called <code>import</code>)</td></tr>
               <tr><td><code>description</code></td><td>Purpose of the workflow</td></tr>
               <tr><td><code>parameters</code></td><td>Inputs with type, default and allowed values – see <a href="projekt.html#parameters">Parameters</a></td></tr>
               <tr><td><code>outputs</code></td><td>Result of the workflow: <code>name</code>, optional <code>type</code> and <code>description</code>, <code>value</code> (usually an expression); evaluated only on success</td></tr>
@@ -224,7 +224,7 @@
           <ul>
             <li><code>core.run-workflow</code> starts another workflow with <code>params</code>; its <code>outputs</code> are the result. Its log appears with the calling action.</li>
             <li><code>core.run-pipeline</code> starts a pipeline; the result is the counts per transform (<code>output.transforms.&lt;id&gt;.read/written/errors</code>) and <code>output.errors</code>. Records go in with <code>records</code> and come back as <code>output.records</code> via <code>core.to-result</code>.</li>
-            <li>Paths are relative to the project and must not leave it. If the path is dynamic (<code>${…}</code>), <code>allowedTargets</code> restricts the allowed targets.</li>
+            <li>The target is given by <strong>name</strong> (<code>workflow: import</code>, <code>pipeline: count</code>), not by path – where the file lives in the project does not matter. If the name is dynamic (<code>${…}</code> or <code>{{ … }}</code>), <code>allowedTargets</code> restricts the allowed targets with patterns such as <code>import-*</code>.</li>
             <li>Only the named parameters are passed; the called workflow sees its own defaults and the project's variables.</li>
           </ul>
         </article>

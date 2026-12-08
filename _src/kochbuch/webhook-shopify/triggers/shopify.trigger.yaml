@@ -2,10 +2,9 @@
 # in X-Shopify-Hmac-Sha256. Without a valid signature the answer is 401.
 kind: Trigger
 apiVersion: runnel/v1
-name: shopify
 description: Order events from Shopify, only with a valid signature
 type: http
-target: workflows/order.workflow.yaml
+workflow: order
 with:
   method: POST
   path: /hooks/shopify

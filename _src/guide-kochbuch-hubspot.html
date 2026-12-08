@@ -26,7 +26,7 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           {{snippet:../kochbuch/hubspot/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/hubspot/connections/hubspot.yaml|connections/hubspot.yaml}}
+          {{snippet:../kochbuch/hubspot/connections/hubspot.connection.yaml|connections/hubspot.connection.yaml}}
           {{snippet:../kochbuch/hubspot/workflows/contacts.workflow.yaml|workflows/contacts.workflow.yaml}}
           {{snippet:../kochbuch/hubspot/workflows/create-contact.workflow.yaml|workflows/create-contact.workflow.yaml}}
           <p>HubSpot liefert den Cursor der nächsten Seite in <code>paging.next.after</code> und erwartet ihn als Query-Parameter <code>after</code>, daher <code>style: cursor</code>. Auf der letzten Seite fehlt <code>paging.next</code>.</p>
@@ -48,7 +48,7 @@ runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/create-
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           {{snippet:../kochbuch/hubspot/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/hubspot/connections/hubspot.yaml|connections/hubspot.yaml}}
+          {{snippet:../kochbuch/hubspot/connections/hubspot.connection.yaml|connections/hubspot.connection.yaml}}
           {{snippet:../kochbuch/hubspot/workflows/contacts.workflow.yaml|workflows/contacts.workflow.yaml}}
           {{snippet:../kochbuch/hubspot/workflows/create-contact.workflow.yaml|workflows/create-contact.workflow.yaml}}
           <p>HubSpot returns the next page's cursor in <code>paging.next.after</code> and expects it as the query parameter <code>after</code>, hence <code>style: cursor</code>. On the last page <code>paging.next</code> is missing.</p>

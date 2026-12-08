@@ -2,7 +2,6 @@
 #   runnel run --param GROUP=App-Users workflows/group-members.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: group-members
 parameters:
   - name: GROUP
     required: true

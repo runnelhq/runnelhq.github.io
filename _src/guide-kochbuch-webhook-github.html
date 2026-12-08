@@ -26,7 +26,7 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           {{snippet:../kochbuch/webhook-github/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/webhook-github/triggers/github.yaml|triggers/github.yaml}}
+          {{snippet:../kochbuch/webhook-github/triggers/github.trigger.yaml|triggers/github.trigger.yaml}}
           {{snippet:../kochbuch/webhook-github/workflows/push.workflow.yaml|workflows/push.workflow.yaml}}
           <p><code>response: accepted</code> (Standard) antwortet sofort mit <code>202</code>; GitHub erwartet eine Antwort binnen 10 Sekunden. Das Secret steht nur als <code>${secret:…}</code> im Trigger und erscheint nie im Log. Ohne Zeitstempel signiert der Anbieter nur das Body: Ein mitgeschnittener Aufruf ließe sich später wiederholen, deshalb schützt hier nur TLS.</p>
           <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (Bash):</p>
@@ -52,7 +52,7 @@ curl -X POST -H &quot;Content-Type: application/json&quot; -H &quot;X-GitHub-Eve
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           {{snippet:../kochbuch/webhook-github/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/webhook-github/triggers/github.yaml|triggers/github.yaml}}
+          {{snippet:../kochbuch/webhook-github/triggers/github.trigger.yaml|triggers/github.trigger.yaml}}
           {{snippet:../kochbuch/webhook-github/workflows/push.workflow.yaml|workflows/push.workflow.yaml}}
           <p><code>response: accepted</code> (default) answers <code>202</code> at once; GitHub expects an answer within 10 seconds. The secret appears only as <code>${secret:…}</code> in the trigger and never in the log. Without a timestamp the provider signs only the body: a captured call could be replayed later, so only TLS protects here.</p>
           <h2 id="run-en">Running</h2><p>In the recipe folder (Bash):</p>

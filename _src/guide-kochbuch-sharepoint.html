@@ -26,7 +26,7 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           {{snippet:../kochbuch/sharepoint/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/sharepoint/connections/sharepoint.yaml|connections/sharepoint.yaml}}
+          {{snippet:../kochbuch/sharepoint/connections/sharepoint.connection.yaml|connections/sharepoint.connection.yaml}}
           {{snippet:../kochbuch/sharepoint/workflows/orders.workflow.yaml|workflows/orders.workflow.yaml}}
           {{snippet:../kochbuch/sharepoint/workflows/file.workflow.yaml|workflows/file.workflow.yaml}}
           {{snippet:../kochbuch/sharepoint/pipelines/orders.pipeline.yaml|pipelines/orders.pipeline.yaml}}
@@ -49,7 +49,7 @@ runnel run -v --param &#x27;PATHS=[&quot;Exports/2026/orders-north.zip&quot;]&#x
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           {{snippet:../kochbuch/sharepoint/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/sharepoint/connections/sharepoint.yaml|connections/sharepoint.yaml}}
+          {{snippet:../kochbuch/sharepoint/connections/sharepoint.connection.yaml|connections/sharepoint.connection.yaml}}
           {{snippet:../kochbuch/sharepoint/workflows/orders.workflow.yaml|workflows/orders.workflow.yaml}}
           {{snippet:../kochbuch/sharepoint/workflows/file.workflow.yaml|workflows/file.workflow.yaml}}
           {{snippet:../kochbuch/sharepoint/pipelines/orders.pipeline.yaml|pipelines/orders.pipeline.yaml}}

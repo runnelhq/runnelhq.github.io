@@ -101,24 +101,23 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-367"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-367"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-369"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-369"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: webhook-stripe
 <span class="tok-t">description</span>: Receives signed webhooks from Stripe
 <span class="tok-t">secretStore</span>: env                   <span class="tok-c"># STRIPE_WEBHOOK_SECRET (whsec_…) from an environment variable</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>triggers/stripe.yaml</span><button class="copy-btn" type="button" data-copy-from="code-368"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-368"><code class="lang-yaml"><span class="tok-c"># Stripe sends Stripe-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;[,v1=…]. It signs</span>
+  <div class="code-head"><span>triggers/stripe.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-370"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-370"><code class="lang-yaml"><span class="tok-c"># Stripe sends Stripe-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;[,v1=…]. It signs</span>
 <span class="tok-c"># "&lt;t&gt;.&lt;body&gt;" with HMAC-SHA256 and the signing secret of the endpoint. Requests older</span>
 <span class="tok-c"># than maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
 <span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: stripe
 <span class="tok-t">description</span>: Payment events from Stripe, only with a valid and recent signature
 <span class="tok-t">type</span>: http
-<span class="tok-t">target</span>: workflows/payment.workflow.yaml
+<span class="tok-t">workflow</span>: payment
 <span class="tok-t">with</span>:
   <span class="tok-t">method</span>: POST
   <span class="tok-t">path</span>: /hooks/stripe
@@ -132,12 +131,11 @@
         <span class="tok-t">key</span>: t</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/payment.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-369"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-369"><code class="lang-yaml"><span class="tok-c"># Started by triggers/stripe.yaml: request.body is the event; type names it</span>
+  <div class="code-head"><span>workflows/payment.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-371"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-371"><code class="lang-yaml"><span class="tok-c"># Started by triggers/stripe.trigger.yaml: request.body is the event; type names it</span>
 <span class="tok-c"># (e.g. payment_intent.succeeded), data.object the object it is about.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: payment
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
     <span class="tok-t">type</span>: core.start
@@ -151,8 +149,8 @@
           <p><code>payload: "{timestamp}.{body}"</code> bildet den Text nach, den Stripe signiert; <code>timestamp: { key: t }</code> nimmt die Zeit aus demselben Header. Der Zeitstempel ist Teil der Signatur: Aufrufe, die mehr als <code>maxAge</code> (Standard 5 Minuten) von der Uhr des Servers abweichen, lehnt Runnel mit <code>401</code> ab. Innerhalb dieser Zeit hilft gegen Wiederholung nur TLS.</p>
           <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-373"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-373"><code class="lang-bash">export STRIPE_WEBHOOK_SECRET=whsec_example
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-375"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-375"><code class="lang-bash">export STRIPE_WEBHOOK_SECRET=whsec_example
 runnel serve .        <span class="tok-c"># in a second console</span>
 
 body='{<span class="tok-s">"id"</span>: <span class="tok-s">"evt_test"</span>, <span class="tok-s">"type"</span>: <span class="tok-s">"payment_intent.succeeded"</span>, <span class="tok-s">"data"</span>: {<span class="tok-s">"object"</span>: {<span class="tok-s">"id"</span>: <span class="tok-s">"pi_test"</span>, <span class="tok-s">"amount"</span>: 4990, <span class="tok-s">"currency"</span>: <span class="tok-s">"eur"</span>}}}'
@@ -176,24 +174,23 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> \
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-370"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-370"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-372"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-372"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: webhook-stripe
 <span class="tok-t">description</span>: Receives signed webhooks from Stripe
 <span class="tok-t">secretStore</span>: env                   <span class="tok-c"># STRIPE_WEBHOOK_SECRET (whsec_…) from an environment variable</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>triggers/stripe.yaml</span><button class="copy-btn" type="button" data-copy-from="code-371"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-371"><code class="lang-yaml"><span class="tok-c"># Stripe sends Stripe-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;[,v1=…]. It signs</span>
+  <div class="code-head"><span>triggers/stripe.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-373"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-373"><code class="lang-yaml"><span class="tok-c"># Stripe sends Stripe-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;[,v1=…]. It signs</span>
 <span class="tok-c"># "&lt;t&gt;.&lt;body&gt;" with HMAC-SHA256 and the signing secret of the endpoint. Requests older</span>
 <span class="tok-c"># than maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
 <span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: stripe
 <span class="tok-t">description</span>: Payment events from Stripe, only with a valid and recent signature
 <span class="tok-t">type</span>: http
-<span class="tok-t">target</span>: workflows/payment.workflow.yaml
+<span class="tok-t">workflow</span>: payment
 <span class="tok-t">with</span>:
   <span class="tok-t">method</span>: POST
   <span class="tok-t">path</span>: /hooks/stripe
@@ -207,12 +204,11 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> \
         <span class="tok-t">key</span>: t</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/payment.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-372"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-372"><code class="lang-yaml"><span class="tok-c"># Started by triggers/stripe.yaml: request.body is the event; type names it</span>
+  <div class="code-head"><span>workflows/payment.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-374"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-374"><code class="lang-yaml"><span class="tok-c"># Started by triggers/stripe.trigger.yaml: request.body is the event; type names it</span>
 <span class="tok-c"># (e.g. payment_intent.succeeded), data.object the object it is about.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: payment
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
     <span class="tok-t">type</span>: core.start
@@ -226,8 +222,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> \
           <p><code>payload: "{timestamp}.{body}"</code> reproduces the text Stripe signs; <code>timestamp: { key: t }</code> takes the time from the same header. The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server's clock with <code>401</code>. Within that time only TLS helps against replay.</p>
           <h2 id="run-en">Running</h2><p>In the recipe folder (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-374"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-374"><code class="lang-bash">export STRIPE_WEBHOOK_SECRET=whsec_example
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-376"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-376"><code class="lang-bash">export STRIPE_WEBHOOK_SECRET=whsec_example
 runnel serve .        <span class="tok-c"># in a second console</span>
 
 body='{<span class="tok-s">"id"</span>: <span class="tok-s">"evt_test"</span>, <span class="tok-s">"type"</span>: <span class="tok-s">"payment_intent.succeeded"</span>, <span class="tok-s">"data"</span>: {<span class="tok-s">"object"</span>: {<span class="tok-s">"id"</span>: <span class="tok-s">"pi_test"</span>, <span class="tok-s">"amount"</span>: 4990, <span class="tok-s">"currency"</span>: <span class="tok-s">"eur"</span>}}}'

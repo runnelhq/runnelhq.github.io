@@ -100,8 +100,8 @@
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>plugins/faker</code></td><td>Plugin</td><td>Archiv von den <a href="https://github.com/runnelhq/plugin-faker/releases">Releases</a> nach <code>plugins/</code> entpacken und mit <code>runnel plugins trust</code> freigeben – siehe <a href="plugins.html#installieren">Plugins installieren</a></td></tr><tr><td><code>PSEUDONYM_SEED</code></td><td>Variable</td><td>Schlüssel der Pseudonyme, eine ganze Zahl – als Umgebungsvariable, nie im Projekt</td></tr></tbody></table></div>
           <h2 id="files">Dateien</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-331"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-331"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-333"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-333"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: testdaten
 <span class="tok-t">description</span>: Generates test data and pseudonymizes customer data with the plugin faker
@@ -111,18 +111,17 @@
   <span class="tok-t">PSEUDONYM_SEED</span>: ${env:PSEUDONYM_SEED}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>data/customers.csv</span><button class="copy-btn" type="button" data-copy-from="code-332"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-332"><code class="lang-text">customerNo;firstName;lastName;email;city;revenue
+  <div class="code-head"><span>data/customers.csv</span><button class="copy-btn" type="button" data-copy-from="code-334"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-334"><code class="lang-text">customerNo;firstName;lastName;email;city;revenue
 4711;Anna;Müller;anna.mueller@firma-a.de;Köln;1250,00
 4712;Jens;Schmidt;j.schmidt@firma-b.de;Bonn;980,50
 4713;Eva;Weber;eva.weber@firma-c.de;Köln;
 4711;Anna;Müller;anna.mueller@firma-a.de;Köln;310,00</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-333"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-333"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
+  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-335"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-335"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: customers
 <span class="tok-t">description</span>: Generates 1,000 test customers; the same seed gives the same data on every system
 <span class="tok-t">parameters</span>:
   - <span class="tok-t">name</span>: COUNT
@@ -158,10 +157,9 @@
   - { <span class="tok-t">from</span>: fake, <span class="tok-t">to</span>: write }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>pipelines/pseudonymize.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-334"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-334"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
+  <div class="code-head"><span>pipelines/pseudonymize.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-336"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-336"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: pseudonymize
 <span class="tok-t">description</span>: Replaces names, e-mail and customer number of real data; the same input gives the same replacement
 <span class="tok-t">transforms</span>:
   - <span class="tok-t">id</span>: read
@@ -196,13 +194,12 @@
   - { <span class="tok-t">from</span>: pseudo, <span class="tok-t">to</span>: write }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/generate.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-335"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-335"><code class="lang-yaml"><span class="tok-c"># Creates the output folder, generates test customers and pseudonymizes data/customers.csv.</span>
+  <div class="code-head"><span>workflows/generate.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-337"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-337"><code class="lang-yaml"><span class="tok-c"># Creates the output folder, generates test customers and pseudonymizes data/customers.csv.</span>
 <span class="tok-c">#   $env:PSEUDONYM_SEED = "…"</span>
 <span class="tok-c">#   runnel run workflows/generate.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: generate
 <span class="tok-t">outputs</span>:
   - <span class="tok-t">name</span>: GENERATED
     <span class="tok-t">type</span>: int
@@ -220,11 +217,11 @@
   - <span class="tok-t">id</span>: customers
     <span class="tok-t">type</span>: core.run-pipeline
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: pipelines/customers.pipeline.yaml
+      <span class="tok-t">pipeline</span>: customers
   - <span class="tok-t">id</span>: pseudonymize
     <span class="tok-t">type</span>: core.run-pipeline
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: pipelines/pseudonymize.pipeline.yaml
+      <span class="tok-t">pipeline</span>: pseudonymize
 <span class="tok-t">links</span>:
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: folder }
   - { <span class="tok-t">from</span>: folder, <span class="tok-t">to</span>: customers }
@@ -233,8 +230,8 @@
           <p>Mit <code>consistent: true</code> hängt der Ersatz nur vom Eingabewert, dem Namen des Feldes und <code>seed</code> ab: Kundennummer 4711 wird in jeder Zeile und in jeder Tabelle mit gleichem Feldnamen zu derselben Nummer. Wer den Seed kennt, kann Ersatzwerte durch Ausprobieren zurückführen – deshalb kommt er aus einer Umgebungsvariablen. Pseudonymisieren ersetzt nur die genannten Felder; Ort und Umsatz bleiben, die Daten sind also nicht anonym. <code>runnel validate</code> warnt bei <code>seed: ${PSEUDONYM_SEED}</code> „without seed, consistent uses seed 0“, weil die Prüfung den Wert der Variablen nicht kennt; im Lauf gilt der gesetzte Seed.</p>
           <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (PowerShell):</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-341"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-341"><code class="lang-bash">Expand-Archive .\runnel-plugin-faker_&lt;version&gt;_windows_amd64.zip -DestinationPath .\plugins
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-343"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-343"><code class="lang-bash">Expand-Archive .\runnel-plugin-faker_&lt;version&gt;_windows_amd64.zip -DestinationPath .\plugins
 runnel plugins trust . --plugin faker
 $env:PSEUDONYM_SEED = <span class="tok-s">"…"</span>   <span class="tok-c"># eine ganze Zahl</span>
 runnel run workflows/generate.workflow.yaml
@@ -253,8 +250,8 @@ runnel run --param COUNT=100000 pipelines/customers.pipeline.yaml</code></pre>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>plugins/faker</code></td><td>Plugin</td><td>Unpack the archive from the <a href="https://github.com/runnelhq/plugin-faker/releases">releases</a> into <code>plugins/</code> and trust it with <code>runnel plugins trust</code> – see <a href="plugins.html#install">Installing plugins</a></td></tr><tr><td><code>PSEUDONYM_SEED</code></td><td>Variable</td><td>Key of the pseudonyms, a whole number – as an environment variable, never in the project</td></tr></tbody></table></div>
           <h2 id="files-en">Files</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-336"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-336"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-338"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-338"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: testdaten
 <span class="tok-t">description</span>: Generates test data and pseudonymizes customer data with the plugin faker
@@ -264,18 +261,17 @@ runnel run --param COUNT=100000 pipelines/customers.pipeline.yaml</code></pre>
   <span class="tok-t">PSEUDONYM_SEED</span>: ${env:PSEUDONYM_SEED}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>data/customers.csv</span><button class="copy-btn" type="button" data-copy-from="code-337"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-337"><code class="lang-text">customerNo;firstName;lastName;email;city;revenue
+  <div class="code-head"><span>data/customers.csv</span><button class="copy-btn" type="button" data-copy-from="code-339"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-339"><code class="lang-text">customerNo;firstName;lastName;email;city;revenue
 4711;Anna;Müller;anna.mueller@firma-a.de;Köln;1250,00
 4712;Jens;Schmidt;j.schmidt@firma-b.de;Bonn;980,50
 4713;Eva;Weber;eva.weber@firma-c.de;Köln;
 4711;Anna;Müller;anna.mueller@firma-a.de;Köln;310,00</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-338"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-338"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
+  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-340"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-340"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: customers
 <span class="tok-t">description</span>: Generates 1,000 test customers; the same seed gives the same data on every system
 <span class="tok-t">parameters</span>:
   - <span class="tok-t">name</span>: COUNT
@@ -311,10 +307,9 @@ runnel run --param COUNT=100000 pipelines/customers.pipeline.yaml</code></pre>
   - { <span class="tok-t">from</span>: fake, <span class="tok-t">to</span>: write }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>pipelines/pseudonymize.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-339"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-339"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
+  <div class="code-head"><span>pipelines/pseudonymize.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-341"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-341"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: pseudonymize
 <span class="tok-t">description</span>: Replaces names, e-mail and customer number of real data; the same input gives the same replacement
 <span class="tok-t">transforms</span>:
   - <span class="tok-t">id</span>: read
@@ -349,13 +344,12 @@ runnel run --param COUNT=100000 pipelines/customers.pipeline.yaml</code></pre>
   - { <span class="tok-t">from</span>: pseudo, <span class="tok-t">to</span>: write }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/generate.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-340"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-340"><code class="lang-yaml"><span class="tok-c"># Creates the output folder, generates test customers and pseudonymizes data/customers.csv.</span>
+  <div class="code-head"><span>workflows/generate.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-342"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-342"><code class="lang-yaml"><span class="tok-c"># Creates the output folder, generates test customers and pseudonymizes data/customers.csv.</span>
 <span class="tok-c">#   $env:PSEUDONYM_SEED = "…"</span>
 <span class="tok-c">#   runnel run workflows/generate.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: generate
 <span class="tok-t">outputs</span>:
   - <span class="tok-t">name</span>: GENERATED
     <span class="tok-t">type</span>: int
@@ -373,11 +367,11 @@ runnel run --param COUNT=100000 pipelines/customers.pipeline.yaml</code></pre>
   - <span class="tok-t">id</span>: customers
     <span class="tok-t">type</span>: core.run-pipeline
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: pipelines/customers.pipeline.yaml
+      <span class="tok-t">pipeline</span>: customers
   - <span class="tok-t">id</span>: pseudonymize
     <span class="tok-t">type</span>: core.run-pipeline
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: pipelines/pseudonymize.pipeline.yaml
+      <span class="tok-t">pipeline</span>: pseudonymize
 <span class="tok-t">links</span>:
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: folder }
   - { <span class="tok-t">from</span>: folder, <span class="tok-t">to</span>: customers }
@@ -386,8 +380,8 @@ runnel run --param COUNT=100000 pipelines/customers.pipeline.yaml</code></pre>
           <p>With <code>consistent: true</code> the replacement depends only on the input value, the field name and <code>seed</code>: customer number 4711 becomes the same number in every row and in every table with the same field name. Whoever knows the seed can trace replacements back by trying values – so it comes from an environment variable. Pseudonymizing replaces only the fields named; city and revenue stay, so the data is not anonymous. <code>runnel validate</code> warns “without seed, consistent uses seed 0” for <code>seed: ${PSEUDONYM_SEED}</code> because the check does not know the variable's value; the run uses the seed set.</p>
           <h2 id="run-en">Running</h2><p>In the recipe folder (PowerShell):</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-342"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-342"><code class="lang-bash">Expand-Archive .\runnel-plugin-faker_&lt;version&gt;_windows_amd64.zip -DestinationPath .\plugins
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-344"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-344"><code class="lang-bash">Expand-Archive .\runnel-plugin-faker_&lt;version&gt;_windows_amd64.zip -DestinationPath .\plugins
 runnel plugins trust . --plugin faker
 $env:PSEUDONYM_SEED = <span class="tok-s">"…"</span>   <span class="tok-c"># eine ganze Zahl</span>
 runnel run workflows/generate.workflow.yaml

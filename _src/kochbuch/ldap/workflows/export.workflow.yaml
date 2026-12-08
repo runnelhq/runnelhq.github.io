@@ -3,7 +3,6 @@
 #   runnel run --param OU=OU=Sales,OU=Users workflows/export.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: export
 parameters:
   - name: OU
     default: OU=Users
@@ -21,7 +20,7 @@ actions:
   - id: users
     type: core.run-pipeline
     with:
-      pipeline: pipelines/users.pipeline.yaml
+      pipeline: users
       params:
         OU: ${OU}
 links:

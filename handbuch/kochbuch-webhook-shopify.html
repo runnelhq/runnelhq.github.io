@@ -101,23 +101,22 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-351"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-351"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-353"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-353"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: webhook-shopify
 <span class="tok-t">description</span>: Receives signed webhooks from Shopify
 <span class="tok-t">secretStore</span>: env                   <span class="tok-c"># SHOPIFY_WEBHOOK_SECRET from an environment variable</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>triggers/shopify.yaml</span><button class="copy-btn" type="button" data-copy-from="code-352"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-352"><code class="lang-yaml"><span class="tok-c"># Shopify signs the raw body with HMAC-SHA256 and sends the signature in base64</span>
+  <div class="code-head"><span>triggers/shopify.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-354"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-354"><code class="lang-yaml"><span class="tok-c"># Shopify signs the raw body with HMAC-SHA256 and sends the signature in base64</span>
 <span class="tok-c"># in X-Shopify-Hmac-Sha256. Without a valid signature the answer is 401.</span>
 <span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: shopify
 <span class="tok-t">description</span>: Order events from Shopify, only with a valid signature
 <span class="tok-t">type</span>: http
-<span class="tok-t">target</span>: workflows/order.workflow.yaml
+<span class="tok-t">workflow</span>: order
 <span class="tok-t">with</span>:
   <span class="tok-t">method</span>: POST
   <span class="tok-t">path</span>: /hooks/shopify
@@ -128,12 +127,11 @@
       <span class="tok-t">encoding</span>: base64</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/order.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-353"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-353"><code class="lang-yaml"><span class="tok-c"># Started by triggers/shopify.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
+  <div class="code-head"><span>workflows/order.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-355"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-355"><code class="lang-yaml"><span class="tok-c"># Started by triggers/shopify.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
 <span class="tok-c"># request.body is the order.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: order
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
     <span class="tok-t">type</span>: core.start
@@ -147,8 +145,8 @@
           <p>Der Unterschied zu GitHub ist nur die Kodierung: <code>encoding: base64</code>, ohne <code>prefix</code>. Ohne Zeitstempel signiert der Anbieter nur das Body: Ein mitgeschnittener Aufruf ließe sich später wiederholen, deshalb schützt hier nur TLS.</p>
           <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-357"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-357"><code class="lang-bash">export SHOPIFY_WEBHOOK_SECRET=example-webhook-secret
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-359"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-359"><code class="lang-bash">export SHOPIFY_WEBHOOK_SECRET=example-webhook-secret
 runnel serve .        <span class="tok-c"># in a second console</span>
 
 body='{<span class="tok-s">"id"</span>: 820982911946154508, <span class="tok-s">"name"</span>: <span class="tok-s">"#1001"</span>, <span class="tok-s">"total_price"</span>: <span class="tok-s">"49.90"</span>, <span class="tok-s">"currency"</span>: <span class="tok-s">"EUR"</span>}'
@@ -170,23 +168,22 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-354"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-354"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-356"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-356"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: webhook-shopify
 <span class="tok-t">description</span>: Receives signed webhooks from Shopify
 <span class="tok-t">secretStore</span>: env                   <span class="tok-c"># SHOPIFY_WEBHOOK_SECRET from an environment variable</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>triggers/shopify.yaml</span><button class="copy-btn" type="button" data-copy-from="code-355"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-355"><code class="lang-yaml"><span class="tok-c"># Shopify signs the raw body with HMAC-SHA256 and sends the signature in base64</span>
+  <div class="code-head"><span>triggers/shopify.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-357"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-357"><code class="lang-yaml"><span class="tok-c"># Shopify signs the raw body with HMAC-SHA256 and sends the signature in base64</span>
 <span class="tok-c"># in X-Shopify-Hmac-Sha256. Without a valid signature the answer is 401.</span>
 <span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: shopify
 <span class="tok-t">description</span>: Order events from Shopify, only with a valid signature
 <span class="tok-t">type</span>: http
-<span class="tok-t">target</span>: workflows/order.workflow.yaml
+<span class="tok-t">workflow</span>: order
 <span class="tok-t">with</span>:
   <span class="tok-t">method</span>: POST
   <span class="tok-t">path</span>: /hooks/shopify
@@ -197,12 +194,11 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
       <span class="tok-t">encoding</span>: base64</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/order.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-356"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-356"><code class="lang-yaml"><span class="tok-c"># Started by triggers/shopify.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
+  <div class="code-head"><span>workflows/order.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-358"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-358"><code class="lang-yaml"><span class="tok-c"># Started by triggers/shopify.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
 <span class="tok-c"># request.body is the order.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: order
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
     <span class="tok-t">type</span>: core.start
@@ -216,8 +212,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <p>The only difference to GitHub is the encoding: <code>encoding: base64</code>, without <code>prefix</code>. Without a timestamp the provider signs only the body: a captured call could be replayed later, so only TLS protects here.</p>
           <h2 id="run-en">Running</h2><p>In the recipe folder (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-358"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-358"><code class="lang-bash">export SHOPIFY_WEBHOOK_SECRET=example-webhook-secret
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-360"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-360"><code class="lang-bash">export SHOPIFY_WEBHOOK_SECRET=example-webhook-secret
 runnel serve .        <span class="tok-c"># in a second console</span>
 
 body='{<span class="tok-s">"id"</span>: 820982911946154508, <span class="tok-s">"name"</span>: <span class="tok-s">"#1001"</span>, <span class="tok-s">"total_price"</span>: <span class="tok-s">"49.90"</span>, <span class="tok-s">"currency"</span>: <span class="tok-s">"EUR"</span>}'

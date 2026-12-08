@@ -1,6 +1,5 @@
 kind: Pipeline
 apiVersion: runnel/v1
-name: customers
 description: Generates 1,000 test customers; the same seed gives the same data on every system
 parameters:
   - name: COUNT

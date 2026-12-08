@@ -4,10 +4,9 @@
 # response: run, because Slack expects the challenge back when the URL is set up.
 kind: Trigger
 apiVersion: runnel/v1
-name: slack
 description: Events of a Slack app, only with a valid and recent signature
 type: http
-target: workflows/event.workflow.yaml
+workflow: event
 with:
   method: POST
   path: /hooks/slack

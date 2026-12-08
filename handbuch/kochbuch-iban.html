@@ -100,15 +100,15 @@
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>plugins/iban</code></td><td>Plugin</td><td>Archiv von den <a href="https://github.com/runnelhq/plugin-iban/releases">Releases</a> nach <code>plugins/</code> entpacken und mit <code>runnel plugins trust</code> freigeben – siehe <a href="plugins.html#installieren">Plugins installieren</a></td></tr></tbody></table></div>
           <h2 id="files">Dateien</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-271"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-271"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-273"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-273"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: iban
 <span class="tok-t">description</span>: Checks the IBANs of a CSV file with the plugin iban</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>data/accounts.csv</span><button class="copy-btn" type="button" data-copy-from="code-272"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-272"><code class="lang-text">id;name;iban
+  <div class="code-head"><span>data/accounts.csv</span><button class="copy-btn" type="button" data-copy-from="code-274"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-274"><code class="lang-text">id;name;iban
 1;Müller GmbH;DE89 3704 0044 0532 0130 00
 2;Huber KG;AT61 1904 3002 3457 3201
 3;Tippfehler AG;DE89 3704 0044 0532 0130 01
@@ -116,10 +116,9 @@
 5;Kurz &amp; Co;DE8937040044053201300</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>pipelines/accounts.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-273"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-273"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
+  <div class="code-head"><span>pipelines/accounts.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-275"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-275"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: accounts
 <span class="tok-t">description</span>: Checks every IBAN; valid ones go to accounts-ok.csv, invalid ones with the reason to accounts-rejected.csv
 <span class="tok-t">transforms</span>:
   - <span class="tok-t">id</span>: read
@@ -154,12 +153,11 @@
   - { <span class="tok-t">from</span>: check, <span class="tok-t">to</span>: rejected, <span class="tok-t">type</span>: error }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/check.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-274"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-274"><code class="lang-yaml"><span class="tok-c"># Creates the output folder, checks the IBANs of data/accounts.csv and builds an IBAN.</span>
+  <div class="code-head"><span>workflows/check.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-276"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-276"><code class="lang-yaml"><span class="tok-c"># Creates the output folder, checks the IBANs of data/accounts.csv and builds an IBAN.</span>
 <span class="tok-c">#   runnel run workflows/check.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: check
 <span class="tok-t">outputs</span>:
   - <span class="tok-t">name</span>: VALID
     <span class="tok-t">type</span>: int
@@ -177,7 +175,7 @@
   - <span class="tok-t">id</span>: accounts
     <span class="tok-t">type</span>: core.run-pipeline
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: pipelines/accounts.pipeline.yaml
+      <span class="tok-t">pipeline</span>: accounts
   - <span class="tok-t">id</span>: create
     <span class="tok-t">type</span>: iban.create
     <span class="tok-t">with</span>:
@@ -197,8 +195,8 @@
           <p>Die Beispieldatei enthält drei gültige IBANs (DE, AT, IT) und zwei ungültige: eine mit falscher Prüfziffer und eine mit einer Stelle zu wenig. Sie landen mit <code>_error</code> („the check digits are wrong …“, „an IBAN of DE has 22 characters, not 21“) in <code>out/accounts-rejected.csv</code>. Geprüft werden Land, Länge, Aufbau und Prüfziffern – nicht, ob Bank oder Konto existieren.</p>
           <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (PowerShell):</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-279"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-279"><code class="lang-bash">Expand-Archive .\runnel-plugin-iban_&lt;version&gt;_windows_amd64.zip -DestinationPath .\plugins
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-281"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-281"><code class="lang-bash">Expand-Archive .\runnel-plugin-iban_&lt;version&gt;_windows_amd64.zip -DestinationPath .\plugins
 runnel plugins trust . --plugin iban
 runnel run workflows/check.workflow.yaml</code></pre>
 </div>
@@ -215,15 +213,15 @@ runnel run workflows/check.workflow.yaml</code></pre>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>plugins/iban</code></td><td>Plugin</td><td>Unpack the archive from the <a href="https://github.com/runnelhq/plugin-iban/releases">releases</a> into <code>plugins/</code> and trust it with <code>runnel plugins trust</code> – see <a href="plugins.html#install">Installing plugins</a></td></tr></tbody></table></div>
           <h2 id="files-en">Files</h2>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-275"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-275"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-277"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-277"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: iban
 <span class="tok-t">description</span>: Checks the IBANs of a CSV file with the plugin iban</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>data/accounts.csv</span><button class="copy-btn" type="button" data-copy-from="code-276"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-276"><code class="lang-text">id;name;iban
+  <div class="code-head"><span>data/accounts.csv</span><button class="copy-btn" type="button" data-copy-from="code-278"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-278"><code class="lang-text">id;name;iban
 1;Müller GmbH;DE89 3704 0044 0532 0130 00
 2;Huber KG;AT61 1904 3002 3457 3201
 3;Tippfehler AG;DE89 3704 0044 0532 0130 01
@@ -231,10 +229,9 @@ runnel run workflows/check.workflow.yaml</code></pre>
 5;Kurz &amp; Co;DE8937040044053201300</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>pipelines/accounts.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-277"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-277"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
+  <div class="code-head"><span>pipelines/accounts.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-279"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-279"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: accounts
 <span class="tok-t">description</span>: Checks every IBAN; valid ones go to accounts-ok.csv, invalid ones with the reason to accounts-rejected.csv
 <span class="tok-t">transforms</span>:
   - <span class="tok-t">id</span>: read
@@ -269,12 +266,11 @@ runnel run workflows/check.workflow.yaml</code></pre>
   - { <span class="tok-t">from</span>: check, <span class="tok-t">to</span>: rejected, <span class="tok-t">type</span>: error }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/check.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-278"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-278"><code class="lang-yaml"><span class="tok-c"># Creates the output folder, checks the IBANs of data/accounts.csv and builds an IBAN.</span>
+  <div class="code-head"><span>workflows/check.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-280"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-280"><code class="lang-yaml"><span class="tok-c"># Creates the output folder, checks the IBANs of data/accounts.csv and builds an IBAN.</span>
 <span class="tok-c">#   runnel run workflows/check.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: check
 <span class="tok-t">outputs</span>:
   - <span class="tok-t">name</span>: VALID
     <span class="tok-t">type</span>: int
@@ -292,7 +288,7 @@ runnel run workflows/check.workflow.yaml</code></pre>
   - <span class="tok-t">id</span>: accounts
     <span class="tok-t">type</span>: core.run-pipeline
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: pipelines/accounts.pipeline.yaml
+      <span class="tok-t">pipeline</span>: accounts
   - <span class="tok-t">id</span>: create
     <span class="tok-t">type</span>: iban.create
     <span class="tok-t">with</span>:
@@ -312,8 +308,8 @@ runnel run workflows/check.workflow.yaml</code></pre>
           <p>The sample file has three valid IBANs (DE, AT, IT) and two invalid ones: one with a wrong check digit and one with a digit missing. They end up in <code>out/accounts-rejected.csv</code> with <code>_error</code> (“the check digits are wrong …”, “an IBAN of DE has 22 characters, not 21”). Country, length, structure and check digits are checked – not whether bank or account exist.</p>
           <h2 id="run-en">Running</h2><p>In the recipe folder (PowerShell):</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-280"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-280"><code class="lang-bash">Expand-Archive .\runnel-plugin-iban_&lt;version&gt;_windows_amd64.zip -DestinationPath .\plugins
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-282"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-282"><code class="lang-bash">Expand-Archive .\runnel-plugin-iban_&lt;version&gt;_windows_amd64.zip -DestinationPath .\plugins
 runnel plugins trust . --plugin iban
 runnel run workflows/check.workflow.yaml</code></pre>
 </div>

@@ -3,7 +3,6 @@
 #   runnel run workflows/export.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: export
 outputs:
   - name: WRITTEN
     type: int
@@ -21,7 +20,7 @@ actions:
   - id: orders
     type: core.run-pipeline
     with:
-      pipeline: pipelines/orders.pipeline.yaml
+      pipeline: orders
 links:
   - { from: start, to: folder }
   - { from: folder, to: orders }

@@ -26,7 +26,7 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           {{snippet:../kochbuch/webhook-stripe/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/webhook-stripe/triggers/stripe.yaml|triggers/stripe.yaml}}
+          {{snippet:../kochbuch/webhook-stripe/triggers/stripe.trigger.yaml|triggers/stripe.trigger.yaml}}
           {{snippet:../kochbuch/webhook-stripe/workflows/payment.workflow.yaml|workflows/payment.workflow.yaml}}
           <p><code>payload: "{timestamp}.{body}"</code> bildet den Text nach, den Stripe signiert; <code>timestamp: { key: t }</code> nimmt die Zeit aus demselben Header. Der Zeitstempel ist Teil der Signatur: Aufrufe, die mehr als <code>maxAge</code> (Standard 5 Minuten) von der Uhr des Servers abweichen, lehnt Runnel mit <code>401</code> ab. Innerhalb dieser Zeit hilft gegen Wiederholung nur TLS.</p>
           <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (Bash):</p>
@@ -53,7 +53,7 @@ curl -X POST -H &quot;Content-Type: application/json&quot; \
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           {{snippet:../kochbuch/webhook-stripe/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/webhook-stripe/triggers/stripe.yaml|triggers/stripe.yaml}}
+          {{snippet:../kochbuch/webhook-stripe/triggers/stripe.trigger.yaml|triggers/stripe.trigger.yaml}}
           {{snippet:../kochbuch/webhook-stripe/workflows/payment.workflow.yaml|workflows/payment.workflow.yaml}}
           <p><code>payload: "{timestamp}.{body}"</code> reproduces the text Stripe signs; <code>timestamp: { key: t }</code> takes the time from the same header. The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server's clock with <code>401</code>. Within that time only TLS helps against replay.</p>
           <h2 id="run-en">Running</h2><p>In the recipe folder (Bash):</p>

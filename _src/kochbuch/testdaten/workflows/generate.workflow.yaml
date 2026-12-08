@@ -3,7 +3,6 @@
 #   runnel run workflows/generate.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: generate
 outputs:
   - name: GENERATED
     type: int
@@ -21,11 +20,11 @@ actions:
   - id: customers
     type: core.run-pipeline
     with:
-      pipeline: pipelines/customers.pipeline.yaml
+      pipeline: customers
   - id: pseudonymize
     type: core.run-pipeline
     with:
-      pipeline: pipelines/pseudonymize.pipeline.yaml
+      pipeline: pseudonymize
 links:
   - { from: start, to: folder }
   - { from: folder, to: customers }

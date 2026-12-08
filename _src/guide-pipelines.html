@@ -32,7 +32,7 @@ INFO  pipeline "customers" succeeded in 1ms</code></pre>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
             <tbody>
-              <tr><td><code>kind</code>, <code>apiVersion</code>, <code>name</code></td><td>Pflicht: <code>Pipeline</code>, <code>runnel/v1</code> und ein Name</td></tr>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Pflicht: <code>Pipeline</code> und <code>runnel/v1</code>; der Name kommt aus dem Dateinamen (<code>customers.pipeline.yaml</code> heißt <code>customers</code>)</td></tr>
               <tr><td><code>description</code>, <code>parameters</code></td><td>wie bei Workflows; Pipelines haben keine <code>outputs</code></td></tr>
               <tr><td><code>transforms</code></td><td>je Transform <code>id</code>, <code>type</code>, <code>with</code>; dazu <code>copies</code> und <code>distribution</code></td></tr>
               <tr><td><code>links</code></td><td><code>from</code>, <code>to</code> und <code>type</code>: <code>data</code> (Standard), <code>error</code> oder <code>info</code></td></tr>
@@ -120,7 +120,7 @@ INFO  pipeline "customers" succeeded in 1ms</code></pre>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
             <tbody>
-              <tr><td><code>kind</code>, <code>apiVersion</code>, <code>name</code></td><td>Required: <code>Pipeline</code>, <code>runnel/v1</code> and a name</td></tr>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Required: <code>Pipeline</code> and <code>runnel/v1</code>; the name comes from the file name (<code>customers.pipeline.yaml</code> is called <code>customers</code>)</td></tr>
               <tr><td><code>description</code>, <code>parameters</code></td><td>As for workflows; pipelines have no <code>outputs</code></td></tr>
               <tr><td><code>transforms</code></td><td>Per transform <code>id</code>, <code>type</code>, <code>with</code>; plus <code>copies</code> and <code>distribution</code></td></tr>
               <tr><td><code>links</code></td><td><code>from</code>, <code>to</code> and <code>type</code>: <code>data</code> (default), <code>error</code> or <code>info</code></td></tr>

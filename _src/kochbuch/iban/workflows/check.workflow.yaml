@@ -2,7 +2,6 @@
 #   runnel run workflows/check.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: check
 outputs:
   - name: VALID
     type: int
@@ -20,7 +19,7 @@ actions:
   - id: accounts
     type: core.run-pipeline
     with:
-      pipeline: pipelines/accounts.pipeline.yaml
+      pipeline: accounts
   - id: create
     type: iban.create
     with:

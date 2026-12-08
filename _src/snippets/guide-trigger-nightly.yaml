@@ -1,9 +1,8 @@
 kind: Trigger
 apiVersion: runnel/v1
-name: nightly
 description: Imports every weekday at 02:00
 type: cron
-target: workflows/nightly-import.workflow.yaml
+workflow: nightly-import
 environment: dev
 with:
   schedule: "0 2 * * 1-5"

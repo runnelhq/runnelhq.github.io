@@ -1,8 +1,7 @@
-# Started by triggers/stripe.yaml: request.body is the event; type names it
+# Started by triggers/stripe.trigger.yaml: request.body is the event; type names it
 # (e.g. payment_intent.succeeded), data.object the object it is about.
 kind: Workflow
 apiVersion: runnel/v1
-name: payment
 actions:
   - id: start
     type: core.start

@@ -1,6 +1,5 @@
 kind: Pipeline
 apiVersion: runnel/v1
-name: pseudonymize
 description: Replaces names, e-mail and customer number of real data; the same input gives the same replacement
 transforms:
   - id: read

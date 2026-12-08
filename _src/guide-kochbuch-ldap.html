@@ -26,7 +26,7 @@
           <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files">Dateien</h2>
           {{snippet:../kochbuch/ldap/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/ldap/connections/ad.yaml|connections/ad.yaml}}
+          {{snippet:../kochbuch/ldap/connections/ad.connection.yaml|connections/ad.connection.yaml}}
           {{snippet:../kochbuch/ldap/pipelines/users.pipeline.yaml|pipelines/users.pipeline.yaml}}
           {{snippet:../kochbuch/ldap/workflows/export.workflow.yaml|workflows/export.workflow.yaml}}
           {{snippet:../kochbuch/ldap/workflows/group-members.workflow.yaml|workflows/group-members.workflow.yaml}}
@@ -50,7 +50,7 @@ runnel run --param GROUP=App-Users workflows/group-members.workflow.yaml</code><
           <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
           <h2 id="files-en">Files</h2>
           {{snippet:../kochbuch/ldap/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/ldap/connections/ad.yaml|connections/ad.yaml}}
+          {{snippet:../kochbuch/ldap/connections/ad.connection.yaml|connections/ad.connection.yaml}}
           {{snippet:../kochbuch/ldap/pipelines/users.pipeline.yaml|pipelines/users.pipeline.yaml}}
           {{snippet:../kochbuch/ldap/workflows/export.workflow.yaml|workflows/export.workflow.yaml}}
           {{snippet:../kochbuch/ldap/workflows/group-members.workflow.yaml|workflows/group-members.workflow.yaml}}

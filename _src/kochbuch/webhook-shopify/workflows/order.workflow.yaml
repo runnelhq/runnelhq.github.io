@@ -1,8 +1,7 @@
-# Started by triggers/shopify.yaml: X-Shopify-Topic names the event (e.g. orders/create),
+# Started by triggers/shopify.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),
 # request.body is the order.
 kind: Workflow
 apiVersion: runnel/v1
-name: order
 actions:
   - id: start
     type: core.start

@@ -31,12 +31,12 @@
             <dt>Workflow</dt><dd>Steuert einen Ablauf: <strong>Actions</strong> nacheinander oder parallel, verbunden durch <strong>Links</strong> mit Bedingung (Erfolg, Fehler, immer, Ausdruck). Datei <code>*.workflow.yaml</code>.</dd>
             <dt>Pipeline</dt><dd>Bewegt Daten: <strong>Transforms</strong> lesen, ändern und schreiben Datensätze als Strom. Datei <code>*.pipeline.yaml</code>.</dd>
             <dt>Action, Transform</dt><dd>Die Bausteine – z. B. <code>file.copy</code>, <code>http.request</code>, <code>csv.input</code>. Die vollständige Liste steht in der <a href="bausteine.html">Referenz</a>.</dd>
-            <dt>Environment</dt><dd>Eine Umgebung wie <code>dev</code> oder <code>prod</code> mit eigenen Variablen, z. B. Pfaden und Servernamen. Datei <code>environments/&lt;name&gt;.yaml</code>.</dd>
+            <dt>Environment</dt><dd>Eine Umgebung wie <code>dev</code> oder <code>prod</code> mit eigenen Variablen, z. B. Pfaden und Servernamen. Datei <code>&lt;name&gt;.environment.yaml</code>.</dd>
             <dt>Variable, Parameter</dt><dd><code>${NAME}</code> setzt Werte aus Projekt, Environment oder Startparametern ein. Parameter sind die Eingaben eines Workflows oder einer Pipeline.</dd>
             <dt>Ausdruck</dt><dd><code>{{ … }}</code> berechnet Werte zur Laufzeit, z. B. ein Datum oder eine Bedingung. Siehe <a href="ausdruecke.html">Ausdrücke</a>.</dd>
-            <dt>Connection</dt><dd>Zugang zu einer Datenbank, einer HTTP-API oder einem Mailserver, abgelegt unter <code>connections/</code>. Passwörter stehen dort als <code>${secret:…}</code>.</dd>
-            <dt>Trigger</dt><dd>Startet Workflows oder Pipelines automatisch: nach Zeitplan, im Intervall, bei neuen Dateien oder per HTTP. Datei unter <code>triggers/</code>.</dd>
-            <dt>Plugin</dt><dd>Ein eigenes Programm unter <code>plugins/&lt;name&gt;/</code>, das weitere Actions, Transforms oder Connection-Typen anbietet, z. B. für LDAP. Läuft erst nach Freigabe auf dem Rechner. Siehe <a href="plugins.html">Plugins</a>.</dd>
+            <dt>Connection</dt><dd>Zugang zu einer Datenbank, einer HTTP-API oder einem Mailserver, als Datei <code>&lt;name&gt;.connection.yaml</code>. Passwörter stehen dort als <code>${secret:…}</code>.</dd>
+            <dt>Trigger</dt><dd>Startet Workflows oder Pipelines automatisch: nach Zeitplan, im Intervall, bei neuen Dateien oder per HTTP. Datei <code>&lt;name&gt;.trigger.yaml</code>.</dd>
+            <dt>Plugin</dt><dd>Ein eigenes Programm in einem Ordner <code>&lt;name&gt;/</code> mit <code>&lt;name&gt;.plugin.yaml</code>, das weitere Actions, Transforms oder Connection-Typen anbietet, z. B. für LDAP. Läuft erst nach Freigabe auf dem Rechner. Siehe <a href="plugins.html">Plugins</a>.</dd>
             <dt>Run-Historie</dt><dd>Alle beendeten Läufe mit Status und Log, je Projekt in einer Datei im Datenordner. Siehe <a href="betrieb.html#historie">Betrieb</a>.</dd>
           </dl>
 
@@ -44,19 +44,19 @@
 <pre><code class="lang-bash" data-caption="D:\flows">D:\flows\
   project.yaml                 # Name, Standard-Environment, gemeinsame Variablen
   environments\
-    dev.yaml                   # Variablen je Umgebung
-    prod.yaml
+    dev.environment.yaml       # Variablen je Umgebung
+    prod.environment.yaml
   connections\
-    erp.yaml                   # Datenbank-Zugang
+    erp.connection.yaml        # Datenbank-Zugang
   triggers\
-    nightly.yaml               # Zeitplan, Intervall, Ordner oder HTTP
+    nightly.trigger.yaml       # Zeitplan, Intervall, Ordner oder HTTP
   plugins\
-    ldap\                      # Plugin mit plugin.yaml und Programm
+    ldap\                      # Plugin mit ldap.plugin.yaml und Programm
   workflows\
     import.workflow.yaml
   pipelines\
     customers.pipeline.yaml</code></pre>
-          <p>Die Ordnernamen <code>workflows</code> und <code>pipelines</code> sind eine Empfehlung; Runnel erkennt Dateien an ihrer Endung. Fest sind <code>environments/</code>, <code>connections/</code>, <code>triggers/</code> und <code>plugins/</code>. Relative Pfade in allen Dateien beziehen sich auf den Projektordner – nie auf das Verzeichnis, aus dem Runnel gestartet wurde.</p>
+          <p>Jeder Baustein ist eine Datei <code>&lt;name&gt;.&lt;art&gt;.yaml</code>: Die Endung bestimmt die Art (<code>.workflow</code>, <code>.pipeline</code>, <code>.environment</code>, <code>.connection</code>, <code>.trigger</code>, <code>.plugin</code>), der Dateiname den Namen – Kleinbuchstaben, Ziffern und <code>-</code>, eindeutig je Art im Projekt. Die Ordner oben legt <code>runnel init</code> als Vorschlag an; ebenso gut stehen alle Dateien eines Themas in einem Ordner (<code>crm\erp.connection.yaml</code>, <code>crm\sync.workflow.yaml</code>). Verweise nennen den Namen, nicht den Pfad – Verschieben ändert nichts. Fest sind nur <code>project.yaml</code> im Projektordner und <code>scripts/</code> für JavaScript. Andere <code>.yaml</code>-Dateien sind Daten und keine Bausteine. Relative Pfade in allen Dateien beziehen sich auf den Projektordner – nie auf das Verzeichnis, aus dem Runnel gestartet wurde.</p>
 
           <h2 id="erste-schritte">Erste Schritte</h2>
           <ol class="steps">
@@ -106,12 +106,12 @@ runnel run D:\flows\workflows\hello.workflow.yaml
             <dt>Workflow</dt><dd>Controls a process: <strong>actions</strong> in sequence or in parallel, connected by <strong>links</strong> with a condition (success, failure, always, expression). File <code>*.workflow.yaml</code>.</dd>
             <dt>Pipeline</dt><dd>Moves data: <strong>transforms</strong> read, change and write records as a stream. File <code>*.pipeline.yaml</code>.</dd>
             <dt>Action, transform</dt><dd>The components – e.g. <code>file.copy</code>, <code>http.request</code>, <code>csv.input</code>. The full list is in the <a href="bausteine.html">reference</a>.</dd>
-            <dt>Environment</dt><dd>An environment such as <code>dev</code> or <code>prod</code> with its own variables, e.g. paths and server names. File <code>environments/&lt;name&gt;.yaml</code>.</dd>
+            <dt>Environment</dt><dd>An environment such as <code>dev</code> or <code>prod</code> with its own variables, e.g. paths and server names. File <code>&lt;name&gt;.environment.yaml</code>.</dd>
             <dt>Variable, parameter</dt><dd><code>${NAME}</code> inserts values from the project, the environment or start parameters. Parameters are the inputs of a workflow or pipeline.</dd>
             <dt>Expression</dt><dd><code>{{ … }}</code> computes values at run time, e.g. a date or a condition. See <a href="ausdruecke.html">Expressions</a>.</dd>
-            <dt>Connection</dt><dd>Access to a database, an HTTP API or a mail server, stored under <code>connections/</code>. Passwords appear there as <code>${secret:…}</code>.</dd>
-            <dt>Trigger</dt><dd>Starts workflows or pipelines automatically: on a schedule, at intervals, for new files or via HTTP. File under <code>triggers/</code>.</dd>
-            <dt>Plugin</dt><dd>A program of its own under <code>plugins/&lt;name&gt;/</code> that offers more actions, transforms or connection types, e.g. for LDAP. Runs only once trusted on the machine. See <a href="plugins.html">Plugins</a>.</dd>
+            <dt>Connection</dt><dd>Access to a database, an HTTP API or a mail server, as a file <code>&lt;name&gt;.connection.yaml</code>. Passwords appear there as <code>${secret:…}</code>.</dd>
+            <dt>Trigger</dt><dd>Starts workflows or pipelines automatically: on a schedule, at intervals, for new files or via HTTP. File <code>&lt;name&gt;.trigger.yaml</code>.</dd>
+            <dt>Plugin</dt><dd>A program of its own in a folder <code>&lt;name&gt;/</code> with <code>&lt;name&gt;.plugin.yaml</code> that offers more actions, transforms or connection types, e.g. for LDAP. Runs only once trusted on the machine. See <a href="plugins.html">Plugins</a>.</dd>
             <dt>Run history</dt><dd>All finished runs with status and log, one file per project in the data folder. See <a href="betrieb.html#history-en">Operation</a>.</dd>
           </dl>
 
@@ -119,19 +119,19 @@ runnel run D:\flows\workflows\hello.workflow.yaml
 <pre><code class="lang-bash" data-caption="D:\flows">D:\flows\
   project.yaml                 # name, default environment, shared variables
   environments\
-    dev.yaml                   # variables per environment
-    prod.yaml
+    dev.environment.yaml       # variables per environment
+    prod.environment.yaml
   connections\
-    erp.yaml                   # database access
+    erp.connection.yaml        # database access
   triggers\
-    nightly.yaml               # schedule, interval, folder or HTTP
+    nightly.trigger.yaml       # schedule, interval, folder or HTTP
   plugins\
-    ldap\                      # plugin with plugin.yaml and program
+    ldap\                      # plugin with ldap.plugin.yaml and program
   workflows\
     import.workflow.yaml
   pipelines\
     customers.pipeline.yaml</code></pre>
-          <p>The folder names <code>workflows</code> and <code>pipelines</code> are a recommendation; Runnel recognizes files by their extension. <code>environments/</code>, <code>connections/</code>, <code>triggers/</code> and <code>plugins/</code> are fixed. Relative paths in all files refer to the project folder – never to the directory Runnel was started from.</p>
+          <p>Every component is a file <code>&lt;name&gt;.&lt;kind&gt;.yaml</code>: the extension determines the kind (<code>.workflow</code>, <code>.pipeline</code>, <code>.environment</code>, <code>.connection</code>, <code>.trigger</code>, <code>.plugin</code>), the file name the name – lowercase letters, digits and <code>-</code>, unique per kind in the project. <code>runnel init</code> creates the folders above as a suggestion; all files of one topic can just as well live in one folder (<code>crm\erp.connection.yaml</code>, <code>crm\sync.workflow.yaml</code>). References use the name, not the path – moving a file changes nothing. Only <code>project.yaml</code> in the project folder and <code>scripts/</code> for JavaScript are fixed. Other <code>.yaml</code> files are data, not components. Relative paths in all files refer to the project folder – never to the directory Runnel was started from.</p>
 
           <h2 id="first-steps">First steps</h2>
           <ol class="steps">

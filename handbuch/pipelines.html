@@ -100,10 +100,9 @@
           <h2 id="beispiel">Beispiel</h2>
           <p>Liest eine CSV-Datei im deutschen Format, wandelt Kundennummer und Umsatz in Zahlen um, behält aktive Kunden, benennt die Felder für ein CRM um und schreibt das Ergebnis. Zeilen mit ungültigen Werten gehen über den Fehler-Link in eine eigene Datei, statt die Pipeline anzuhalten.</p>
           <div class="code">
-  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-391"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-391"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
+  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-393"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-393"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: customers
 <span class="tok-t">parameters</span>:
   - <span class="tok-t">name</span>: FILE
     <span class="tok-t">default</span>: data\customers.csv
@@ -151,8 +150,8 @@
   - { <span class="tok-t">from</span>: map, <span class="tok-t">to</span>: write }</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>Ausgabe von runnel run</span><button class="copy-btn" type="button" data-copy-from="code-393"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-393"><code class="lang-bash">INFO  [types] read 4, written 3, errors 1 in 0s
+  <div class="code-head"><span>Ausgabe von runnel run</span><button class="copy-btn" type="button" data-copy-from="code-395"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-395"><code class="lang-bash">INFO  [types] read 4, written 3, errors 1 in 0s
 INFO  [active] kept 2 of 3 records, dropped 1
 INFO  [rejected] wrote 1 row to out/customers-rejected.csv
 INFO  [write] wrote 2 rows to out/customers-crm.csv
@@ -163,7 +162,7 @@ INFO  pipeline <span class="tok-s">"customers"</span> succeeded in 1ms</code></p
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
             <tbody>
-              <tr><td><code>kind</code>, <code>apiVersion</code>, <code>name</code></td><td>Pflicht: <code>Pipeline</code>, <code>runnel/v1</code> und ein Name</td></tr>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Pflicht: <code>Pipeline</code> und <code>runnel/v1</code>; der Name kommt aus dem Dateinamen (<code>customers.pipeline.yaml</code> heißt <code>customers</code>)</td></tr>
               <tr><td><code>description</code>, <code>parameters</code></td><td>wie bei Workflows; Pipelines haben keine <code>outputs</code></td></tr>
               <tr><td><code>transforms</code></td><td>je Transform <code>id</code>, <code>type</code>, <code>with</code>; dazu <code>copies</code> und <code>distribution</code></td></tr>
               <tr><td><code>links</code></td><td><code>from</code>, <code>to</code> und <code>type</code>: <code>data</code> (Standard), <code>error</code> oder <code>info</code></td></tr>
@@ -241,10 +240,9 @@ INFO  pipeline <span class="tok-s">"customers"</span> succeeded in 1ms</code></p
           <h2 id="example">Example</h2>
           <p>Reads a CSV file in German format, converts customer number and revenue into numbers, keeps active customers, renames the fields for a CRM and writes the result. Rows with invalid values go over the error link into a separate file instead of stopping the pipeline.</p>
           <div class="code">
-  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-392"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-392"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
+  <div class="code-head"><span>pipelines/customers.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-394"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-394"><code class="lang-yaml"><span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: customers
 <span class="tok-t">parameters</span>:
   - <span class="tok-t">name</span>: FILE
     <span class="tok-t">default</span>: data\customers.csv
@@ -292,8 +290,8 @@ INFO  pipeline <span class="tok-s">"customers"</span> succeeded in 1ms</code></p
   - { <span class="tok-t">from</span>: map, <span class="tok-t">to</span>: write }</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>Output of runnel run</span><button class="copy-btn" type="button" data-copy-from="code-394"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-394"><code class="lang-bash">INFO  [types] read 4, written 3, errors 1 in 0s
+  <div class="code-head"><span>Output of runnel run</span><button class="copy-btn" type="button" data-copy-from="code-396"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-396"><code class="lang-bash">INFO  [types] read 4, written 3, errors 1 in 0s
 INFO  [active] kept 2 of 3 records, dropped 1
 INFO  [rejected] wrote 1 row to out/customers-rejected.csv
 INFO  [write] wrote 2 rows to out/customers-crm.csv
@@ -304,7 +302,7 @@ INFO  pipeline <span class="tok-s">"customers"</span> succeeded in 1ms</code></p
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
             <tbody>
-              <tr><td><code>kind</code>, <code>apiVersion</code>, <code>name</code></td><td>Required: <code>Pipeline</code>, <code>runnel/v1</code> and a name</td></tr>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Required: <code>Pipeline</code> and <code>runnel/v1</code>; the name comes from the file name (<code>customers.pipeline.yaml</code> is called <code>customers</code>)</td></tr>
               <tr><td><code>description</code>, <code>parameters</code></td><td>As for workflows; pipelines have no <code>outputs</code></td></tr>
               <tr><td><code>transforms</code></td><td>Per transform <code>id</code>, <code>type</code>, <code>with</code>; plus <code>copies</code> and <code>distribution</code></td></tr>
               <tr><td><code>links</code></td><td><code>from</code>, <code>to</code> and <code>type</code>: <code>data</code> (default), <code>error</code> or <code>info</code></td></tr>
