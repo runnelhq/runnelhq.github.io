@@ -6,66 +6,129 @@
     "en": "Cookbook: Webhook: GitHub"
   },
   "description": {
-    "de": "Push-Ereignisse von GitHub empfangen – nur mit gültiger Signatur. Andere Aufrufe weist der Trigger mit 401 ab, bevor ein Lauf startet.",
-    "en": "Receive push events from GitHub – only with a valid signature. The trigger refuses other calls with 401 before a run starts."
+    "de": "Receive push events from GitHub – only with a valid signature. The trigger refuses other calls with 401 before a run starts. Runnel has no GitHub provider built in: auth.hmac is a generic method, and this recipe shows the settings that match GitHub's webhook documentation (HMAC-SHA256 over the raw body, hexadecimal in X-Hub-Signature-256 with sha256= in front).",
+    "en": "Receive push events from GitHub – only with a valid signature. The trigger refuses other calls with 401 before a run starts. Runnel has no GitHub provider built in: auth.hmac is a generic method, and this recipe shows the settings that match GitHub's webhook documentation (HMAC-SHA256 over the raw body, hexadecimal in X-Hub-Signature-256 with sha256= in front)."
   },
   "nav": "handbuch/",
   "main_class": "docs-page"
 } -->
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/webhook-github/recipe.md – nicht von Hand bearbeiten. -->
     <div class="wrap docs-layout">
       {{sidebar}}
 
       <div class="docs-content">
           <article class="prose" data-lang-block="de" lang="de">
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
-          <h1>Webhook: GitHub</h1>
-          <p class="docs-lead">Push-Ereignisse von GitHub empfangen – nur mit gültiger Signatur. Andere Aufrufe weist der Trigger mit <code>401</code> ab, bevor ein Lauf startet.</p><div class="callout"><strong>Kein Anbieter fest eingebaut</strong><p>Die Werte unten folgen der Dokumentation des Anbieters; Runnel hat keinen Anbieter fest eingebaut – <code>auth.hmac</code> ist ein allgemeines Verfahren, das Rezept zeigt nur die passenden Einstellungen.</p></div>
-          <dl class="recipe-meta"><dt>Verfahren</dt><dd><a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries">GitHub Webhooks</a>: HMAC-SHA256 über das Body, hexadezimal in <code>X-Hub-Signature-256</code> mit <code>sha256=</code> davor</dd><dt>Anmeldung</dt><dd>Secret des Webhooks (<code>auth.hmac</code>)</dd><dt>Stand</dt><dd><code>runnel validate</code> und Aufrufe an <code>runnel serve</code> mit Signaturen aus <code>openssl</code> – gültig, falsch, fehlend, verändertes Body. Nicht gegen den Dienst des Anbieters ausgeführt; Header und Verfahren nach dessen Dokumentation (Stand 11/2026).</dd></dl>
-          <h2 id="prereq">Voraussetzungen</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>GITHUB_WEBHOOK_SECRET</code></td><td>Secret</td><td>Das Secret legt man selbst fest: im Repository unter <em>Settings → Webhooks → Add webhook</em> im Feld <em>Secret</em> (dazu <em>Content type</em> <code>application/json</code> und als <em>Payload URL</em> die Adresse des Triggers, z. B. <code>https://runnel.example.com:7301/hooks/github</code>).</td></tr></tbody></table></div>
-          <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files">Dateien</h2>
-          {{snippet:../kochbuch/webhook-github/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/webhook-github/triggers/github.trigger.yaml|triggers/github.trigger.yaml}}
-          {{snippet:../kochbuch/webhook-github/workflows/push.workflow.yaml|workflows/push.workflow.yaml}}
-          <p><code>response: accepted</code> (Standard) antwortet sofort mit <code>202</code>; GitHub erwartet eine Antwort binnen 10 Sekunden. Das Secret steht nur als <code>${secret:…}</code> im Trigger und erscheint nie im Log. Ohne Zeitstempel signiert der Anbieter nur das Body: Ein mitgeschnittener Aufruf ließe sich später wiederholen, deshalb schützt hier nur TLS.</p>
-          <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (Bash):</p>
-          <pre><code class="lang-bash" data-caption="Bash">export GITHUB_WEBHOOK_SECRET=example-webhook-secret
-runnel serve .        # in a second console
-
-body=&#x27;{&quot;ref&quot;: &quot;refs/heads/main&quot;, &quot;repository&quot;: {&quot;full_name&quot;: &quot;runnelhq/runnel&quot;}}&#x27;
-sig=$(printf &#x27;%s&#x27; &quot;$body&quot; | openssl dgst -sha256 -hmac &quot;$GITHUB_WEBHOOK_SECRET&quot; | sed &#x27;s/^.* //&#x27;)
-curl -X POST -H &quot;Content-Type: application/json&quot; -H &quot;X-GitHub-Event: push&quot; \
-  -H &quot;X-Hub-Signature-256: sha256=$sig&quot; -d &quot;$body&quot; http://127.0.0.1:7301/hooks/github
-# {&quot;runId&quot;:&quot;…&quot;} – with another signature or a changed body: 401</code></pre>
-          <h2 id="adapt">Anpassen</h2><ul><li>Welche Ereignisse kommen, wählt man beim Webhook in GitHub; den Namen nennt der Header <code>X-GitHub-Event</code> (<code>push</code>, <code>pull_request</code>, beim Einrichten <code>ping</code>). Ein Link mit Bedingung im Workflow verzweigt danach.</li><li>GitHub wiederholt eine Zustellung nicht von selbst, man kann sie aber in der Liste der Zustellungen erneut senden. <code>X-GitHub-Delivery</code> ist eine eindeutige ID, um doppelte Aufrufe zu erkennen.</li><li>Im Netz gehört der Listener hinter TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> mit einem öffentlich vertrauenswürdigen Zertifikat, denn die Anbieter rufen aus dem Internet und prüfen es meist; <code>--triggers-tls auto</code> genügt für Tests im eigenen Netz.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/webhook-github">Quellen auf GitHub: <code>_src/kochbuch/webhook-github</code></a></p>
+          <h1 lang="en">Webhook: GitHub</h1>
+          <p class="docs-lead" lang="en">Receive push events from GitHub – only with a valid signature. The trigger refuses other calls with <code>401</code> before a run starts. Runnel has no GitHub provider built in: <code>auth.hmac</code> is a generic method, and this recipe shows the settings that match GitHub's <a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries">webhook documentation</a> (HMAC-SHA256 over the raw body, hexadecimal in <code>X-Hub-Signature-256</code> with <code>sha256=</code> in front).</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/webhook-github"><code>runnelhq/templates/webhook-github</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>webhook-github</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>triggers/webhook-github.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-github</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/webhook-github.workflow.yaml</code> – the workflow the trigger starts; it logs the event, the repository and the branch.</li></ul>
+          <pre><code class="lang-yaml" data-caption="triggers/webhook-github.trigger.yaml"># GitHub signs the raw body with HMAC-SHA256 and the secret of the webhook and sends
+# X-Hub-Signature-256: sha256=&lt;hex&gt;. Without a valid signature the answer is 401.
+# Created switched off: set enabled: true once the secret is set.
+kind: Trigger
+apiVersion: runnel/v1
+description: Push events from GitHub, only with a valid signature
+type: http
+enabled: false
+workflow: "webhook-github"
+with:
+  method: POST
+  path: /hooks/webhook-github
+  auth:
+    hmac:
+      secret: ${secret:GITHUB_WEBHOOK_SECRET}
+      header: X-Hub-Signature-256
+      prefix: "sha256="</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/webhook-github.workflow.yaml"># Started by triggers/webhook-github.trigger.yaml: request.body is the JSON of the event,
+# request.headers its headers (X-Github-Event: push, ping, …).
+kind: Workflow
+apiVersion: runnel/v1
+actions:
+  - id: start
+    type: core.start
+  - id: report
+    type: core.log
+    with:
+      message: "{{ request?.headers?.['X-Github-Event'] ?? 'event' }} for {{ request?.body?.repository?.full_name ?? 'unknown' }}: {{ request?.body?.ref ?? '' }}"
+links:
+  - { from: start, to: report }</code></pre>
+          <p>The trigger answers <code>202</code> at once (<code>response: accepted</code>, the default); GitHub expects an answer within 10 seconds. The secret appears only as <code>${secret:…}</code> and never in the log.</p>
+          <h2 id="setup">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>GITHUB_WEBHOOK_SECRET</code></td><td>Secret</td><td>You choose it yourself and enter the same value in GitHub: in the repository under <em>Settings → Webhooks → Add webhook</em>, field <em>Secret</em>.</td></tr></tbody></table></div>
+          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set GITHUB_WEBHOOK_SECRET</code>.</li><li>In GitHub, add the webhook with <em>Content type</em> <code>application/json</code> and the trigger's address as <em>Payload URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-github</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/webhook-github.trigger.yaml</code> (or the switch in the editor).</li></ol>
+          <h2 id="try-it">Try it</h2>
+          <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
+          <pre><code class="lang-bash" data-caption="Bash">export GITHUB_WEBHOOK_SECRET=example-secret   # the value you set as secret
+body='{"ref": "refs/heads/main", "repository": {"full_name": "owner/name"}}'
+sig=$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$GITHUB_WEBHOOK_SECRET" | sed 's/^.* //')
+curl -X POST -H "Content-Type: application/json" -H "X-GitHub-Event: push" \
+  -H "X-Hub-Signature-256: sha256=$sig" -d "$body" http://127.0.0.1:7301/hooks/webhook-github
+# 202; the log shows: push for owner/name: refs/heads/main</code></pre>
+          <p>Without the header or with a changed body the answer is <code>401</code>. In GitHub, <em>Recent Deliveries</em> on the webhook shows the <code>ping</code> sent when it was added and can redeliver it.</p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li>Which events arrive is chosen on the webhook in GitHub; the header <code>X-GitHub-Event</code> names them (<code>push</code>, <code>pull_request</code>, <code>ping</code> when set up). A link with a condition in the workflow branches on it.</li><li>GitHub does not retry a delivery by itself. <code>X-GitHub-Delivery</code> is a unique ID to recognize duplicates.</li><li>Without a timestamp GitHub signs only the body: a captured call could be replayed later, so only TLS protects here. On the network the listener belongs behind TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> with a publicly trusted certificate; <code>--triggers-tls auto</code> is enough for tests in your own network.</li></ul>
+          </div>
           </article>
 
           <article class="prose" data-lang-block="en" lang="en">
           <p class="docs-eyebrow">User guide · Cookbook</p>
-          <h1>Webhook: GitHub</h1>
-          <p class="docs-lead">Receive push events from GitHub – only with a valid signature. The trigger refuses other calls with <code>401</code> before a run starts.</p><div class="callout"><strong>No provider built in</strong><p>The values below follow the provider's documentation; Runnel has no provider built in – <code>auth.hmac</code> is a generic method, the recipe only shows the matching settings.</p></div>
-          <dl class="recipe-meta"><dt>Method</dt><dd><a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries">GitHub webhooks</a>: HMAC-SHA256 over the body, hexadecimal in <code>X-Hub-Signature-256</code> with <code>sha256=</code> in front</dd><dt>Sign-in</dt><dd>Webhook secret (<code>auth.hmac</code>)</dd><dt>Status</dt><dd><code>runnel validate</code> and calls to <code>runnel serve</code> with signatures from <code>openssl</code> – valid, wrong, missing, changed body. Not run against the provider's service; headers and method per its documentation (as of 11/2026).</dd></dl>
-          <h2 id="prereq-en">Prerequisites</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>GITHUB_WEBHOOK_SECRET</code></td><td>Secret</td><td>You choose the secret yourself: in the repository under <em>Settings → Webhooks → Add webhook</em> in the <em>Secret</em> field (with <em>Content type</em> <code>application/json</code> and the trigger's address as <em>Payload URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/github</code>).</td></tr></tbody></table></div>
-          <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files-en">Files</h2>
-          {{snippet:../kochbuch/webhook-github/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/webhook-github/triggers/github.trigger.yaml|triggers/github.trigger.yaml}}
-          {{snippet:../kochbuch/webhook-github/workflows/push.workflow.yaml|workflows/push.workflow.yaml}}
-          <p><code>response: accepted</code> (default) answers <code>202</code> at once; GitHub expects an answer within 10 seconds. The secret appears only as <code>${secret:…}</code> in the trigger and never in the log. Without a timestamp the provider signs only the body: a captured call could be replayed later, so only TLS protects here.</p>
-          <h2 id="run-en">Running</h2><p>In the recipe folder (Bash):</p>
-          <pre><code class="lang-bash" data-caption="Bash">export GITHUB_WEBHOOK_SECRET=example-webhook-secret
-runnel serve .        # in a second console
-
-body=&#x27;{&quot;ref&quot;: &quot;refs/heads/main&quot;, &quot;repository&quot;: {&quot;full_name&quot;: &quot;runnelhq/runnel&quot;}}&#x27;
-sig=$(printf &#x27;%s&#x27; &quot;$body&quot; | openssl dgst -sha256 -hmac &quot;$GITHUB_WEBHOOK_SECRET&quot; | sed &#x27;s/^.* //&#x27;)
-curl -X POST -H &quot;Content-Type: application/json&quot; -H &quot;X-GitHub-Event: push&quot; \
-  -H &quot;X-Hub-Signature-256: sha256=$sig&quot; -d &quot;$body&quot; http://127.0.0.1:7301/hooks/github
-# {&quot;runId&quot;:&quot;…&quot;} – with another signature or a changed body: 401</code></pre>
-          <h2 id="adapt-en">Adapting</h2><ul><li>Which events arrive is chosen on the webhook in GitHub; the header <code>X-GitHub-Event</code> names them (<code>push</code>, <code>pull_request</code>, <code>ping</code> when set up). A link with a condition in the workflow branches on it.</li><li>GitHub does not retry a delivery by itself, but it can be redelivered from the list of deliveries. <code>X-GitHub-Delivery</code> is a unique ID to recognize duplicates.</li><li>On the network the listener belongs behind TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> with a publicly trusted certificate, because the providers call from the internet and usually check it; <code>--triggers-tls auto</code> is enough for tests in your own network.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/webhook-github">Sources on GitHub: <code>_src/kochbuch/webhook-github</code></a></p>
+          <h1 lang="en">Webhook: GitHub</h1>
+          <p class="docs-lead" lang="en">Receive push events from GitHub – only with a valid signature. The trigger refuses other calls with <code>401</code> before a run starts. Runnel has no GitHub provider built in: <code>auth.hmac</code> is a generic method, and this recipe shows the settings that match GitHub's <a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries">webhook documentation</a> (HMAC-SHA256 over the raw body, hexadecimal in <code>X-Hub-Signature-256</code> with <code>sha256=</code> in front).</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/webhook-github"><code>runnelhq/templates/webhook-github</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>webhook-github</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>triggers/webhook-github.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-github</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/webhook-github.workflow.yaml</code> – the workflow the trigger starts; it logs the event, the repository and the branch.</li></ul>
+          <pre><code class="lang-yaml" data-caption="triggers/webhook-github.trigger.yaml"># GitHub signs the raw body with HMAC-SHA256 and the secret of the webhook and sends
+# X-Hub-Signature-256: sha256=&lt;hex&gt;. Without a valid signature the answer is 401.
+# Created switched off: set enabled: true once the secret is set.
+kind: Trigger
+apiVersion: runnel/v1
+description: Push events from GitHub, only with a valid signature
+type: http
+enabled: false
+workflow: "webhook-github"
+with:
+  method: POST
+  path: /hooks/webhook-github
+  auth:
+    hmac:
+      secret: ${secret:GITHUB_WEBHOOK_SECRET}
+      header: X-Hub-Signature-256
+      prefix: "sha256="</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/webhook-github.workflow.yaml"># Started by triggers/webhook-github.trigger.yaml: request.body is the JSON of the event,
+# request.headers its headers (X-Github-Event: push, ping, …).
+kind: Workflow
+apiVersion: runnel/v1
+actions:
+  - id: start
+    type: core.start
+  - id: report
+    type: core.log
+    with:
+      message: "{{ request?.headers?.['X-Github-Event'] ?? 'event' }} for {{ request?.body?.repository?.full_name ?? 'unknown' }}: {{ request?.body?.ref ?? '' }}"
+links:
+  - { from: start, to: report }</code></pre>
+          <p>The trigger answers <code>202</code> at once (<code>response: accepted</code>, the default); GitHub expects an answer within 10 seconds. The secret appears only as <code>${secret:…}</code> and never in the log.</p>
+          <h2 id="setup-en">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>GITHUB_WEBHOOK_SECRET</code></td><td>Secret</td><td>You choose it yourself and enter the same value in GitHub: in the repository under <em>Settings → Webhooks → Add webhook</em>, field <em>Secret</em>.</td></tr></tbody></table></div>
+          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set GITHUB_WEBHOOK_SECRET</code>.</li><li>In GitHub, add the webhook with <em>Content type</em> <code>application/json</code> and the trigger's address as <em>Payload URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-github</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/webhook-github.trigger.yaml</code> (or the switch in the editor).</li></ol>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
+          <pre><code class="lang-bash" data-caption="Bash">export GITHUB_WEBHOOK_SECRET=example-secret   # the value you set as secret
+body='{"ref": "refs/heads/main", "repository": {"full_name": "owner/name"}}'
+sig=$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$GITHUB_WEBHOOK_SECRET" | sed 's/^.* //')
+curl -X POST -H "Content-Type: application/json" -H "X-GitHub-Event: push" \
+  -H "X-Hub-Signature-256: sha256=$sig" -d "$body" http://127.0.0.1:7301/hooks/webhook-github
+# 202; the log shows: push for owner/name: refs/heads/main</code></pre>
+          <p>Without the header or with a changed body the answer is <code>401</code>. In GitHub, <em>Recent Deliveries</em> on the webhook shows the <code>ping</code> sent when it was added and can redeliver it.</p>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li>Which events arrive is chosen on the webhook in GitHub; the header <code>X-GitHub-Event</code> names them (<code>push</code>, <code>pull_request</code>, <code>ping</code> when set up). A link with a condition in the workflow branches on it.</li><li>GitHub does not retry a delivery by itself. <code>X-GitHub-Delivery</code> is a unique ID to recognize duplicates.</li><li>Without a timestamp GitHub signs only the body: a captured call could be replayed later, so only TLS protects here. On the network the listener belongs behind TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> with a publicly trusted certificate; <code>--triggers-tls auto</code> is enough for tests in your own network.</li></ul>
+          </div>
           </article>
       </div>
     </div>

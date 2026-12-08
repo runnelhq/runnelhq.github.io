@@ -1,5 +1,0 @@
-kind: Project
-apiVersion: runnel/v1
-name: webhook-stripe
-description: Receives signed webhooks from Stripe
-secretStore: env                   # STRIPE_WEBHOOK_SECRET (whsec_…) from an environment variable

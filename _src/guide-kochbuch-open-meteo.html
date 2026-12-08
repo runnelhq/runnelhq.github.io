@@ -2,54 +2,155 @@
   "out": "handbuch/kochbuch-open-meteo.html",
   "section": "guide",
   "title": {
-    "de": "Kochbuch: Wetter (Open-Meteo)",
+    "de": "Kochbuch: Weather (Open-Meteo)",
     "en": "Cookbook: Weather (Open-Meteo)"
   },
   "description": {
-    "de": "Liest die aktuelle Temperatur und Windgeschwindigkeit für einen Ort. Ohne Anmeldung – das einfachste Rezept zum Ausprobieren.",
-    "en": "Reads the current temperature and wind speed for a place. No sign-in – the simplest recipe to try things out."
+    "de": "Reads the current temperature and wind speed for a place from the Open-Meteo Forecast API. No sign-in – the simplest recipe to try things out. Open-Meteo is free for non-commercial use.",
+    "en": "Reads the current temperature and wind speed for a place from the Open-Meteo Forecast API. No sign-in – the simplest recipe to try things out. Open-Meteo is free for non-commercial use."
   },
   "nav": "handbuch/",
   "main_class": "docs-page"
 } -->
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/open-meteo/recipe.md – nicht von Hand bearbeiten. -->
     <div class="wrap docs-layout">
       {{sidebar}}
 
       <div class="docs-content">
           <article class="prose" data-lang-block="de" lang="de">
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
-          <h1>Wetter (Open-Meteo)</h1>
-          <p class="docs-lead">Liest die aktuelle Temperatur und Windgeschwindigkeit für einen Ort. Ohne Anmeldung – das einfachste Rezept zum Ausprobieren.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://open-meteo.com/en/docs">Open-Meteo Forecast API</a>, für nicht-kommerzielle Nutzung frei</dd><dt>Anmeldung</dt><dd>keine</dd><dt>Stand</dt><dd>Runnel-seitig geprüft: <code>runnel validate</code> und Ausführung gegen einen Testserver, der die API nachbildet. Gegen die echte API noch nicht ausgeführt – Endpunkte und Felder nach der Dokumentation des Anbieters (Stand 11/2026).</dd></dl>
-          <h2 id="prereq">Voraussetzungen</h2>
-          <p>Keine Konten oder Schlüssel nötig.</p>
-          <h2 id="files">Dateien</h2>
-          {{snippet:../kochbuch/open-meteo/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/open-meteo/connections/open-meteo.connection.yaml|connections/open-meteo.connection.yaml}}
-          {{snippet:../kochbuch/open-meteo/workflows/weather.workflow.yaml|workflows/weather.workflow.yaml}}
-          <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (PowerShell):</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/weather.workflow.yaml
-runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/weather.workflow.yaml</code></pre>
-          <h2 id="adapt">Anpassen</h2><ul><li><code>LAT</code>, <code>LON</code>, <code>PLACE</code> als Parameter oder Standardwerte setzen.</li><li>Weitere Werte unter <code>current</code> abfragen, z. B. <code>relative_humidity_2m</code>; sie stehen dann unter <code>body.current</code>.</li><li>Für kommerzielle Nutzung die Bedingungen von Open-Meteo beachten.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/open-meteo">Quellen auf GitHub: <code>_src/kochbuch/open-meteo</code></a></p>
+          <h1 lang="en">Weather (Open-Meteo)</h1>
+          <p class="docs-lead" lang="en">Reads the current temperature and wind speed for a place from the <a href="https://open-meteo.com/en/docs">Open-Meteo Forecast API</a>. No sign-in – the simplest recipe to try things out. Open-Meteo is free for non-commercial use.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/open-meteo"><code>runnelhq/templates/open-meteo</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>open-meteo</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>connections/open-meteo.connection.yaml</code> – an <code>http</code> connection to the API, without sign-in.</li><li><code>workflows/open-meteo.workflow.yaml</code> – reads the current weather for the place in the parameters <code>LAT</code>, <code>LON</code> and <code>PLACE</code> and logs it; the temperature is the output <code>TEMPERATURE</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/open-meteo.connection.yaml">kind: Connection
+apiVersion: runnel/v1
+description: Open-Meteo weather API, free without sign-in for non-commercial use
+type: http
+with:
+  baseUrl: ${OPEN_METEO_URL}</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/open-meteo.workflow.yaml"># Reads the current temperature and wind speed for a place.
+#   runnel run workflows/open-meteo.workflow.yaml
+#   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/open-meteo.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: LAT
+    description: Latitude
+    default: "50.94"
+  - name: LON
+    description: Longitude
+    default: "6.96"
+  - name: PLACE
+    description: Name of the place for the log
+    default: Köln
+outputs:
+  - name: TEMPERATURE
+    type: float
+    value: "{{ results.fetch.output.body.current.temperature_2m }}"
+actions:
+  - id: start
+    type: core.start
+  - id: fetch
+    type: http.request
+    with:
+      connection: "open-meteo"
+      url: forecast
+      query:
+        latitude: ${LAT}
+        longitude: ${LON}
+        current: temperature_2m,wind_speed_10m
+        timezone: Europe/Berlin
+      timeout: 30s
+  - id: report
+    type: core.log
+    with:
+      message: "${PLACE}: {{ results.fetch.output.body.current.temperature_2m }} °C, wind {{ results.fetch.output.body.current.wind_speed_10m }} km/h"
+links:
+  - { from: start, to: fetch }
+  - { from: fetch, to: report }</code></pre>
+          <h2 id="setup">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>OPEN_METEO_URL</code></td><td>Variable</td><td>Base address of the API; added to <code>project.yaml</code> with <code>https://api.open-meteo.com/v1/</code></td></tr></tbody></table></div>
+          <p>No account or key is needed.</p>
+          <h2 id="try-it">Try it</h2>
+          <p>Run the workflow in the editor, or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/open-meteo.workflow.yaml
+runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/open-meteo.workflow.yaml</code></pre>
+          <p>The log shows e.g. <code>Köln: 7.4 °C, wind 12.3 km/h</code>.</p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li>Set <code>LAT</code>, <code>LON</code> and <code>PLACE</code> as parameters or change their defaults.</li><li>Request more values under <code>current</code>, e.g. <code>relative_humidity_2m</code>; they appear under <code>body.current</code>.</li><li>For commercial use, observe Open-Meteo's terms.</li></ul>
+          </div>
           </article>
 
           <article class="prose" data-lang-block="en" lang="en">
           <p class="docs-eyebrow">User guide · Cookbook</p>
-          <h1>Weather (Open-Meteo)</h1>
-          <p class="docs-lead">Reads the current temperature and wind speed for a place. No sign-in – the simplest recipe to try things out.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://open-meteo.com/en/docs">Open-Meteo Forecast API</a>, free for non-commercial use</dd><dt>Sign-in</dt><dd>none</dd><dt>Status</dt><dd>Checked on the Runnel side: <code>runnel validate</code> and runs against a test server that mimics the API. Not yet run against the real API – endpoints and fields per the provider's documentation (as of 11/2026).</dd></dl>
-          <h2 id="prereq-en">Prerequisites</h2>
-          <p>No accounts or keys needed.</p>
-          <h2 id="files-en">Files</h2>
-          {{snippet:../kochbuch/open-meteo/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/open-meteo/connections/open-meteo.connection.yaml|connections/open-meteo.connection.yaml}}
-          {{snippet:../kochbuch/open-meteo/workflows/weather.workflow.yaml|workflows/weather.workflow.yaml}}
-          <h2 id="run-en">Running</h2><p>In the recipe folder (PowerShell):</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/weather.workflow.yaml
-runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/weather.workflow.yaml</code></pre>
-          <h2 id="adapt-en">Adapting</h2><ul><li>Set <code>LAT</code>, <code>LON</code>, <code>PLACE</code> as parameters or defaults.</li><li>Request more values under <code>current</code>, e.g. <code>relative_humidity_2m</code>; they appear under <code>body.current</code>.</li><li>For commercial use, observe Open-Meteo's terms.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/open-meteo">Sources on GitHub: <code>_src/kochbuch/open-meteo</code></a></p>
+          <h1 lang="en">Weather (Open-Meteo)</h1>
+          <p class="docs-lead" lang="en">Reads the current temperature and wind speed for a place from the <a href="https://open-meteo.com/en/docs">Open-Meteo Forecast API</a>. No sign-in – the simplest recipe to try things out. Open-Meteo is free for non-commercial use.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/open-meteo"><code>runnelhq/templates/open-meteo</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>open-meteo</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>connections/open-meteo.connection.yaml</code> – an <code>http</code> connection to the API, without sign-in.</li><li><code>workflows/open-meteo.workflow.yaml</code> – reads the current weather for the place in the parameters <code>LAT</code>, <code>LON</code> and <code>PLACE</code> and logs it; the temperature is the output <code>TEMPERATURE</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/open-meteo.connection.yaml">kind: Connection
+apiVersion: runnel/v1
+description: Open-Meteo weather API, free without sign-in for non-commercial use
+type: http
+with:
+  baseUrl: ${OPEN_METEO_URL}</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/open-meteo.workflow.yaml"># Reads the current temperature and wind speed for a place.
+#   runnel run workflows/open-meteo.workflow.yaml
+#   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/open-meteo.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: LAT
+    description: Latitude
+    default: "50.94"
+  - name: LON
+    description: Longitude
+    default: "6.96"
+  - name: PLACE
+    description: Name of the place for the log
+    default: Köln
+outputs:
+  - name: TEMPERATURE
+    type: float
+    value: "{{ results.fetch.output.body.current.temperature_2m }}"
+actions:
+  - id: start
+    type: core.start
+  - id: fetch
+    type: http.request
+    with:
+      connection: "open-meteo"
+      url: forecast
+      query:
+        latitude: ${LAT}
+        longitude: ${LON}
+        current: temperature_2m,wind_speed_10m
+        timezone: Europe/Berlin
+      timeout: 30s
+  - id: report
+    type: core.log
+    with:
+      message: "${PLACE}: {{ results.fetch.output.body.current.temperature_2m }} °C, wind {{ results.fetch.output.body.current.wind_speed_10m }} km/h"
+links:
+  - { from: start, to: fetch }
+  - { from: fetch, to: report }</code></pre>
+          <h2 id="setup-en">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>OPEN_METEO_URL</code></td><td>Variable</td><td>Base address of the API; added to <code>project.yaml</code> with <code>https://api.open-meteo.com/v1/</code></td></tr></tbody></table></div>
+          <p>No account or key is needed.</p>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Run the workflow in the editor, or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/open-meteo.workflow.yaml
+runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/open-meteo.workflow.yaml</code></pre>
+          <p>The log shows e.g. <code>Köln: 7.4 °C, wind 12.3 km/h</code>.</p>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li>Set <code>LAT</code>, <code>LON</code> and <code>PLACE</code> as parameters or change their defaults.</li><li>Request more values under <code>current</code>, e.g. <code>relative_humidity_2m</code>; they appear under <code>body.current</code>.</li><li>For commercial use, observe Open-Meteo's terms.</li></ul>
+          </div>
           </article>
       </div>
     </div>

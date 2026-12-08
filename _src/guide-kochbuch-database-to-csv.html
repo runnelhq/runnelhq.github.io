@@ -1,0 +1,266 @@
+<!-- {
+  "out": "handbuch/kochbuch-database-to-csv.html",
+  "section": "guide",
+  "title": {
+    "de": "Kochbuch: Database to CSV",
+    "en": "Cookbook: Database to CSV"
+  },
+  "description": {
+    "de": "Exports database tables to CSV files (db.table-input → csv.output). Every output has the same path, out/database-to-csv/{{ transform.id }}.csv: the expression gives the id of the output step, so a copied pair of steps writes its own file without changing the path.",
+    "en": "Exports database tables to CSV files (db.table-input → csv.output). Every output has the same path, out/database-to-csv/{{ transform.id }}.csv: the expression gives the id of the output step, so a copied pair of steps writes its own file without changing the path."
+  },
+  "nav": "handbuch/",
+  "main_class": "docs-page"
+} -->
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/database-to-csv/recipe.md – nicht von Hand bearbeiten. -->
+    <div class="wrap docs-layout">
+      {{sidebar}}
+
+      <div class="docs-content">
+          <article class="prose" data-lang-block="de" lang="de">
+          <p class="docs-eyebrow">Handbuch · Kochbuch</p>
+          <h1 lang="en">Database to CSV</h1>
+          <p class="docs-lead" lang="en">Exports database tables to CSV files (<code>db.table-input → csv.output</code>). Every output has the same path, <code>out/database-to-csv/{{ transform.id }}.csv</code>: the expression gives the id of the output step, so a copied pair of steps writes its own file without changing the path.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/database-to-csv"><code>runnelhq/templates/database-to-csv</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>database-to-csv</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>connections/database-to-csv.connection.yaml</code> – the database, an SQLite file <code>data/database-to-csv.db</code>.</li><li><code>pipelines/database-to-csv.pipeline.yaml</code> – reads the tables <code>customers</code> and <code>orders</code> and writes <code>out/database-to-csv/customers.csv</code> and <code>out/database-to-csv/orders.csv</code>.</li><li><code>workflows/database-to-csv.workflow.yaml</code> – creates the folder <code>out/database-to-csv</code> and runs the pipeline; the outputs count the rows of each file.</li><li><code>workflows/database-to-csv-sample.workflow.yaml</code> – creates both tables with a few rows, to try the export; not needed with a database of your own.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/database-to-csv.connection.yaml"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
+# change type and with (host, database, user, password: ${secret:NAME}).
+kind: Connection
+apiVersion: runnel/v1
+description: Database the tables are exported from
+type: sqlite
+with:
+  path: data/database-to-csv.db</code></pre>
+          <pre><code class="lang-yaml" data-caption="pipelines/database-to-csv.pipeline.yaml"># Exports two tables. Each output writes to out/database-to-csv/&lt;its id&gt;.csv: the path is the same
+# in both, {{ transform.id }} gives the id of the output step. For another table copy a
+# pair of steps and give the output the name of the file as id.
+kind: Pipeline
+apiVersion: runnel/v1
+transforms:
+  - id: read-customers
+    type: db.table-input
+    with:
+      connection: "database-to-csv"
+      sql: SELECT id, name, city FROM customers ORDER BY id
+  - id: customers
+    type: csv.output
+    with:
+      path: "out/database-to-csv/{{ transform.id }}.csv"
+      delimiter: ";"
+  - id: read-orders
+    type: db.table-input
+    with:
+      connection: "database-to-csv"
+      sql: SELECT id, customer, amount, day FROM orders ORDER BY id
+  - id: orders
+    type: csv.output
+    with:
+      path: "out/database-to-csv/{{ transform.id }}.csv"
+      delimiter: ";"
+links:
+  - { from: read-customers, to: customers }
+  - { from: read-orders, to: orders }</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/database-to-csv.workflow.yaml"># Creates the folder out/database-to-csv and exports the tables with the pipeline.
+#   runnel run workflows/database-to-csv.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+outputs:
+  - name: CUSTOMERS
+    type: int
+    value: "{{ results.export.output.transforms.customers.written }}"
+  - name: ORDERS
+    type: int
+    value: "{{ results.export.output.transforms.orders.written }}"
+actions:
+  - id: start
+    type: core.start
+  - id: folder
+    type: file.mkdir
+    with:
+      path: out/database-to-csv
+  - id: export
+    type: core.run-pipeline
+    with:
+      pipeline: "database-to-csv"
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.export.output.transforms.customers.written }} customers and {{ results.export.output.transforms.orders.written }} orders written to out/database-to-csv"
+links:
+  - { from: start, to: folder }
+  - { from: folder, to: export }
+  - { from: export, to: report }</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/database-to-csv-sample.workflow.yaml"># Creates the tables customers and orders with a few rows to try the export; running it
+# again changes nothing. Not needed with a database of your own.
+#   runnel run workflows/database-to-csv-sample.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+actions:
+  - id: start
+    type: core.start
+  - id: customers
+    type: db.execute
+    with:
+      connection: "database-to-csv"
+      sql: CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT)
+  - id: orders
+    type: db.execute
+    with:
+      connection: "database-to-csv"
+      sql: CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY, customer INTEGER NOT NULL, amount NUMERIC, day DATE)
+  - id: customer-rows
+    type: db.execute
+    with:
+      connection: "database-to-csv"
+      sql: INSERT OR IGNORE INTO customers (id, name, city) VALUES (1, 'Müller GmbH', 'Köln'), (2, 'Huber KG', 'Wien'), (3, 'Weber AG', 'Zürich')
+  - id: order-rows
+    type: db.execute
+    with:
+      connection: "database-to-csv"
+      sql: INSERT OR IGNORE INTO orders (id, customer, amount, day) VALUES (101, 1, 1250.00, '2026-11-02'), (102, 2, 980.50, '2026-11-03'), (103, 1, 49.90, '2026-11-05')
+links:
+  - { from: start, to: customers }
+  - { from: customers, to: orders }
+  - { from: orders, to: customer-rows }
+  - { from: customer-rows, to: order-rows }</code></pre>
+          <p><code>{{ transform.id }}</code> in <code>path</code> is evaluated once per run, before the file is opened.</p>
+          <h2 id="setup">Setup</h2>
+          <p>Nothing is needed to try it. For your own data:</p>
+          <ul><li><strong>Database:</strong> change the connection <code>database-to-csv</code> to your database (<code>type: postgres</code> or <code>sqlserver</code> with host, database, user and <code>password: ${secret:NAME}</code>), then set the secret in the editor on the connection or with <code>runnel secret set NAME</code>.</li><li><strong>Tables:</strong> change the queries in <code>sql</code>; for another table copy a pair of steps and give the output the name of the file as its id.</li></ul>
+          <h2 id="try-it">Try it</h2>
+          <p>Run the sample once, then the export, in the editor or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/database-to-csv-sample.workflow.yaml
+runnel run workflows/database-to-csv.workflow.yaml</code></pre>
+          <p><code>out/database-to-csv/customers.csv</code> has 3 customers, <code>out/database-to-csv/orders.csv</code> 3 orders.</p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li>Values for a query go under <code>params</code> as <code>@name</code>, never into the SQL text, e.g. <code>WHERE day &gt;= @from</code> with <code>params: { from: "${FROM}" }</code>.</li><li>A date in the file name: <code>path: "out/database-to-csv/{{ transform.id }}-{{ formatDate(today(), 'yyyy-MM-dd') }}.csv"</code>.</li><li><code>fields</code> on an output chooses and orders the columns and sets their format, e.g. <code>{ name: amount, format: "#.##0,00" }</code>.</li></ul>
+          </div>
+          </article>
+
+          <article class="prose" data-lang-block="en" lang="en">
+          <p class="docs-eyebrow">User guide · Cookbook</p>
+          <h1 lang="en">Database to CSV</h1>
+          <p class="docs-lead" lang="en">Exports database tables to CSV files (<code>db.table-input → csv.output</code>). Every output has the same path, <code>out/database-to-csv/{{ transform.id }}.csv</code>: the expression gives the id of the output step, so a copied pair of steps writes its own file without changing the path.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/database-to-csv"><code>runnelhq/templates/database-to-csv</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>database-to-csv</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>connections/database-to-csv.connection.yaml</code> – the database, an SQLite file <code>data/database-to-csv.db</code>.</li><li><code>pipelines/database-to-csv.pipeline.yaml</code> – reads the tables <code>customers</code> and <code>orders</code> and writes <code>out/database-to-csv/customers.csv</code> and <code>out/database-to-csv/orders.csv</code>.</li><li><code>workflows/database-to-csv.workflow.yaml</code> – creates the folder <code>out/database-to-csv</code> and runs the pipeline; the outputs count the rows of each file.</li><li><code>workflows/database-to-csv-sample.workflow.yaml</code> – creates both tables with a few rows, to try the export; not needed with a database of your own.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/database-to-csv.connection.yaml"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
+# change type and with (host, database, user, password: ${secret:NAME}).
+kind: Connection
+apiVersion: runnel/v1
+description: Database the tables are exported from
+type: sqlite
+with:
+  path: data/database-to-csv.db</code></pre>
+          <pre><code class="lang-yaml" data-caption="pipelines/database-to-csv.pipeline.yaml"># Exports two tables. Each output writes to out/database-to-csv/&lt;its id&gt;.csv: the path is the same
+# in both, {{ transform.id }} gives the id of the output step. For another table copy a
+# pair of steps and give the output the name of the file as id.
+kind: Pipeline
+apiVersion: runnel/v1
+transforms:
+  - id: read-customers
+    type: db.table-input
+    with:
+      connection: "database-to-csv"
+      sql: SELECT id, name, city FROM customers ORDER BY id
+  - id: customers
+    type: csv.output
+    with:
+      path: "out/database-to-csv/{{ transform.id }}.csv"
+      delimiter: ";"
+  - id: read-orders
+    type: db.table-input
+    with:
+      connection: "database-to-csv"
+      sql: SELECT id, customer, amount, day FROM orders ORDER BY id
+  - id: orders
+    type: csv.output
+    with:
+      path: "out/database-to-csv/{{ transform.id }}.csv"
+      delimiter: ";"
+links:
+  - { from: read-customers, to: customers }
+  - { from: read-orders, to: orders }</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/database-to-csv.workflow.yaml"># Creates the folder out/database-to-csv and exports the tables with the pipeline.
+#   runnel run workflows/database-to-csv.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+outputs:
+  - name: CUSTOMERS
+    type: int
+    value: "{{ results.export.output.transforms.customers.written }}"
+  - name: ORDERS
+    type: int
+    value: "{{ results.export.output.transforms.orders.written }}"
+actions:
+  - id: start
+    type: core.start
+  - id: folder
+    type: file.mkdir
+    with:
+      path: out/database-to-csv
+  - id: export
+    type: core.run-pipeline
+    with:
+      pipeline: "database-to-csv"
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.export.output.transforms.customers.written }} customers and {{ results.export.output.transforms.orders.written }} orders written to out/database-to-csv"
+links:
+  - { from: start, to: folder }
+  - { from: folder, to: export }
+  - { from: export, to: report }</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/database-to-csv-sample.workflow.yaml"># Creates the tables customers and orders with a few rows to try the export; running it
+# again changes nothing. Not needed with a database of your own.
+#   runnel run workflows/database-to-csv-sample.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+actions:
+  - id: start
+    type: core.start
+  - id: customers
+    type: db.execute
+    with:
+      connection: "database-to-csv"
+      sql: CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT)
+  - id: orders
+    type: db.execute
+    with:
+      connection: "database-to-csv"
+      sql: CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY, customer INTEGER NOT NULL, amount NUMERIC, day DATE)
+  - id: customer-rows
+    type: db.execute
+    with:
+      connection: "database-to-csv"
+      sql: INSERT OR IGNORE INTO customers (id, name, city) VALUES (1, 'Müller GmbH', 'Köln'), (2, 'Huber KG', 'Wien'), (3, 'Weber AG', 'Zürich')
+  - id: order-rows
+    type: db.execute
+    with:
+      connection: "database-to-csv"
+      sql: INSERT OR IGNORE INTO orders (id, customer, amount, day) VALUES (101, 1, 1250.00, '2026-11-02'), (102, 2, 980.50, '2026-11-03'), (103, 1, 49.90, '2026-11-05')
+links:
+  - { from: start, to: customers }
+  - { from: customers, to: orders }
+  - { from: orders, to: customer-rows }
+  - { from: customer-rows, to: order-rows }</code></pre>
+          <p><code>{{ transform.id }}</code> in <code>path</code> is evaluated once per run, before the file is opened.</p>
+          <h2 id="setup-en">Setup</h2>
+          <p>Nothing is needed to try it. For your own data:</p>
+          <ul><li><strong>Database:</strong> change the connection <code>database-to-csv</code> to your database (<code>type: postgres</code> or <code>sqlserver</code> with host, database, user and <code>password: ${secret:NAME}</code>), then set the secret in the editor on the connection or with <code>runnel secret set NAME</code>.</li><li><strong>Tables:</strong> change the queries in <code>sql</code>; for another table copy a pair of steps and give the output the name of the file as its id.</li></ul>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Run the sample once, then the export, in the editor or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/database-to-csv-sample.workflow.yaml
+runnel run workflows/database-to-csv.workflow.yaml</code></pre>
+          <p><code>out/database-to-csv/customers.csv</code> has 3 customers, <code>out/database-to-csv/orders.csv</code> 3 orders.</p>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li>Values for a query go under <code>params</code> as <code>@name</code>, never into the SQL text, e.g. <code>WHERE day &gt;= @from</code> with <code>params: { from: "${FROM}" }</code>.</li><li>A date in the file name: <code>path: "out/database-to-csv/{{ transform.id }}-{{ formatDate(today(), 'yyyy-MM-dd') }}.csv"</code>.</li><li><code>fields</code> on an output chooses and orders the columns and sets their format, e.g. <code>{ name: amount, format: "#.##0,00" }</code>.</li></ul>
+          </div>
+          </article>
+      </div>
+    </div>

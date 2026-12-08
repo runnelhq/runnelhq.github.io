@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kochbuch: HubSpot – Runnel</title>
-  <meta name="description" content="Liest alle Kontakte aus dem HubSpot-CRM und legt neue Kontakte an. create-contact ist ein Connector mit Parametern und der ID als Output.">
-  <meta name="title-en" content="Cookbook: HubSpot – Runnel">
-  <meta name="description-en" content="Reads all contacts from the HubSpot CRM and creates new contacts. create-contact is a connector with parameters and the ID as output.">
+  <title>Kochbuch: HubSpot contacts – Runnel</title>
+  <meta name="description" content="Reads all contacts from the HubSpot CRM and creates new contacts through the HubSpot CRM API v3. Signs in with the access token of a private app.">
+  <meta name="title-en" content="Cookbook: HubSpot contacts – Runnel">
+  <meta name="description-en" content="Reads all contacts from the HubSpot CRM and creates new contacts through the HubSpot CRM API v3. Signs in with the access token of a private app.">
   <meta name="theme-color" content="#0A6DA6">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../favicon.ico" sizes="any">
@@ -86,34 +86,24 @@
 </header>
 
 <main id="main" class="docs-page">
-<div class="wrap docs-layout">
-      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Wetter (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub</span><span data-lang-block="en" hidden>GitHub</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html" aria-current="page"><span data-lang-block="de">HubSpot</span><span data-lang-block="en" hidden>HubSpot</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office</span><span data-lang-block="en" hidden>Lexware Office</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-excel.html"><span data-lang-block="de">Excel lesen und schreiben</span><span data-lang-block="en" hidden>Reading and writing Excel</span></a></li><li><a href="../handbuch/kochbuch-xml.html"><span data-lang-block="de">XML-Austausch</span><span data-lang-block="en" hidden>XML exchange</span></a></li><li><a href="../handbuch/kochbuch-iban.html"><span data-lang-block="de">IBANs prüfen (Plugin)</span><span data-lang-block="en" hidden>Validating IBANs (plugin)</span></a></li><li><a href="../handbuch/kochbuch-ldap.html"><span data-lang-block="de">Active Directory (Plugin)</span><span data-lang-block="en" hidden>Active Directory (plugin)</span></a></li><li><a href="../handbuch/kochbuch-testdaten.html"><span data-lang-block="de">Testdaten (Plugin)</span><span data-lang-block="en" hidden>Test data (plugin)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#prereq">Voraussetzungen</a></li><li><a href="#files">Dateien</a></li><li><a href="#run">Ausführen</a></li><li><a href="#adapt">Anpassen</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#prereq-en">Prerequisites</a></li><li><a href="#files-en">Files</a></li><li><a href="#run-en">Running</a></li><li><a href="#adapt-en">Adapting</a></li></ul></details>
-<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Wetter (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub</span><span data-lang-block="en" hidden>GitHub</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html" aria-current="page"><span data-lang-block="de">HubSpot</span><span data-lang-block="en" hidden>HubSpot</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office</span><span data-lang-block="en" hidden>Lexware Office</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-excel.html"><span data-lang-block="de">Excel lesen und schreiben</span><span data-lang-block="en" hidden>Reading and writing Excel</span></a></li><li><a href="../handbuch/kochbuch-xml.html"><span data-lang-block="de">XML-Austausch</span><span data-lang-block="en" hidden>XML exchange</span></a></li><li><a href="../handbuch/kochbuch-iban.html"><span data-lang-block="de">IBANs prüfen (Plugin)</span><span data-lang-block="en" hidden>Validating IBANs (plugin)</span></a></li><li><a href="../handbuch/kochbuch-ldap.html"><span data-lang-block="de">Active Directory (Plugin)</span><span data-lang-block="en" hidden>Active Directory (plugin)</span></a></li><li><a href="../handbuch/kochbuch-testdaten.html"><span data-lang-block="de">Testdaten (Plugin)</span><span data-lang-block="en" hidden>Test data (plugin)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#prereq">Voraussetzungen</a></li><li><a href="#files">Dateien</a></li><li><a href="#run">Ausführen</a></li><li><a href="#adapt">Anpassen</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#prereq-en">Prerequisites</a></li><li><a href="#files-en">Files</a></li><li><a href="#run-en">Running</a></li><li><a href="#adapt-en">Adapting</a></li></ul></aside>
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/hubspot/recipe.md – nicht von Hand bearbeiten. -->
+    <div class="wrap docs-layout">
+      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html" aria-current="page"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#what-it-creates">What it creates</a></li><li><a href="#setup">Setup</a></li><li><a href="#try-it">Try it</a></li><li><a href="#adapt-it">Adapt it</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#what-it-creates-en">What it creates</a></li><li><a href="#setup-en">Setup</a></li><li><a href="#try-it-en">Try it</a></li><li><a href="#adapt-it-en">Adapt it</a></li></ul></details>
+<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html" aria-current="page"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#what-it-creates">What it creates</a></li><li><a href="#setup">Setup</a></li><li><a href="#try-it">Try it</a></li><li><a href="#adapt-it">Adapt it</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#what-it-creates-en">What it creates</a></li><li><a href="#setup-en">Setup</a></li><li><a href="#try-it-en">Try it</a></li><li><a href="#adapt-it-en">Adapt it</a></li></ul></aside>
 
       <div class="docs-content">
           <article class="prose" data-lang-block="de" lang="de">
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
-          <h1>HubSpot</h1>
-          <p class="docs-lead">Liest alle Kontakte aus dem HubSpot-CRM und legt neue Kontakte an. <code>create-contact</code> ist ein Connector mit Parametern und der ID als Output.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://developers.hubspot.com/docs/api/crm/contacts">HubSpot CRM API v3, Contacts</a></dd><dt>Anmeldung</dt><dd>Access Token einer Private App als <code>bearer</code></dd><dt>Stand</dt><dd>Runnel-seitig geprüft: <code>runnel validate</code> und Ausführung gegen einen Testserver, der die API nachbildet. Gegen die echte API noch nicht ausgeführt – Endpunkte und Felder nach der Dokumentation des Anbieters (Stand 11/2026).</dd></dl>
-          <h2 id="prereq">Voraussetzungen</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>HUBSPOT_TOKEN</code></td><td>Secret</td><td>Access Token einer Private App mit den Bereichen <code>crm.objects.contacts.read</code> und <code>.write</code></td></tr></tbody></table></div>
-          <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files">Dateien</h2>
+          <h1 lang="en">HubSpot contacts</h1>
+          <p class="docs-lead" lang="en">Reads all contacts from the HubSpot CRM and creates new contacts through the <a href="https://developers.hubspot.com/docs/api/crm/contacts">HubSpot CRM API v3</a>. Signs in with the access token of a private app.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/hubspot"><code>runnelhq/templates/hubspot</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>hubspot</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>connections/hubspot.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>workflows/hubspot-contacts.workflow.yaml</code> – reads all contacts page by page and logs their e-mail addresses; their number is the output <code>COUNT</code>.</li><li><code>workflows/hubspot-create-contact.workflow.yaml</code> – creates a contact from <code>EMAIL</code>, <code>FIRSTNAME</code> and <code>LASTNAME</code>; a connector for other workflows with the ID as output.</li></ul>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-263"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-263"><code class="lang-yaml"><span class="tok-c"># Recipe: HubSpot CRM with the access token of a private app from HUBSPOT_TOKEN.</span>
-<span class="tok-t">kind</span>: Project
-<span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: hubspot
-<span class="tok-t">description</span>: Contacts in HubSpot
-<span class="tok-t">secretStore</span>: env
-<span class="tok-t">variables</span>:
-  <span class="tok-t">HUBSPOT_URL</span>: https://api.hubapi.com/</code></pre>
-</div>
-          <div class="code">
-  <div class="code-head"><span>connections/hubspot.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-264"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-264"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>connections/hubspot.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-287"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-287"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: HubSpot CRM API with a private app token
 <span class="tok-t">type</span>: http
@@ -123,9 +113,9 @@
   <span class="tok-t">token</span>: ${secret:HUBSPOT_TOKEN}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-265"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-265"><code class="lang-yaml"><span class="tok-c"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.</span>
-<span class="tok-c">#   runnel run workflows/contacts.workflow.yaml</span>
+  <div class="code-head"><span>workflows/hubspot-contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-288"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-288"><code class="lang-yaml"><span class="tok-c"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.</span>
+<span class="tok-c">#   runnel run workflows/hubspot-contacts.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">outputs</span>:
@@ -138,7 +128,7 @@
   - <span class="tok-t">id</span>: fetch
     <span class="tok-t">type</span>: http.request
     <span class="tok-t">with</span>:
-      <span class="tok-t">connection</span>: hubspot
+      <span class="tok-t">connection</span>: <span class="tok-s">"hubspot"</span>
       <span class="tok-t">url</span>: crm/v3/objects/contacts
       <span class="tok-t">query</span>:
         <span class="tok-t">properties</span>: email,firstname,lastname
@@ -159,9 +149,9 @@
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/create-contact.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-266"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-266"><code class="lang-yaml"><span class="tok-c"># Creates a contact and returns its id; a connector for other workflows.</span>
-<span class="tok-c">#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/create-contact.workflow.yaml</span>
+  <div class="code-head"><span>workflows/hubspot-create-contact.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-289"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-289"><code class="lang-yaml"><span class="tok-c"># Creates a contact and returns its id; a connector for other workflows.</span>
+<span class="tok-c">#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">parameters</span>:
@@ -180,119 +170,7 @@
   - <span class="tok-t">id</span>: create
     <span class="tok-t">type</span>: http.request
     <span class="tok-t">with</span>:
-      <span class="tok-t">connection</span>: hubspot
-      <span class="tok-t">method</span>: POST
-      <span class="tok-t">url</span>: crm/v3/objects/contacts
-      <span class="tok-t">body</span>:
-        <span class="tok-t">properties</span>:
-          <span class="tok-t">email</span>: <span class="tok-s">"${EMAIL}"</span>
-          <span class="tok-t">firstname</span>: <span class="tok-s">"${FIRSTNAME}"</span>
-          <span class="tok-t">lastname</span>: <span class="tok-s">"${LASTNAME}"</span>
-<span class="tok-t">links</span>:
-  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: create }</code></pre>
-</div>
-          <p>HubSpot liefert den Cursor der nächsten Seite in <code>paging.next.after</code> und erwartet ihn als Query-Parameter <code>after</code>, daher <code>style: cursor</code>. Auf der letzten Seite fehlt <code>paging.next</code>.</p>
-          <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (PowerShell):</p>
-          <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-271"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-271"><code class="lang-bash">$env:HUBSPOT_TOKEN = <span class="tok-s">"pat-…"</span>
-runnel run workflows/contacts.workflow.yaml
-runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/create-contact.workflow.yaml</code></pre>
-</div>
-          <h2 id="adapt">Anpassen</h2><ul><li>Weitere Eigenschaften über <code>query.properties</code> lesen bzw. unter <code>body.properties</code> schreiben.</li><li>Firmen und Deals funktionieren gleich: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.</li><li>Gibt es eine E-Mail schon, antwortet HubSpot mit <code>409</code>. Mit <code>failOnError: false</code> und einem Link mit Bedingung auf <code>result.output.status</code> lässt sich das abfangen.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/hubspot">Quellen auf GitHub: <code>_src/kochbuch/hubspot</code></a></p>
-          </article>
-
-          <article class="prose" data-lang-block="en" hidden lang="en">
-          <p class="docs-eyebrow">User guide · Cookbook</p>
-          <h1>HubSpot</h1>
-          <p class="docs-lead">Reads all contacts from the HubSpot CRM and creates new contacts. <code>create-contact</code> is a connector with parameters and the ID as output.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://developers.hubspot.com/docs/api/crm/contacts">HubSpot CRM API v3, Contacts</a></dd><dt>Sign-in</dt><dd>Private app access token as <code>bearer</code></dd><dt>Status</dt><dd>Checked on the Runnel side: <code>runnel validate</code> and runs against a test server that mimics the API. Not yet run against the real API – endpoints and fields per the provider's documentation (as of 11/2026).</dd></dl>
-          <h2 id="prereq-en">Prerequisites</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>HUBSPOT_TOKEN</code></td><td>Secret</td><td>Access token of a private app with the scopes <code>crm.objects.contacts.read</code> and <code>.write</code></td></tr></tbody></table></div>
-          <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files-en">Files</h2>
-          <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-267"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-267"><code class="lang-yaml"><span class="tok-c"># Recipe: HubSpot CRM with the access token of a private app from HUBSPOT_TOKEN.</span>
-<span class="tok-t">kind</span>: Project
-<span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: hubspot
-<span class="tok-t">description</span>: Contacts in HubSpot
-<span class="tok-t">secretStore</span>: env
-<span class="tok-t">variables</span>:
-  <span class="tok-t">HUBSPOT_URL</span>: https://api.hubapi.com/</code></pre>
-</div>
-          <div class="code">
-  <div class="code-head"><span>connections/hubspot.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-268"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-268"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
-<span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">description</span>: HubSpot CRM API with a private app token
-<span class="tok-t">type</span>: http
-<span class="tok-t">with</span>:
-  <span class="tok-t">baseUrl</span>: ${HUBSPOT_URL}
-  <span class="tok-t">auth</span>: bearer
-  <span class="tok-t">token</span>: ${secret:HUBSPOT_TOKEN}</code></pre>
-</div>
-          <div class="code">
-  <div class="code-head"><span>workflows/contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-269"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-269"><code class="lang-yaml"><span class="tok-c"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.</span>
-<span class="tok-c">#   runnel run workflows/contacts.workflow.yaml</span>
-<span class="tok-t">kind</span>: Workflow
-<span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">outputs</span>:
-  - <span class="tok-t">name</span>: COUNT
-    <span class="tok-t">type</span>: int
-    <span class="tok-t">value</span>: <span class="tok-s">"{{ results.fetch.output.count }}"</span>
-<span class="tok-t">actions</span>:
-  - <span class="tok-t">id</span>: start
-    <span class="tok-t">type</span>: core.start
-  - <span class="tok-t">id</span>: fetch
-    <span class="tok-t">type</span>: http.request
-    <span class="tok-t">with</span>:
-      <span class="tok-t">connection</span>: hubspot
-      <span class="tok-t">url</span>: crm/v3/objects/contacts
-      <span class="tok-t">query</span>:
-        <span class="tok-t">properties</span>: email,firstname,lastname
-      <span class="tok-t">paginate</span>:
-        <span class="tok-t">style</span>: cursor
-        <span class="tok-t">items</span>: results
-        <span class="tok-t">next</span>: paging.next.after
-        <span class="tok-t">param</span>: after
-        <span class="tok-t">size</span>: 100
-        <span class="tok-t">sizeParam</span>: limit
-      <span class="tok-t">timeout</span>: 30s
-  - <span class="tok-t">id</span>: report
-    <span class="tok-t">type</span>: core.log
-    <span class="tok-t">with</span>:
-      <span class="tok-t">message</span>: <span class="tok-s">"{{ results.fetch.output.count }} contacts: {{ join(map(results.fetch.output.items, #.properties.email), ', ') }}"</span>
-<span class="tok-t">links</span>:
-  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: fetch }
-  - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report }</code></pre>
-</div>
-          <div class="code">
-  <div class="code-head"><span>workflows/create-contact.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-270"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-270"><code class="lang-yaml"><span class="tok-c"># Creates a contact and returns its id; a connector for other workflows.</span>
-<span class="tok-c">#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/create-contact.workflow.yaml</span>
-<span class="tok-t">kind</span>: Workflow
-<span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">parameters</span>:
-  - <span class="tok-t">name</span>: EMAIL
-    <span class="tok-t">required</span>: true
-  - <span class="tok-t">name</span>: FIRSTNAME
-    <span class="tok-t">default</span>: <span class="tok-s">""</span>
-  - <span class="tok-t">name</span>: LASTNAME
-    <span class="tok-t">default</span>: <span class="tok-s">""</span>
-<span class="tok-t">outputs</span>:
-  - <span class="tok-t">name</span>: ID
-    <span class="tok-t">value</span>: <span class="tok-s">"{{ results.create.output.body.id }}"</span>
-<span class="tok-t">actions</span>:
-  - <span class="tok-t">id</span>: start
-    <span class="tok-t">type</span>: core.start
-  - <span class="tok-t">id</span>: create
-    <span class="tok-t">type</span>: http.request
-    <span class="tok-t">with</span>:
-      <span class="tok-t">connection</span>: hubspot
+      <span class="tok-t">connection</span>: <span class="tok-s">"hubspot"</span>
       <span class="tok-t">method</span>: POST
       <span class="tok-t">url</span>: crm/v3/objects/contacts
       <span class="tok-t">body</span>:
@@ -304,15 +182,124 @@ runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/create-
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: create }</code></pre>
 </div>
           <p>HubSpot returns the next page's cursor in <code>paging.next.after</code> and expects it as the query parameter <code>after</code>, hence <code>style: cursor</code>. On the last page <code>paging.next</code> is missing.</p>
-          <h2 id="run-en">Running</h2><p>In the recipe folder (PowerShell):</p>
+          <h2 id="setup">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>HUBSPOT_TOKEN</code></td><td>Secret</td><td>Access token of a private app with the scopes <code>crm.objects.contacts.read</code> and <code>.write</code></td></tr><tr><td><code>HUBSPOT_URL</code></td><td>Variable</td><td>Base address of the API; added to <code>project.yaml</code> with <code>https://api.hubapi.com/</code></td></tr></tbody></table></div>
+          <p>Set the secret in the editor on the connection <code>hubspot</code>, or with <code>runnel secret set HUBSPOT_TOKEN</code>.</p>
+          <h2 id="try-it">Try it</h2>
+          <p>Run the workflows in the editor, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-272"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-272"><code class="lang-bash">$env:HUBSPOT_TOKEN = <span class="tok-s">"pat-…"</span>
-runnel run workflows/contacts.workflow.yaml
-runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/create-contact.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-290"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-290"><code class="lang-bash">runnel run workflows/hubspot-contacts.workflow.yaml
+runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml</code></pre>
 </div>
-          <h2 id="adapt-en">Adapting</h2><ul><li>Read more properties via <code>query.properties</code> or write them under <code>body.properties</code>.</li><li>Companies and deals work the same: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.</li><li>If an e-mail already exists, HubSpot answers <code>409</code>. With <code>failOnError: false</code> and a link conditioned on <code>result.output.status</code> this can be handled.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/hubspot">Sources on GitHub: <code>_src/kochbuch/hubspot</code></a></p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li>Read more properties via <code>query.properties</code> or write them under <code>body.properties</code>.</li><li>Companies and deals work the same: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.</li><li>If an e-mail already exists, HubSpot answers <code>409</code>. With <code>failOnError: false</code> and a link conditioned on <code>result.output.status</code> this can be handled.</li></ul>
+          </div>
+          </article>
+
+          <article class="prose" data-lang-block="en" hidden lang="en">
+          <p class="docs-eyebrow">User guide · Cookbook</p>
+          <h1 lang="en">HubSpot contacts</h1>
+          <p class="docs-lead" lang="en">Reads all contacts from the HubSpot CRM and creates new contacts through the <a href="https://developers.hubspot.com/docs/api/crm/contacts">HubSpot CRM API v3</a>. Signs in with the access token of a private app.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/hubspot"><code>runnelhq/templates/hubspot</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>hubspot</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>connections/hubspot.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>workflows/hubspot-contacts.workflow.yaml</code> – reads all contacts page by page and logs their e-mail addresses; their number is the output <code>COUNT</code>.</li><li><code>workflows/hubspot-create-contact.workflow.yaml</code> – creates a contact from <code>EMAIL</code>, <code>FIRSTNAME</code> and <code>LASTNAME</code>; a connector for other workflows with the ID as output.</li></ul>
+          <div class="code">
+  <div class="code-head"><span>connections/hubspot.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-291"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-291"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">description</span>: HubSpot CRM API with a private app token
+<span class="tok-t">type</span>: http
+<span class="tok-t">with</span>:
+  <span class="tok-t">baseUrl</span>: ${HUBSPOT_URL}
+  <span class="tok-t">auth</span>: bearer
+  <span class="tok-t">token</span>: ${secret:HUBSPOT_TOKEN}</code></pre>
+</div>
+          <div class="code">
+  <div class="code-head"><span>workflows/hubspot-contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-292"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-292"><code class="lang-yaml"><span class="tok-c"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.</span>
+<span class="tok-c">#   runnel run workflows/hubspot-contacts.workflow.yaml</span>
+<span class="tok-t">kind</span>: Workflow
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">outputs</span>:
+  - <span class="tok-t">name</span>: COUNT
+    <span class="tok-t">type</span>: int
+    <span class="tok-t">value</span>: <span class="tok-s">"{{ results.fetch.output.count }}"</span>
+<span class="tok-t">actions</span>:
+  - <span class="tok-t">id</span>: start
+    <span class="tok-t">type</span>: core.start
+  - <span class="tok-t">id</span>: fetch
+    <span class="tok-t">type</span>: http.request
+    <span class="tok-t">with</span>:
+      <span class="tok-t">connection</span>: <span class="tok-s">"hubspot"</span>
+      <span class="tok-t">url</span>: crm/v3/objects/contacts
+      <span class="tok-t">query</span>:
+        <span class="tok-t">properties</span>: email,firstname,lastname
+      <span class="tok-t">paginate</span>:
+        <span class="tok-t">style</span>: cursor
+        <span class="tok-t">items</span>: results
+        <span class="tok-t">next</span>: paging.next.after
+        <span class="tok-t">param</span>: after
+        <span class="tok-t">size</span>: 100
+        <span class="tok-t">sizeParam</span>: limit
+      <span class="tok-t">timeout</span>: 30s
+  - <span class="tok-t">id</span>: report
+    <span class="tok-t">type</span>: core.log
+    <span class="tok-t">with</span>:
+      <span class="tok-t">message</span>: <span class="tok-s">"{{ results.fetch.output.count }} contacts: {{ join(map(results.fetch.output.items, #.properties.email), ', ') }}"</span>
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: fetch }
+  - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report }</code></pre>
+</div>
+          <div class="code">
+  <div class="code-head"><span>workflows/hubspot-create-contact.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-293"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-293"><code class="lang-yaml"><span class="tok-c"># Creates a contact and returns its id; a connector for other workflows.</span>
+<span class="tok-c">#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml</span>
+<span class="tok-t">kind</span>: Workflow
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">parameters</span>:
+  - <span class="tok-t">name</span>: EMAIL
+    <span class="tok-t">required</span>: true
+  - <span class="tok-t">name</span>: FIRSTNAME
+    <span class="tok-t">default</span>: <span class="tok-s">""</span>
+  - <span class="tok-t">name</span>: LASTNAME
+    <span class="tok-t">default</span>: <span class="tok-s">""</span>
+<span class="tok-t">outputs</span>:
+  - <span class="tok-t">name</span>: ID
+    <span class="tok-t">value</span>: <span class="tok-s">"{{ results.create.output.body.id }}"</span>
+<span class="tok-t">actions</span>:
+  - <span class="tok-t">id</span>: start
+    <span class="tok-t">type</span>: core.start
+  - <span class="tok-t">id</span>: create
+    <span class="tok-t">type</span>: http.request
+    <span class="tok-t">with</span>:
+      <span class="tok-t">connection</span>: <span class="tok-s">"hubspot"</span>
+      <span class="tok-t">method</span>: POST
+      <span class="tok-t">url</span>: crm/v3/objects/contacts
+      <span class="tok-t">body</span>:
+        <span class="tok-t">properties</span>:
+          <span class="tok-t">email</span>: <span class="tok-s">"${EMAIL}"</span>
+          <span class="tok-t">firstname</span>: <span class="tok-s">"${FIRSTNAME}"</span>
+          <span class="tok-t">lastname</span>: <span class="tok-s">"${LASTNAME}"</span>
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: create }</code></pre>
+</div>
+          <p>HubSpot returns the next page's cursor in <code>paging.next.after</code> and expects it as the query parameter <code>after</code>, hence <code>style: cursor</code>. On the last page <code>paging.next</code> is missing.</p>
+          <h2 id="setup-en">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>HUBSPOT_TOKEN</code></td><td>Secret</td><td>Access token of a private app with the scopes <code>crm.objects.contacts.read</code> and <code>.write</code></td></tr><tr><td><code>HUBSPOT_URL</code></td><td>Variable</td><td>Base address of the API; added to <code>project.yaml</code> with <code>https://api.hubapi.com/</code></td></tr></tbody></table></div>
+          <p>Set the secret in the editor on the connection <code>hubspot</code>, or with <code>runnel secret set HUBSPOT_TOKEN</code>.</p>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Run the workflows in the editor, or in the project folder:</p>
+          <div class="code">
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-294"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-294"><code class="lang-bash">runnel run workflows/hubspot-contacts.workflow.yaml
+runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml</code></pre>
+</div>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li>Read more properties via <code>query.properties</code> or write them under <code>body.properties</code>.</li><li>Companies and deals work the same: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.</li><li>If an e-mail already exists, HubSpot answers <code>409</code>. With <code>failOnError: false</code> and a link conditioned on <code>result.output.status</code> this can be handled.</li></ul>
+          </div>
           </article>
       </div>
     </div>

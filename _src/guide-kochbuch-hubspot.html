@@ -2,62 +2,205 @@
   "out": "handbuch/kochbuch-hubspot.html",
   "section": "guide",
   "title": {
-    "de": "Kochbuch: HubSpot",
-    "en": "Cookbook: HubSpot"
+    "de": "Kochbuch: HubSpot contacts",
+    "en": "Cookbook: HubSpot contacts"
   },
   "description": {
-    "de": "Liest alle Kontakte aus dem HubSpot-CRM und legt neue Kontakte an. create-contact ist ein Connector mit Parametern und der ID als Output.",
-    "en": "Reads all contacts from the HubSpot CRM and creates new contacts. create-contact is a connector with parameters and the ID as output."
+    "de": "Reads all contacts from the HubSpot CRM and creates new contacts through the HubSpot CRM API v3. Signs in with the access token of a private app.",
+    "en": "Reads all contacts from the HubSpot CRM and creates new contacts through the HubSpot CRM API v3. Signs in with the access token of a private app."
   },
   "nav": "handbuch/",
   "main_class": "docs-page"
 } -->
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/hubspot/recipe.md – nicht von Hand bearbeiten. -->
     <div class="wrap docs-layout">
       {{sidebar}}
 
       <div class="docs-content">
           <article class="prose" data-lang-block="de" lang="de">
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
-          <h1>HubSpot</h1>
-          <p class="docs-lead">Liest alle Kontakte aus dem HubSpot-CRM und legt neue Kontakte an. <code>create-contact</code> ist ein Connector mit Parametern und der ID als Output.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://developers.hubspot.com/docs/api/crm/contacts">HubSpot CRM API v3, Contacts</a></dd><dt>Anmeldung</dt><dd>Access Token einer Private App als <code>bearer</code></dd><dt>Stand</dt><dd>Runnel-seitig geprüft: <code>runnel validate</code> und Ausführung gegen einen Testserver, der die API nachbildet. Gegen die echte API noch nicht ausgeführt – Endpunkte und Felder nach der Dokumentation des Anbieters (Stand 11/2026).</dd></dl>
-          <h2 id="prereq">Voraussetzungen</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>HUBSPOT_TOKEN</code></td><td>Secret</td><td>Access Token einer Private App mit den Bereichen <code>crm.objects.contacts.read</code> und <code>.write</code></td></tr></tbody></table></div>
-          <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files">Dateien</h2>
-          {{snippet:../kochbuch/hubspot/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/hubspot/connections/hubspot.connection.yaml|connections/hubspot.connection.yaml}}
-          {{snippet:../kochbuch/hubspot/workflows/contacts.workflow.yaml|workflows/contacts.workflow.yaml}}
-          {{snippet:../kochbuch/hubspot/workflows/create-contact.workflow.yaml|workflows/create-contact.workflow.yaml}}
-          <p>HubSpot liefert den Cursor der nächsten Seite in <code>paging.next.after</code> und erwartet ihn als Query-Parameter <code>after</code>, daher <code>style: cursor</code>. Auf der letzten Seite fehlt <code>paging.next</code>.</p>
-          <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (PowerShell):</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">$env:HUBSPOT_TOKEN = &quot;pat-…&quot;
-runnel run workflows/contacts.workflow.yaml
-runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/create-contact.workflow.yaml</code></pre>
-          <h2 id="adapt">Anpassen</h2><ul><li>Weitere Eigenschaften über <code>query.properties</code> lesen bzw. unter <code>body.properties</code> schreiben.</li><li>Firmen und Deals funktionieren gleich: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.</li><li>Gibt es eine E-Mail schon, antwortet HubSpot mit <code>409</code>. Mit <code>failOnError: false</code> und einem Link mit Bedingung auf <code>result.output.status</code> lässt sich das abfangen.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/hubspot">Quellen auf GitHub: <code>_src/kochbuch/hubspot</code></a></p>
+          <h1 lang="en">HubSpot contacts</h1>
+          <p class="docs-lead" lang="en">Reads all contacts from the HubSpot CRM and creates new contacts through the <a href="https://developers.hubspot.com/docs/api/crm/contacts">HubSpot CRM API v3</a>. Signs in with the access token of a private app.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/hubspot"><code>runnelhq/templates/hubspot</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>hubspot</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>connections/hubspot.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>workflows/hubspot-contacts.workflow.yaml</code> – reads all contacts page by page and logs their e-mail addresses; their number is the output <code>COUNT</code>.</li><li><code>workflows/hubspot-create-contact.workflow.yaml</code> – creates a contact from <code>EMAIL</code>, <code>FIRSTNAME</code> and <code>LASTNAME</code>; a connector for other workflows with the ID as output.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/hubspot.connection.yaml">kind: Connection
+apiVersion: runnel/v1
+description: HubSpot CRM API with a private app token
+type: http
+with:
+  baseUrl: ${HUBSPOT_URL}
+  auth: bearer
+  token: ${secret:HUBSPOT_TOKEN}</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/hubspot-contacts.workflow.yaml"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.
+#   runnel run workflows/hubspot-contacts.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+outputs:
+  - name: COUNT
+    type: int
+    value: "{{ results.fetch.output.count }}"
+actions:
+  - id: start
+    type: core.start
+  - id: fetch
+    type: http.request
+    with:
+      connection: "hubspot"
+      url: crm/v3/objects/contacts
+      query:
+        properties: email,firstname,lastname
+      paginate:
+        style: cursor
+        items: results
+        next: paging.next.after
+        param: after
+        size: 100
+        sizeParam: limit
+      timeout: 30s
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.fetch.output.count }} contacts: {{ join(map(results.fetch.output.items, #.properties.email), ', ') }}"
+links:
+  - { from: start, to: fetch }
+  - { from: fetch, to: report }</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/hubspot-create-contact.workflow.yaml"># Creates a contact and returns its id; a connector for other workflows.
+#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: EMAIL
+    required: true
+  - name: FIRSTNAME
+    default: ""
+  - name: LASTNAME
+    default: ""
+outputs:
+  - name: ID
+    value: "{{ results.create.output.body.id }}"
+actions:
+  - id: start
+    type: core.start
+  - id: create
+    type: http.request
+    with:
+      connection: "hubspot"
+      method: POST
+      url: crm/v3/objects/contacts
+      body:
+        properties:
+          email: "${EMAIL}"
+          firstname: "${FIRSTNAME}"
+          lastname: "${LASTNAME}"
+links:
+  - { from: start, to: create }</code></pre>
+          <p>HubSpot returns the next page's cursor in <code>paging.next.after</code> and expects it as the query parameter <code>after</code>, hence <code>style: cursor</code>. On the last page <code>paging.next</code> is missing.</p>
+          <h2 id="setup">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>HUBSPOT_TOKEN</code></td><td>Secret</td><td>Access token of a private app with the scopes <code>crm.objects.contacts.read</code> and <code>.write</code></td></tr><tr><td><code>HUBSPOT_URL</code></td><td>Variable</td><td>Base address of the API; added to <code>project.yaml</code> with <code>https://api.hubapi.com/</code></td></tr></tbody></table></div>
+          <p>Set the secret in the editor on the connection <code>hubspot</code>, or with <code>runnel secret set HUBSPOT_TOKEN</code>.</p>
+          <h2 id="try-it">Try it</h2>
+          <p>Run the workflows in the editor, or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/hubspot-contacts.workflow.yaml
+runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml</code></pre>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li>Read more properties via <code>query.properties</code> or write them under <code>body.properties</code>.</li><li>Companies and deals work the same: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.</li><li>If an e-mail already exists, HubSpot answers <code>409</code>. With <code>failOnError: false</code> and a link conditioned on <code>result.output.status</code> this can be handled.</li></ul>
+          </div>
           </article>
 
           <article class="prose" data-lang-block="en" lang="en">
           <p class="docs-eyebrow">User guide · Cookbook</p>
-          <h1>HubSpot</h1>
-          <p class="docs-lead">Reads all contacts from the HubSpot CRM and creates new contacts. <code>create-contact</code> is a connector with parameters and the ID as output.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://developers.hubspot.com/docs/api/crm/contacts">HubSpot CRM API v3, Contacts</a></dd><dt>Sign-in</dt><dd>Private app access token as <code>bearer</code></dd><dt>Status</dt><dd>Checked on the Runnel side: <code>runnel validate</code> and runs against a test server that mimics the API. Not yet run against the real API – endpoints and fields per the provider's documentation (as of 11/2026).</dd></dl>
-          <h2 id="prereq-en">Prerequisites</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>HUBSPOT_TOKEN</code></td><td>Secret</td><td>Access token of a private app with the scopes <code>crm.objects.contacts.read</code> and <code>.write</code></td></tr></tbody></table></div>
-          <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files-en">Files</h2>
-          {{snippet:../kochbuch/hubspot/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/hubspot/connections/hubspot.connection.yaml|connections/hubspot.connection.yaml}}
-          {{snippet:../kochbuch/hubspot/workflows/contacts.workflow.yaml|workflows/contacts.workflow.yaml}}
-          {{snippet:../kochbuch/hubspot/workflows/create-contact.workflow.yaml|workflows/create-contact.workflow.yaml}}
+          <h1 lang="en">HubSpot contacts</h1>
+          <p class="docs-lead" lang="en">Reads all contacts from the HubSpot CRM and creates new contacts through the <a href="https://developers.hubspot.com/docs/api/crm/contacts">HubSpot CRM API v3</a>. Signs in with the access token of a private app.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/hubspot"><code>runnelhq/templates/hubspot</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>hubspot</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>connections/hubspot.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>workflows/hubspot-contacts.workflow.yaml</code> – reads all contacts page by page and logs their e-mail addresses; their number is the output <code>COUNT</code>.</li><li><code>workflows/hubspot-create-contact.workflow.yaml</code> – creates a contact from <code>EMAIL</code>, <code>FIRSTNAME</code> and <code>LASTNAME</code>; a connector for other workflows with the ID as output.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/hubspot.connection.yaml">kind: Connection
+apiVersion: runnel/v1
+description: HubSpot CRM API with a private app token
+type: http
+with:
+  baseUrl: ${HUBSPOT_URL}
+  auth: bearer
+  token: ${secret:HUBSPOT_TOKEN}</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/hubspot-contacts.workflow.yaml"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.
+#   runnel run workflows/hubspot-contacts.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+outputs:
+  - name: COUNT
+    type: int
+    value: "{{ results.fetch.output.count }}"
+actions:
+  - id: start
+    type: core.start
+  - id: fetch
+    type: http.request
+    with:
+      connection: "hubspot"
+      url: crm/v3/objects/contacts
+      query:
+        properties: email,firstname,lastname
+      paginate:
+        style: cursor
+        items: results
+        next: paging.next.after
+        param: after
+        size: 100
+        sizeParam: limit
+      timeout: 30s
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.fetch.output.count }} contacts: {{ join(map(results.fetch.output.items, #.properties.email), ', ') }}"
+links:
+  - { from: start, to: fetch }
+  - { from: fetch, to: report }</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/hubspot-create-contact.workflow.yaml"># Creates a contact and returns its id; a connector for other workflows.
+#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: EMAIL
+    required: true
+  - name: FIRSTNAME
+    default: ""
+  - name: LASTNAME
+    default: ""
+outputs:
+  - name: ID
+    value: "{{ results.create.output.body.id }}"
+actions:
+  - id: start
+    type: core.start
+  - id: create
+    type: http.request
+    with:
+      connection: "hubspot"
+      method: POST
+      url: crm/v3/objects/contacts
+      body:
+        properties:
+          email: "${EMAIL}"
+          firstname: "${FIRSTNAME}"
+          lastname: "${LASTNAME}"
+links:
+  - { from: start, to: create }</code></pre>
           <p>HubSpot returns the next page's cursor in <code>paging.next.after</code> and expects it as the query parameter <code>after</code>, hence <code>style: cursor</code>. On the last page <code>paging.next</code> is missing.</p>
-          <h2 id="run-en">Running</h2><p>In the recipe folder (PowerShell):</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">$env:HUBSPOT_TOKEN = &quot;pat-…&quot;
-runnel run workflows/contacts.workflow.yaml
-runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/create-contact.workflow.yaml</code></pre>
-          <h2 id="adapt-en">Adapting</h2><ul><li>Read more properties via <code>query.properties</code> or write them under <code>body.properties</code>.</li><li>Companies and deals work the same: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.</li><li>If an e-mail already exists, HubSpot answers <code>409</code>. With <code>failOnError: false</code> and a link conditioned on <code>result.output.status</code> this can be handled.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/hubspot">Sources on GitHub: <code>_src/kochbuch/hubspot</code></a></p>
+          <h2 id="setup-en">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>HUBSPOT_TOKEN</code></td><td>Secret</td><td>Access token of a private app with the scopes <code>crm.objects.contacts.read</code> and <code>.write</code></td></tr><tr><td><code>HUBSPOT_URL</code></td><td>Variable</td><td>Base address of the API; added to <code>project.yaml</code> with <code>https://api.hubapi.com/</code></td></tr></tbody></table></div>
+          <p>Set the secret in the editor on the connection <code>hubspot</code>, or with <code>runnel secret set HUBSPOT_TOKEN</code>.</p>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Run the workflows in the editor, or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/hubspot-contacts.workflow.yaml
+runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml</code></pre>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li>Read more properties via <code>query.properties</code> or write them under <code>body.properties</code>.</li><li>Companies and deals work the same: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.</li><li>If an e-mail already exists, HubSpot answers <code>409</code>. With <code>failOnError: false</code> and a link conditioned on <code>result.output.status</code> this can be handled.</li></ul>
+          </div>
           </article>
       </div>
     </div>

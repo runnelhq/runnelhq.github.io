@@ -1,5 +1,0 @@
-kind: Project
-apiVersion: runnel/v1
-name: webhook-github
-description: Receives signed webhooks from GitHub
-secretStore: env                   # GITHUB_WEBHOOK_SECRET from an environment variable

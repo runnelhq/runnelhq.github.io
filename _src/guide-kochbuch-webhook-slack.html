@@ -6,68 +6,167 @@
     "en": "Cookbook: Webhook: Slack"
   },
   "description": {
-    "de": "Ereignisse einer Slack-App empfangen, z. B. wenn jemand die App in einem Kanal erwähnt – nur mit gültiger und aktueller Signatur. Beim Einrichten der Adresse beantwortet der Workflow Slacks Prüfanfrage.",
-    "en": "Receive events of a Slack app, e.g. when someone mentions the app in a channel – only with a valid and recent signature. When the address is set up, the workflow answers Slack's check request."
+    "de": "Receive events of a Slack app, e.g. when someone mentions the app in a channel – only with a valid and recent signature. When the address is set up in Slack, the workflow answers Slack's check request. Runnel has no Slack provider built in: auth.hmac is a generic method, and this recipe shows the settings that match Slack's documentation on verifying requests (HMAC-SHA256 over v0:<timestamp>:<body>, hexadecimal in X-Slack-Signature with v0= in front, time in X-Slack-Request-Timestamp).",
+    "en": "Receive events of a Slack app, e.g. when someone mentions the app in a channel – only with a valid and recent signature. When the address is set up in Slack, the workflow answers Slack's check request. Runnel has no Slack provider built in: auth.hmac is a generic method, and this recipe shows the settings that match Slack's documentation on verifying requests (HMAC-SHA256 over v0:<timestamp>:<body>, hexadecimal in X-Slack-Signature with v0= in front, time in X-Slack-Request-Timestamp)."
   },
   "nav": "handbuch/",
   "main_class": "docs-page"
 } -->
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/webhook-slack/recipe.md – nicht von Hand bearbeiten. -->
     <div class="wrap docs-layout">
       {{sidebar}}
 
       <div class="docs-content">
           <article class="prose" data-lang-block="de" lang="de">
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
-          <h1>Webhook: Slack</h1>
-          <p class="docs-lead">Ereignisse einer Slack-App empfangen, z. B. wenn jemand die App in einem Kanal erwähnt – nur mit gültiger und aktueller Signatur. Beim Einrichten der Adresse beantwortet der Workflow Slacks Prüfanfrage.</p><div class="callout"><strong>Kein Anbieter fest eingebaut</strong><p>Die Werte unten folgen der Dokumentation des Anbieters; Runnel hat keinen Anbieter fest eingebaut – <code>auth.hmac</code> ist ein allgemeines Verfahren, das Rezept zeigt nur die passenden Einstellungen.</p></div>
-          <dl class="recipe-meta"><dt>Verfahren</dt><dd><a href="https://api.slack.com/authentication/verifying-requests-from-slack">Slack: Verifying requests</a>: HMAC-SHA256 über <code>v0:&lt;Zeitstempel&gt;:&lt;Body&gt;</code>, hexadezimal in <code>X-Slack-Signature</code> mit <code>v0=</code> davor, Zeit in <code>X-Slack-Request-Timestamp</code></dd><dt>Anmeldung</dt><dd>Signing Secret der App (<code>auth.hmac</code> mit Zeitstempel)</dd><dt>Stand</dt><dd><code>runnel validate</code> und Aufrufe an <code>runnel serve</code> mit Signaturen aus <code>openssl</code> – gültig, falsch, fehlend, verändertes Body, veralteter bzw. fehlender Zeitstempel, Prüfanfrage <code>url_verification</code>. Nicht gegen den Dienst des Anbieters ausgeführt; Header und Verfahren nach dessen Dokumentation (Stand 11/2026).</dd></dl>
-          <h2 id="prereq">Voraussetzungen</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>SLACK_SIGNING_SECRET</code></td><td>Secret</td><td>Das <em>Signing Secret</em> der App unter <em>api.slack.com/apps → App → Basic Information → App Credentials</em>; die Adresse des Triggers kommt unter <em>Event Subscriptions</em> als <em>Request URL</em> hinein.</td></tr></tbody></table></div>
-          <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files">Dateien</h2>
-          {{snippet:../kochbuch/webhook-slack/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/webhook-slack/triggers/slack.trigger.yaml|triggers/slack.trigger.yaml}}
-          {{snippet:../kochbuch/webhook-slack/workflows/event.workflow.yaml|workflows/event.workflow.yaml}}
-          <p><code>response: run</code> mit <code>history: errors</code> (Standard dafür): Erfolgreiche Läufe bleiben nicht in der Run-Historie; für Tests <code>history: all</code> setzen. <code>payload: "v0:{timestamp}:{body}"</code> bildet den Text nach, den Slack signiert. Der Zeitstempel ist Teil der Signatur: Aufrufe, die mehr als <code>maxAge</code> (Standard 5 Minuten) von der Uhr des Servers abweichen, lehnt Runnel mit <code>401</code> ab. Innerhalb dieser Zeit hilft gegen Wiederholung nur TLS.</p>
-          <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (Bash):</p>
-          <pre><code class="lang-bash" data-caption="Bash">export SLACK_SIGNING_SECRET=example-signing-secret
-runnel serve .        # in a second console
-
-body=&#x27;{&quot;type&quot;: &quot;event_callback&quot;, &quot;event&quot;: {&quot;type&quot;: &quot;app_mention&quot;, &quot;user&quot;: &quot;U123&quot;, &quot;channel&quot;: &quot;C456&quot;, &quot;text&quot;: &quot;import status?&quot;}}&#x27;
+          <h1 lang="en">Webhook: Slack</h1>
+          <p class="docs-lead" lang="en">Receive events of a Slack app, e.g. when someone mentions the app in a channel – only with a valid and recent signature. When the address is set up in Slack, the workflow answers Slack's check request. Runnel has no Slack provider built in: <code>auth.hmac</code> is a generic method, and this recipe shows the settings that match Slack's <a href="https://api.slack.com/authentication/verifying-requests-from-slack">documentation on verifying requests</a> (HMAC-SHA256 over <code>v0:&lt;timestamp&gt;:&lt;body&gt;</code>, hexadecimal in <code>X-Slack-Signature</code> with <code>v0=</code> in front, time in <code>X-Slack-Request-Timestamp</code>).</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/webhook-slack"><code>runnelhq/templates/webhook-slack</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>webhook-slack</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>triggers/webhook-slack.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-slack</code> that checks the signature and its time. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/webhook-slack.workflow.yaml</code> – the workflow the trigger starts: it answers the check request with the challenge, otherwise <code>200</code> at once, and then logs the event.</li></ul>
+          <pre><code class="lang-yaml" data-caption="triggers/webhook-slack.trigger.yaml"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app
+# and sends X-Slack-Signature: v0=&lt;hex&gt; and X-Slack-Request-Timestamp. Requests older than
+# maxAge (default 5m) are refused, like those without a valid signature: 401.
+# response: run, because Slack expects the challenge back when the URL is set up.
+# Created switched off: set enabled: true once the secret is set.
+kind: Trigger
+apiVersion: runnel/v1
+description: Events of a Slack app, only with a valid and recent signature
+type: http
+enabled: false
+workflow: "webhook-slack"
+with:
+  method: POST
+  path: /hooks/webhook-slack
+  response: run
+  timeout: 3s                      # Slack waits 3 seconds for the answer
+  auth:
+    hmac:
+      secret: ${secret:SLACK_SIGNING_SECRET}
+      header: X-Slack-Signature
+      prefix: "v0="
+      payload: "v0:{timestamp}:{body}"
+      timestamp:
+        header: X-Slack-Request-Timestamp</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/webhook-slack.workflow.yaml"># Started by triggers/webhook-slack.trigger.yaml. When the Request URL is set up, Slack sends
+# type url_verification and expects the challenge back; otherwise it gets 200 at once
+# and the workflow goes on with the event (event.type, e.g. app_mention).
+kind: Workflow
+apiVersion: runnel/v1
+actions:
+  - id: start
+    type: core.start
+  - id: challenge
+    type: http.response
+    with:
+      status: 200
+      body: "{{ request?.body?.challenge }}"
+  - id: ack
+    type: http.response
+    with:
+      status: 200
+  - id: report
+    type: core.log
+    with:
+      message: "{{ request?.body?.event?.type ?? 'event' }} from {{ request?.body?.event?.user ?? '?' }} in {{ request?.body?.event?.channel ?? '?' }}: {{ request?.body?.event?.text ?? '' }}"
+links:
+  - { from: start, to: challenge, when: "{{ request?.body?.type == 'url_verification' }}" }
+  - { from: start, to: ack, when: "{{ request?.body?.type != 'url_verification' }}" }
+  - { from: ack, to: report }</code></pre>
+          <p><code>payload: "v0:{timestamp}:{body}"</code> reproduces the text Slack signs. The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server's clock with <code>401</code>. With <code>response: run</code> and the default <code>history: errors</code>, successful runs do not stay in the run history; set <code>history: all</code> on the trigger for tests.</p>
+          <h2 id="setup">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SLACK_SIGNING_SECRET</code></td><td>Secret</td><td>The app's <em>Signing Secret</em> under api.slack.com/apps → app → <em>Basic Information</em> → <em>App Credentials</em>.</td></tr></tbody></table></div>
+          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set SLACK_SIGNING_SECRET</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/webhook-slack.trigger.yaml</code> (or the switch in the editor), and start the server.</li><li>In the app under <em>Event Subscriptions</em>, enter the trigger's address as <em>Request URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-slack</code>; Slack checks it at once.</li></ol>
+          <h2 id="try-it">Try it</h2>
+          <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
+          <pre><code class="lang-bash" data-caption="Bash">export SLACK_SIGNING_SECRET=example-signing-secret   # the value you set as secret
+body='{"type": "event_callback", "event": {"type": "app_mention", "user": "U123", "channel": "C456", "text": "import status?"}}'
 t=$(date +%s)
-sig=$(printf &#x27;%s&#x27; &quot;v0:$t:$body&quot; | openssl dgst -sha256 -hmac &quot;$SLACK_SIGNING_SECRET&quot; | sed &#x27;s/^.* //&#x27;)
-curl -X POST -H &quot;Content-Type: application/json&quot; -H &quot;X-Slack-Request-Timestamp: $t&quot; \
-  -H &quot;X-Slack-Signature: v0=$sig&quot; -d &quot;$body&quot; http://127.0.0.1:7301/hooks/slack
-# 200 at once; with {&quot;type&quot;: &quot;url_verification&quot;, &quot;challenge&quot;: &quot;abc&quot;} the answer is abc</code></pre>
-          <h2 id="adapt">Anpassen</h2><ul><li>Welche Ereignisse kommen, wählt man in der App unter <em>Event Subscriptions → Subscribe to bot events</em> (z. B. <code>app_mention</code>, <code>message.channels</code>); der Typ steht in <code>request.body.event.type</code>.</li><li>Slack erwartet die Antwort binnen 3 Sekunden und wiederholt sonst bis zu dreimal. Deshalb antwortet <code>http.response</code> zuerst, die Arbeit folgt danach; bei Wiederholungen schickt Slack den Header <code>X-Slack-Retry-Num</code>.</li><li>Im Netz gehört der Listener hinter TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> mit einem öffentlich vertrauenswürdigen Zertifikat, denn die Anbieter rufen aus dem Internet und prüfen es meist; <code>--triggers-tls auto</code> genügt für Tests im eigenen Netz.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/webhook-slack">Quellen auf GitHub: <code>_src/kochbuch/webhook-slack</code></a></p>
+sig=$(printf '%s' "v0:$t:$body" | openssl dgst -sha256 -hmac "$SLACK_SIGNING_SECRET" | sed 's/^.* //')
+curl -X POST -H "Content-Type: application/json" -H "X-Slack-Request-Timestamp: $t" \
+  -H "X-Slack-Signature: v0=$sig" -d "$body" http://127.0.0.1:7301/hooks/webhook-slack
+# 200 at once; with {"type": "url_verification", "challenge": "abc"} the answer is abc</code></pre>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li>Which events arrive is chosen in the app under <em>Event Subscriptions → Subscribe to bot events</em> (e.g. <code>app_mention</code>, <code>message.channels</code>); the type is in <code>request.body.event.type</code>.</li><li>Slack expects the answer within 3 seconds and otherwise retries up to three times. So <code>http.response</code> answers first and the work follows; retries carry the header <code>X-Slack-Retry-Num</code>.</li><li>On the network the listener belongs behind TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> with a publicly trusted certificate; <code>--triggers-tls auto</code> is enough for tests in your own network.</li></ul>
+          </div>
           </article>
 
           <article class="prose" data-lang-block="en" lang="en">
           <p class="docs-eyebrow">User guide · Cookbook</p>
-          <h1>Webhook: Slack</h1>
-          <p class="docs-lead">Receive events of a Slack app, e.g. when someone mentions the app in a channel – only with a valid and recent signature. When the address is set up, the workflow answers Slack's check request.</p><div class="callout"><strong>No provider built in</strong><p>The values below follow the provider's documentation; Runnel has no provider built in – <code>auth.hmac</code> is a generic method, the recipe only shows the matching settings.</p></div>
-          <dl class="recipe-meta"><dt>Method</dt><dd><a href="https://api.slack.com/authentication/verifying-requests-from-slack">Slack: Verifying requests</a>: HMAC-SHA256 over <code>v0:&lt;timestamp&gt;:&lt;body&gt;</code>, hexadecimal in <code>X-Slack-Signature</code> with <code>v0=</code> in front, time in <code>X-Slack-Request-Timestamp</code></dd><dt>Sign-in</dt><dd>App signing secret (<code>auth.hmac</code> with timestamp)</dd><dt>Status</dt><dd><code>runnel validate</code> and calls to <code>runnel serve</code> with signatures from <code>openssl</code> – valid, wrong, missing, changed body, outdated or missing timestamp, check request <code>url_verification</code>. Not run against the provider's service; headers and method per its documentation (as of 11/2026).</dd></dl>
-          <h2 id="prereq-en">Prerequisites</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SLACK_SIGNING_SECRET</code></td><td>Secret</td><td>The app's <em>Signing Secret</em> under <em>api.slack.com/apps → app → Basic Information → App Credentials</em>; the trigger's address goes under <em>Event Subscriptions</em> as <em>Request URL</em>.</td></tr></tbody></table></div>
-          <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files-en">Files</h2>
-          {{snippet:../kochbuch/webhook-slack/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/webhook-slack/triggers/slack.trigger.yaml|triggers/slack.trigger.yaml}}
-          {{snippet:../kochbuch/webhook-slack/workflows/event.workflow.yaml|workflows/event.workflow.yaml}}
-          <p><code>response: run</code> with <code>history: errors</code> (its default): successful runs do not stay in the run history; set <code>history: all</code> for tests. <code>payload: "v0:{timestamp}:{body}"</code> reproduces the text Slack signs. The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server's clock with <code>401</code>. Within that time only TLS helps against replay.</p>
-          <h2 id="run-en">Running</h2><p>In the recipe folder (Bash):</p>
-          <pre><code class="lang-bash" data-caption="Bash">export SLACK_SIGNING_SECRET=example-signing-secret
-runnel serve .        # in a second console
-
-body=&#x27;{&quot;type&quot;: &quot;event_callback&quot;, &quot;event&quot;: {&quot;type&quot;: &quot;app_mention&quot;, &quot;user&quot;: &quot;U123&quot;, &quot;channel&quot;: &quot;C456&quot;, &quot;text&quot;: &quot;import status?&quot;}}&#x27;
+          <h1 lang="en">Webhook: Slack</h1>
+          <p class="docs-lead" lang="en">Receive events of a Slack app, e.g. when someone mentions the app in a channel – only with a valid and recent signature. When the address is set up in Slack, the workflow answers Slack's check request. Runnel has no Slack provider built in: <code>auth.hmac</code> is a generic method, and this recipe shows the settings that match Slack's <a href="https://api.slack.com/authentication/verifying-requests-from-slack">documentation on verifying requests</a> (HMAC-SHA256 over <code>v0:&lt;timestamp&gt;:&lt;body&gt;</code>, hexadecimal in <code>X-Slack-Signature</code> with <code>v0=</code> in front, time in <code>X-Slack-Request-Timestamp</code>).</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/webhook-slack"><code>runnelhq/templates/webhook-slack</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>webhook-slack</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>triggers/webhook-slack.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-slack</code> that checks the signature and its time. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/webhook-slack.workflow.yaml</code> – the workflow the trigger starts: it answers the check request with the challenge, otherwise <code>200</code> at once, and then logs the event.</li></ul>
+          <pre><code class="lang-yaml" data-caption="triggers/webhook-slack.trigger.yaml"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app
+# and sends X-Slack-Signature: v0=&lt;hex&gt; and X-Slack-Request-Timestamp. Requests older than
+# maxAge (default 5m) are refused, like those without a valid signature: 401.
+# response: run, because Slack expects the challenge back when the URL is set up.
+# Created switched off: set enabled: true once the secret is set.
+kind: Trigger
+apiVersion: runnel/v1
+description: Events of a Slack app, only with a valid and recent signature
+type: http
+enabled: false
+workflow: "webhook-slack"
+with:
+  method: POST
+  path: /hooks/webhook-slack
+  response: run
+  timeout: 3s                      # Slack waits 3 seconds for the answer
+  auth:
+    hmac:
+      secret: ${secret:SLACK_SIGNING_SECRET}
+      header: X-Slack-Signature
+      prefix: "v0="
+      payload: "v0:{timestamp}:{body}"
+      timestamp:
+        header: X-Slack-Request-Timestamp</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/webhook-slack.workflow.yaml"># Started by triggers/webhook-slack.trigger.yaml. When the Request URL is set up, Slack sends
+# type url_verification and expects the challenge back; otherwise it gets 200 at once
+# and the workflow goes on with the event (event.type, e.g. app_mention).
+kind: Workflow
+apiVersion: runnel/v1
+actions:
+  - id: start
+    type: core.start
+  - id: challenge
+    type: http.response
+    with:
+      status: 200
+      body: "{{ request?.body?.challenge }}"
+  - id: ack
+    type: http.response
+    with:
+      status: 200
+  - id: report
+    type: core.log
+    with:
+      message: "{{ request?.body?.event?.type ?? 'event' }} from {{ request?.body?.event?.user ?? '?' }} in {{ request?.body?.event?.channel ?? '?' }}: {{ request?.body?.event?.text ?? '' }}"
+links:
+  - { from: start, to: challenge, when: "{{ request?.body?.type == 'url_verification' }}" }
+  - { from: start, to: ack, when: "{{ request?.body?.type != 'url_verification' }}" }
+  - { from: ack, to: report }</code></pre>
+          <p><code>payload: "v0:{timestamp}:{body}"</code> reproduces the text Slack signs. The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server's clock with <code>401</code>. With <code>response: run</code> and the default <code>history: errors</code>, successful runs do not stay in the run history; set <code>history: all</code> on the trigger for tests.</p>
+          <h2 id="setup-en">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SLACK_SIGNING_SECRET</code></td><td>Secret</td><td>The app's <em>Signing Secret</em> under api.slack.com/apps → app → <em>Basic Information</em> → <em>App Credentials</em>.</td></tr></tbody></table></div>
+          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set SLACK_SIGNING_SECRET</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/webhook-slack.trigger.yaml</code> (or the switch in the editor), and start the server.</li><li>In the app under <em>Event Subscriptions</em>, enter the trigger's address as <em>Request URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-slack</code>; Slack checks it at once.</li></ol>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
+          <pre><code class="lang-bash" data-caption="Bash">export SLACK_SIGNING_SECRET=example-signing-secret   # the value you set as secret
+body='{"type": "event_callback", "event": {"type": "app_mention", "user": "U123", "channel": "C456", "text": "import status?"}}'
 t=$(date +%s)
-sig=$(printf &#x27;%s&#x27; &quot;v0:$t:$body&quot; | openssl dgst -sha256 -hmac &quot;$SLACK_SIGNING_SECRET&quot; | sed &#x27;s/^.* //&#x27;)
-curl -X POST -H &quot;Content-Type: application/json&quot; -H &quot;X-Slack-Request-Timestamp: $t&quot; \
-  -H &quot;X-Slack-Signature: v0=$sig&quot; -d &quot;$body&quot; http://127.0.0.1:7301/hooks/slack
-# 200 at once; with {&quot;type&quot;: &quot;url_verification&quot;, &quot;challenge&quot;: &quot;abc&quot;} the answer is abc</code></pre>
-          <h2 id="adapt-en">Adapting</h2><ul><li>Which events arrive is chosen in the app under <em>Event Subscriptions → Subscribe to bot events</em> (e.g. <code>app_mention</code>, <code>message.channels</code>); the type is in <code>request.body.event.type</code>.</li><li>Slack expects the answer within 3 seconds and otherwise retries up to three times. So <code>http.response</code> answers first and the work follows; retries carry the header <code>X-Slack-Retry-Num</code>.</li><li>On the network the listener belongs behind TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> with a publicly trusted certificate, because the providers call from the internet and usually check it; <code>--triggers-tls auto</code> is enough for tests in your own network.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/webhook-slack">Sources on GitHub: <code>_src/kochbuch/webhook-slack</code></a></p>
+sig=$(printf '%s' "v0:$t:$body" | openssl dgst -sha256 -hmac "$SLACK_SIGNING_SECRET" | sed 's/^.* //')
+curl -X POST -H "Content-Type: application/json" -H "X-Slack-Request-Timestamp: $t" \
+  -H "X-Slack-Signature: v0=$sig" -d "$body" http://127.0.0.1:7301/hooks/webhook-slack
+# 200 at once; with {"type": "url_verification", "challenge": "abc"} the answer is abc</code></pre>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li>Which events arrive is chosen in the app under <em>Event Subscriptions → Subscribe to bot events</em> (e.g. <code>app_mention</code>, <code>message.channels</code>); the type is in <code>request.body.event.type</code>.</li><li>Slack expects the answer within 3 seconds and otherwise retries up to three times. So <code>http.response</code> answers first and the work follows; retries carry the header <code>X-Slack-Retry-Num</code>.</li><li>On the network the listener belongs behind TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> with a publicly trusted certificate; <code>--triggers-tls auto</code> is enough for tests in your own network.</li></ul>
+          </div>
           </article>
       </div>
     </div>

@@ -1,0 +1,214 @@
+<!-- {
+  "out": "handbuch/kochbuch-mail-attachment.html",
+  "section": "guide",
+  "title": {
+    "de": "Kochbuch: Mail with attachment",
+    "en": "Cookbook: Mail with attachment"
+  },
+  "description": {
+    "de": "Sends a file as an attachment through a mail server (mail.send with an smtp connection). If the file is missing, or the mail server refuses the mail, the run fails with the reason – so a report that was not sent shows in the run history.",
+    "en": "Sends a file as an attachment through a mail server (mail.send with an smtp connection). If the file is missing, or the mail server refuses the mail, the run fails with the reason – so a report that was not sent shows in the run history."
+  },
+  "nav": "handbuch/",
+  "main_class": "docs-page"
+} -->
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/mail-attachment/recipe.md – nicht von Hand bearbeiten. -->
+    <div class="wrap docs-layout">
+      {{sidebar}}
+
+      <div class="docs-content">
+          <article class="prose" data-lang-block="de" lang="de">
+          <p class="docs-eyebrow">Handbuch · Kochbuch</p>
+          <h1 lang="en">Mail with attachment</h1>
+          <p class="docs-lead" lang="en">Sends a file as an attachment through a mail server (<code>mail.send</code> with an <code>smtp</code> connection). If the file is missing, or the mail server refuses the mail, the run fails with the reason – so a report that was not sent shows in the run history.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/mail-attachment"><code>runnelhq/templates/mail-attachment</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>mail-attachment</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>connections/mail-attachment.connection.yaml</code> – the mail server: host, encryption, sign-in and sender; the password is a secret.</li><li><code>workflows/mail-attachment.workflow.yaml</code> – checks that the file <code>FILE</code> exists and sends it to <code>TO</code> with the subject <code>SUBJECT</code>, as text and HTML.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/mail-attachment.connection.yaml"># The mail server: replace host, user and from with your own. For Office 365 use
+# host: smtp.office365.com with auth: oauth2, tenant, clientId and
+# clientSecret: ${secret:NAME}; for a test server on this computer (e.g. Mailpit)
+# host: localhost, port: "1025", tls: none, auth: none.
+kind: Connection
+apiVersion: runnel/v1
+description: Mail server that sends the mails
+type: smtp
+with:
+  host: smtp.example.com
+  tls: starttls
+  auth: basic
+  user: runnel@example.com
+  password: ${secret:SMTP_PASSWORD}
+  from: Runnel &lt;runnel@example.com&gt;
+  timeout: 30s</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/mail-attachment.workflow.yaml"># Sends the file FILE as an attachment to TO. If the file is missing (file.exists fails),
+# or the mail server refuses the mail, the run fails with the reason.
+#   runnel run --param TO=ops@example.com --param FILE=out/report.csv workflows/mail-attachment.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: TO
+    description: Recipients, separated by commas
+    default: ops@example.com
+  - name: FILE
+    description: File to attach, relative to the project
+    default: out/report.csv
+  - name: SUBJECT
+    description: Subject of the mail
+    default: "Report {{ formatDate(today(), 'yyyy-MM-dd') }}"
+outputs:
+  - name: MESSAGE_ID
+    value: "{{ results.send.output.messageId }}"
+actions:
+  - id: start
+    type: core.start
+  - id: check
+    type: file.exists
+    with:
+      path: ${FILE}
+      include: files
+  - id: send
+    type: mail.send
+    with:
+      connection: "mail-attachment"
+      to: ${TO}
+      subject: "{{ params.SUBJECT }}"
+      body: |
+        Hello,
+
+        attached is {{ params.FILE }}.
+      html: |
+        &lt;p&gt;Hello,&lt;/p&gt;
+        &lt;p&gt;attached is &lt;b&gt;{{ params.FILE }}&lt;/b&gt;.&lt;/p&gt;
+      attachments:
+        - ${FILE}
+  - id: sent
+    type: core.log
+    with:
+      message: "Sent ${FILE} to ${TO} ({{ results.send.output.size }} bytes)"
+  - id: missing
+    type: core.abort
+    with:
+      message: "${FILE} does not exist; nothing was sent"
+  - id: failed
+    type: core.abort
+    with:
+      message: "The mail was not sent: {{ results.send.error }}"
+links:
+  - { from: start, to: check }
+  - { from: check, to: send }
+  - { from: check, to: missing, when: failure }
+  - { from: send, to: sent }
+  - { from: send, to: failed, when: failure }</code></pre>
+          <h2 id="setup">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SMTP_PASSWORD</code></td><td>Secret</td><td>Password of the user that signs in at the mail server</td></tr></tbody></table></div>
+          <ol><li>Replace <code>host</code>, <code>user</code> and <code>from</code> in the connection with your mail server; port 587 with <code>tls: starttls</code> is the usual one.</li><li>Set the secret in the editor on the connection <code>mail-attachment</code> (<em>Test</em> checks the sign-in), or with <code>runnel secret set SMTP_PASSWORD</code>.</li><li>Set the defaults of <code>TO</code> and <code>FILE</code>, or pass them when the workflow is called.</li></ol>
+          <p>For Office 365 use <code>auth: oauth2</code> with <code>tenant</code>, <code>clientId</code> and <code>clientSecret: ${secret:NAME}</code> instead of user and password.</p>
+          <h2 id="try-it">Try it</h2>
+          <p>With a test server on this computer, e.g. <a href="https://mailpit.axllent.org">Mailpit</a>, set <code>host: localhost</code>, <code>port: "1025"</code>, <code>tls: none</code> and <code>auth: none</code> in the connection (and remove <code>user</code> and <code>password</code>). Then send any file of the project:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run --param FILE=project.yaml workflows/mail-attachment.workflow.yaml</code></pre>
+          <p>The mail with <code>project.yaml</code> attached appears at <code>http://localhost:8025</code>. Without the file the run fails with <code>… does not exist; nothing was sent</code>.</p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li>Several attachments: list them under <code>attachments</code> (at most 25 MB together).</li><li>Send a report right after it is written: call this workflow with <code>core.run-workflow</code> and <code>params: { FILE: out/report.csv }</code>.</li></ul>
+          </div>
+          </article>
+
+          <article class="prose" data-lang-block="en" lang="en">
+          <p class="docs-eyebrow">User guide · Cookbook</p>
+          <h1 lang="en">Mail with attachment</h1>
+          <p class="docs-lead" lang="en">Sends a file as an attachment through a mail server (<code>mail.send</code> with an <code>smtp</code> connection). If the file is missing, or the mail server refuses the mail, the run fails with the reason – so a report that was not sent shows in the run history.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/mail-attachment"><code>runnelhq/templates/mail-attachment</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>mail-attachment</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>connections/mail-attachment.connection.yaml</code> – the mail server: host, encryption, sign-in and sender; the password is a secret.</li><li><code>workflows/mail-attachment.workflow.yaml</code> – checks that the file <code>FILE</code> exists and sends it to <code>TO</code> with the subject <code>SUBJECT</code>, as text and HTML.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/mail-attachment.connection.yaml"># The mail server: replace host, user and from with your own. For Office 365 use
+# host: smtp.office365.com with auth: oauth2, tenant, clientId and
+# clientSecret: ${secret:NAME}; for a test server on this computer (e.g. Mailpit)
+# host: localhost, port: "1025", tls: none, auth: none.
+kind: Connection
+apiVersion: runnel/v1
+description: Mail server that sends the mails
+type: smtp
+with:
+  host: smtp.example.com
+  tls: starttls
+  auth: basic
+  user: runnel@example.com
+  password: ${secret:SMTP_PASSWORD}
+  from: Runnel &lt;runnel@example.com&gt;
+  timeout: 30s</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/mail-attachment.workflow.yaml"># Sends the file FILE as an attachment to TO. If the file is missing (file.exists fails),
+# or the mail server refuses the mail, the run fails with the reason.
+#   runnel run --param TO=ops@example.com --param FILE=out/report.csv workflows/mail-attachment.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: TO
+    description: Recipients, separated by commas
+    default: ops@example.com
+  - name: FILE
+    description: File to attach, relative to the project
+    default: out/report.csv
+  - name: SUBJECT
+    description: Subject of the mail
+    default: "Report {{ formatDate(today(), 'yyyy-MM-dd') }}"
+outputs:
+  - name: MESSAGE_ID
+    value: "{{ results.send.output.messageId }}"
+actions:
+  - id: start
+    type: core.start
+  - id: check
+    type: file.exists
+    with:
+      path: ${FILE}
+      include: files
+  - id: send
+    type: mail.send
+    with:
+      connection: "mail-attachment"
+      to: ${TO}
+      subject: "{{ params.SUBJECT }}"
+      body: |
+        Hello,
+
+        attached is {{ params.FILE }}.
+      html: |
+        &lt;p&gt;Hello,&lt;/p&gt;
+        &lt;p&gt;attached is &lt;b&gt;{{ params.FILE }}&lt;/b&gt;.&lt;/p&gt;
+      attachments:
+        - ${FILE}
+  - id: sent
+    type: core.log
+    with:
+      message: "Sent ${FILE} to ${TO} ({{ results.send.output.size }} bytes)"
+  - id: missing
+    type: core.abort
+    with:
+      message: "${FILE} does not exist; nothing was sent"
+  - id: failed
+    type: core.abort
+    with:
+      message: "The mail was not sent: {{ results.send.error }}"
+links:
+  - { from: start, to: check }
+  - { from: check, to: send }
+  - { from: check, to: missing, when: failure }
+  - { from: send, to: sent }
+  - { from: send, to: failed, when: failure }</code></pre>
+          <h2 id="setup-en">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SMTP_PASSWORD</code></td><td>Secret</td><td>Password of the user that signs in at the mail server</td></tr></tbody></table></div>
+          <ol><li>Replace <code>host</code>, <code>user</code> and <code>from</code> in the connection with your mail server; port 587 with <code>tls: starttls</code> is the usual one.</li><li>Set the secret in the editor on the connection <code>mail-attachment</code> (<em>Test</em> checks the sign-in), or with <code>runnel secret set SMTP_PASSWORD</code>.</li><li>Set the defaults of <code>TO</code> and <code>FILE</code>, or pass them when the workflow is called.</li></ol>
+          <p>For Office 365 use <code>auth: oauth2</code> with <code>tenant</code>, <code>clientId</code> and <code>clientSecret: ${secret:NAME}</code> instead of user and password.</p>
+          <h2 id="try-it-en">Try it</h2>
+          <p>With a test server on this computer, e.g. <a href="https://mailpit.axllent.org">Mailpit</a>, set <code>host: localhost</code>, <code>port: "1025"</code>, <code>tls: none</code> and <code>auth: none</code> in the connection (and remove <code>user</code> and <code>password</code>). Then send any file of the project:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run --param FILE=project.yaml workflows/mail-attachment.workflow.yaml</code></pre>
+          <p>The mail with <code>project.yaml</code> attached appears at <code>http://localhost:8025</code>. Without the file the run fails with <code>… does not exist; nothing was sent</code>.</p>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li>Several attachments: list them under <code>attachments</code> (at most 25 MB together).</li><li>Send a report right after it is written: call this workflow with <code>core.run-workflow</code> and <code>params: { FILE: out/report.csv }</code>.</li></ul>
+          </div>
+          </article>
+      </div>
+    </div>

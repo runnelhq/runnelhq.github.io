@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kochbuch: SharePoint (Microsoft Graph) – Runnel</title>
-  <meta name="description" content="Lädt ZIP-Dateien aus einer SharePoint-Dokumentbibliothek herunter, entpackt sie und liest die enthaltenen CSV-Dateien in eine Datei. Das Rezept zeigt die Anmeldung mit OAuth2 (Client Credentials) und den Download mit saveTo.">
-  <meta name="title-en" content="Cookbook: SharePoint (Microsoft Graph) – Runnel">
-  <meta name="description-en" content="Downloads ZIP files from a SharePoint document library, unpacks them and reads the CSV files inside into one file. The recipe shows OAuth2 sign-in (client credentials) and downloading with saveTo.">
+  <title>Kochbuch: SharePoint files (Microsoft Graph) – Runnel</title>
+  <meta name="description" content="Downloads ZIP files from a SharePoint Online document library, unpacks them and appends the CSV files inside to one file. The recipe shows OAuth2 sign-in with client credentials and downloading with saveTo through Microsoft Graph.">
+  <meta name="title-en" content="Cookbook: SharePoint files (Microsoft Graph) – Runnel">
+  <meta name="description-en" content="Downloads ZIP files from a SharePoint Online document library, unpacks them and appends the CSV files inside to one file. The recipe shows OAuth2 sign-in with client credentials and downloading with saveTo through Microsoft Graph.">
   <meta name="theme-color" content="#0A6DA6">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../favicon.ico" sizes="any">
@@ -86,40 +86,24 @@
 </header>
 
 <main id="main" class="docs-page">
-<div class="wrap docs-layout">
-      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Wetter (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub</span><span data-lang-block="en" hidden>GitHub</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot</span><span data-lang-block="en" hidden>HubSpot</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office</span><span data-lang-block="en" hidden>Lexware Office</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html" aria-current="page"><span data-lang-block="de">SharePoint (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-excel.html"><span data-lang-block="de">Excel lesen und schreiben</span><span data-lang-block="en" hidden>Reading and writing Excel</span></a></li><li><a href="../handbuch/kochbuch-xml.html"><span data-lang-block="de">XML-Austausch</span><span data-lang-block="en" hidden>XML exchange</span></a></li><li><a href="../handbuch/kochbuch-iban.html"><span data-lang-block="de">IBANs prüfen (Plugin)</span><span data-lang-block="en" hidden>Validating IBANs (plugin)</span></a></li><li><a href="../handbuch/kochbuch-ldap.html"><span data-lang-block="de">Active Directory (Plugin)</span><span data-lang-block="en" hidden>Active Directory (plugin)</span></a></li><li><a href="../handbuch/kochbuch-testdaten.html"><span data-lang-block="de">Testdaten (Plugin)</span><span data-lang-block="en" hidden>Test data (plugin)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#prereq">Voraussetzungen</a></li><li><a href="#files">Dateien</a></li><li><a href="#run">Ausführen</a></li><li><a href="#adapt">Anpassen</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#prereq-en">Prerequisites</a></li><li><a href="#files-en">Files</a></li><li><a href="#run-en">Running</a></li><li><a href="#adapt-en">Adapting</a></li></ul></details>
-<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Wetter (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub</span><span data-lang-block="en" hidden>GitHub</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot</span><span data-lang-block="en" hidden>HubSpot</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office</span><span data-lang-block="en" hidden>Lexware Office</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html" aria-current="page"><span data-lang-block="de">SharePoint (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-excel.html"><span data-lang-block="de">Excel lesen und schreiben</span><span data-lang-block="en" hidden>Reading and writing Excel</span></a></li><li><a href="../handbuch/kochbuch-xml.html"><span data-lang-block="de">XML-Austausch</span><span data-lang-block="en" hidden>XML exchange</span></a></li><li><a href="../handbuch/kochbuch-iban.html"><span data-lang-block="de">IBANs prüfen (Plugin)</span><span data-lang-block="en" hidden>Validating IBANs (plugin)</span></a></li><li><a href="../handbuch/kochbuch-ldap.html"><span data-lang-block="de">Active Directory (Plugin)</span><span data-lang-block="en" hidden>Active Directory (plugin)</span></a></li><li><a href="../handbuch/kochbuch-testdaten.html"><span data-lang-block="de">Testdaten (Plugin)</span><span data-lang-block="en" hidden>Test data (plugin)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#prereq">Voraussetzungen</a></li><li><a href="#files">Dateien</a></li><li><a href="#run">Ausführen</a></li><li><a href="#adapt">Anpassen</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#prereq-en">Prerequisites</a></li><li><a href="#files-en">Files</a></li><li><a href="#run-en">Running</a></li><li><a href="#adapt-en">Adapting</a></li></ul></aside>
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/sharepoint/recipe.md – nicht von Hand bearbeiten. -->
+    <div class="wrap docs-layout">
+      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html" aria-current="page"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#what-it-creates">What it creates</a></li><li><a href="#setup">Setup</a></li><li><a href="#try-it">Try it</a></li><li><a href="#adapt-it">Adapt it</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#what-it-creates-en">What it creates</a></li><li><a href="#setup-en">Setup</a></li><li><a href="#try-it-en">Try it</a></li><li><a href="#adapt-it-en">Adapt it</a></li></ul></details>
+<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html" aria-current="page"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#what-it-creates">What it creates</a></li><li><a href="#setup">Setup</a></li><li><a href="#try-it">Try it</a></li><li><a href="#adapt-it">Adapt it</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#what-it-creates-en">What it creates</a></li><li><a href="#setup-en">Setup</a></li><li><a href="#try-it-en">Try it</a></li><li><a href="#adapt-it-en">Adapt it</a></li></ul></aside>
 
       <div class="docs-content">
           <article class="prose" data-lang-block="de" lang="de">
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
-          <h1>SharePoint (Microsoft Graph)</h1>
-          <p class="docs-lead">Lädt ZIP-Dateien aus einer SharePoint-Dokumentbibliothek herunter, entpackt sie und liest die enthaltenen CSV-Dateien in eine Datei. Das Rezept zeigt die Anmeldung mit OAuth2 (Client Credentials) und den Download mit <code>saveTo</code>.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://learn.microsoft.com/en-us/graph/api/driveitem-get-content">Microsoft Graph, Inhalt einer Datei herunterladen</a></dd><dt>Anmeldung</dt><dd>OAuth2 Client Credentials einer in Microsoft Entra registrierten Anwendung</dd><dt>Stand</dt><dd>Runnel-seitig geprüft: <code>runnel validate</code> und Ausführung gegen einen Testserver mit Token-Abruf, Weiterleitung und ZIP-Download. Gegen Microsoft Graph noch nicht ausgeführt – nach der Dokumentation von Microsoft (Stand 11/2026).</dd></dl>
-          <h2 id="prereq">Voraussetzungen</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>GRAPH_TENANT</code></td><td>Variable</td><td>Tenant, z. B. <code>contoso.onmicrosoft.com</code></td></tr><tr><td><code>GRAPH_CLIENT_ID</code></td><td>Variable</td><td>Anwendungs-ID (Client-ID) der registrierten Anwendung</td></tr><tr><td><code>SHAREPOINT_SITE</code></td><td>Variable</td><td>Site als <code>host:/pfad:</code>, z. B. <code>contoso.sharepoint.com:/sites/Finance:</code></td></tr><tr><td><code>GRAPH_CLIENT_SECRET</code></td><td>Secret</td><td>Geheimer Clientschlüssel der Anwendung</td></tr></tbody></table></div>
-          <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files">Dateien</h2>
+          <h1 lang="en">SharePoint files (Microsoft Graph)</h1>
+          <p class="docs-lead" lang="en">Downloads ZIP files from a SharePoint Online document library, unpacks them and appends the CSV files inside to one file. The recipe shows OAuth2 sign-in with client credentials and downloading with <code>saveTo</code> through <a href="https://learn.microsoft.com/en-us/graph/api/driveitem-get-content">Microsoft Graph</a>.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/sharepoint"><code>runnelhq/templates/sharepoint</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>sharepoint</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>connections/sharepoint.connection.yaml</code> – an <code>http</code> connection to Microsoft Graph with OAuth2 client credentials; Runnel fetches the token and keeps it until shortly before it expires.</li><li><code>workflows/sharepoint.workflow.yaml</code> – runs <code>sharepoint-file</code> for each path in the parameter <code>PATHS</code> (a JSON list), one after the other, and logs the rows written.</li><li><code>workflows/sharepoint-file.workflow.yaml</code> – downloads one ZIP file to <code>inbox/sharepoint/</code>, unpacks its CSV files and reads each of them with the pipeline.</li><li><code>pipelines/sharepoint.pipeline.yaml</code> – appends the rows of one CSV file to <code>out/sharepoint.csv</code> and returns them to the workflow.</li></ul>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-311"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-311"><code class="lang-yaml"><span class="tok-c"># Recipe: files from SharePoint Online over Microsoft Graph.</span>
-<span class="tok-c"># Tenant, application (client) id and site come from here (replace with your own); the</span>
-<span class="tok-c"># client secret comes from the environment variable GRAPH_CLIENT_SECRET.</span>
-<span class="tok-t">kind</span>: Project
-<span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: sharepoint
-<span class="tok-t">description</span>: ZIP files with orders from SharePoint Online
-<span class="tok-t">secretStore</span>: env
-<span class="tok-t">variables</span>:
-  <span class="tok-t">GRAPH_URL</span>: https://graph.microsoft.com/v1.0/
-  <span class="tok-t">GRAPH_TOKEN_URL</span>: https://login.microsoftonline.com/${GRAPH_TENANT}/oauth2/v2.0/token
-  <span class="tok-t">GRAPH_TENANT</span>: contoso.onmicrosoft.com
-  <span class="tok-t">GRAPH_CLIENT_ID</span>: 00000000-0000-0000-0000-000000000000
-  <span class="tok-t">SHAREPOINT_SITE</span>: <span class="tok-s">"contoso.sharepoint.com:/sites/Finance:"</span></code></pre>
-</div>
-          <div class="code">
-  <div class="code-head"><span>connections/sharepoint.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-312"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-312"><code class="lang-yaml"><span class="tok-c"># Needs an application registered in Microsoft Entra with the application permission</span>
+  <div class="code-head"><span>connections/sharepoint.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-313"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-313"><code class="lang-yaml"><span class="tok-c"># Needs an application registered in Microsoft Entra with the application permission</span>
 <span class="tok-c"># Sites.Selected (access granted per site, recommended) or Files.Read.All.</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -134,13 +118,12 @@
   <span class="tok-t">scope</span>: https://graph.microsoft.com/.default</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/orders.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-313"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-313"><code class="lang-yaml"><span class="tok-c"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the</span>
-<span class="tok-c"># CSV files they hold: one run of file.workflow.yaml per path (forEach),</span>
-<span class="tok-c"># one after the other, since all of them append to out/sharepoint-orders.csv.</span>
-<span class="tok-c"># Needs the connection sharepoint (see there) and SHAREPOINT_SITE in project.yaml:</span>
-<span class="tok-c">#   runnel run -v workflows/orders.workflow.yaml</span>
-<span class="tok-c">#   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/orders.workflow.yaml</span>
+  <div class="code-head"><span>workflows/sharepoint.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-314"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-314"><code class="lang-yaml"><span class="tok-c"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the</span>
+<span class="tok-c"># CSV files they hold: one run of sharepoint-file.workflow.yaml per path (forEach),</span>
+<span class="tok-c"># one after the other, since all of them append to out/sharepoint.csv.</span>
+<span class="tok-c">#   runnel run -v workflows/sharepoint.workflow.yaml</span>
+<span class="tok-c">#   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/sharepoint.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">parameters</span>:
@@ -162,18 +145,18 @@
   - <span class="tok-t">id</span>: clear
     <span class="tok-t">type</span>: file.delete
     <span class="tok-t">with</span>:
-      <span class="tok-t">path</span>: out/sharepoint-orders.csv
+      <span class="tok-t">path</span>: out/sharepoint.csv
   - <span class="tok-t">id</span>: files
     <span class="tok-t">type</span>: core.run-workflow
     <span class="tok-t">forEach</span>: <span class="tok-s">"{{ params.PATHS }}"</span>
     <span class="tok-t">with</span>:
-      <span class="tok-t">workflow</span>: file
+      <span class="tok-t">workflow</span>: <span class="tok-s">"sharepoint-file"</span>
       <span class="tok-t">params</span>:
         <span class="tok-t">PATH</span>: <span class="tok-s">"{{ row }}"</span>
   - <span class="tok-t">id</span>: report
     <span class="tok-t">type</span>: core.log
     <span class="tok-t">with</span>:
-      <span class="tok-t">message</span>: <span class="tok-s">"{{ len(params.PATHS) }} files, {{ sum(map(results.files.output.items, .output.ROWS)) }} rows written to out/sharepoint-orders.csv"</span>
+      <span class="tok-t">message</span>: <span class="tok-s">"{{ len(params.PATHS) }} files, {{ sum(map(results.files.output.items, .output.ROWS)) }} rows written to out/sharepoint.csv"</span>
 <span class="tok-t">links</span>:
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: prepare }
   - { <span class="tok-t">from</span>: prepare, <span class="tok-t">to</span>: clear }
@@ -181,11 +164,11 @@
   - { <span class="tok-t">from</span>: files, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/file.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-314"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-314"><code class="lang-yaml"><span class="tok-c"># One ZIP file from SharePoint Online, called by orders.workflow.yaml:</span>
+  <div class="code-head"><span>workflows/sharepoint-file.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-315"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-315"><code class="lang-yaml"><span class="tok-c"># One ZIP file from SharePoint Online, called by sharepoint.workflow.yaml:</span>
 <span class="tok-c"># download it with http.request and saveTo (Graph answers /content with a redirect to the</span>
 <span class="tok-c"># download; the token does not go along), unpack the CSV files, read each of them.</span>
-<span class="tok-c">#   runnel run -v --param PATH=Exports/orders-north.zip workflows/file.workflow.yaml</span>
+<span class="tok-c">#   runnel run -v --param PATH=Exports/orders-north.zip workflows/sharepoint-file.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">parameters</span>:
@@ -202,22 +185,22 @@
   - <span class="tok-t">id</span>: download
     <span class="tok-t">type</span>: http.request
     <span class="tok-t">with</span>:
-      <span class="tok-t">connection</span>: sharepoint
+      <span class="tok-t">connection</span>: <span class="tok-s">"sharepoint"</span>
       <span class="tok-t">url</span>: <span class="tok-s">"sites/${SHAREPOINT_SITE}/drive/root:/${PATH}:/content"</span>
-      <span class="tok-t">saveTo</span>: inbox/${PATH}
+      <span class="tok-t">saveTo</span>: inbox/sharepoint/${PATH}
       <span class="tok-t">timeout</span>: 10m
   - <span class="tok-t">id</span>: unpack
     <span class="tok-t">type</span>: archive.extract
     <span class="tok-t">with</span>:
       <span class="tok-t">source</span>: <span class="tok-s">"{{ results.download.output.path }}"</span>
-      <span class="tok-t">target</span>: inbox/unpacked/${PATH}
+      <span class="tok-t">target</span>: inbox/sharepoint/unpacked/${PATH}
       <span class="tok-t">pattern</span>: <span class="tok-s">"*.csv"</span>
       <span class="tok-t">ifExists</span>: replace
   - <span class="tok-t">id</span>: read
     <span class="tok-t">type</span>: core.run-pipeline
     <span class="tok-t">forEach</span>: <span class="tok-s">"{{ results.unpack.output }}"</span>
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: orders
+      <span class="tok-t">pipeline</span>: <span class="tok-s">"sharepoint"</span>
       <span class="tok-t">params</span>:
         <span class="tok-t">FILE</span>: <span class="tok-s">"{{ row }}"</span>
 <span class="tok-t">links</span>:
@@ -226,9 +209,9 @@
   - { <span class="tok-t">from</span>: unpack, <span class="tok-t">to</span>: read }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>pipelines/orders.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-315"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-315"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file of a ZIP from SharePoint and appends its rows to</span>
-<span class="tok-c"># out/sharepoint-orders.csv; the rows also go back to the workflow (core.to-result).</span>
+  <div class="code-head"><span>pipelines/sharepoint.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-316"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-316"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file of a ZIP from SharePoint and appends its rows to out/sharepoint.csv;</span>
+<span class="tok-c"># the rows also go back to the workflow (core.to-result).</span>
 <span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">parameters</span>:
@@ -244,7 +227,7 @@
   - <span class="tok-t">id</span>: write
     <span class="tok-t">type</span>: csv.output
     <span class="tok-t">with</span>:
-      <span class="tok-t">path</span>: out/sharepoint-orders.csv
+      <span class="tok-t">path</span>: out/sharepoint.csv
       <span class="tok-t">delimiter</span>: <span class="tok-s">";"</span>
       <span class="tok-t">ifExists</span>: append
   - <span class="tok-t">id</span>: result
@@ -253,47 +236,34 @@
   - { <span class="tok-t">from</span>: read, <span class="tok-t">to</span>: write }
   - { <span class="tok-t">from</span>: read, <span class="tok-t">to</span>: result }</code></pre>
 </div>
-          <p>Runnel holt das Token selbst und hält es bis kurz vor Ablauf im Speicher. Graph beantwortet <code>…:/content</code> mit einer Weiterleitung zum Download; zu einem anderen Host geht das Token dabei nicht mit. <code>saveTo</code> schreibt die Antwort direkt in eine Datei, ihr Pfad steht in <code>output.path</code>. Die Dateien werden nacheinander verarbeitet (<code>forEach</code> ohne <code>parallel</code>), weil alle an dieselbe CSV-Datei anhängen.</p>
-          <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (PowerShell):</p>
+          <p>Graph answers <code>…:/content</code> with a redirect to the download; the token does not go along to another host. <code>saveTo</code> writes the response straight into a file; its path is in <code>output.path</code>.</p>
+          <h2 id="setup">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>GRAPH_TENANT</code></td><td>Variable</td><td>Tenant, e.g. <code>contoso.onmicrosoft.com</code></td></tr><tr><td><code>GRAPH_CLIENT_ID</code></td><td>Variable</td><td>Application (client) ID of the registered application</td></tr><tr><td><code>SHAREPOINT_SITE</code></td><td>Variable</td><td>Site as <code>host:/path:</code>, e.g. <code>contoso.sharepoint.com:/sites/Finance:</code></td></tr><tr><td><code>GRAPH_URL</code>, <code>GRAPH_TOKEN_URL</code></td><td>Variable</td><td>Addresses of Graph and of the token; the defaults fit Microsoft's public cloud</td></tr><tr><td><code>GRAPH_CLIENT_SECRET</code></td><td>Secret</td><td>Client secret of the application</td></tr></tbody></table></div>
+          <ol><li>Register an application in Microsoft Entra and give it the application permission <code>Sites.Selected</code> (access granted per site, recommended) or <code>Files.Read.All</code>; create a client secret.</li><li>Replace the example values of <code>GRAPH_TENANT</code>, <code>GRAPH_CLIENT_ID</code> and <code>SHAREPOINT_SITE</code> in <code>project.yaml</code>.</li><li>Set the secret in the editor on the connection <code>sharepoint</code>, or with <code>runnel secret set GRAPH_CLIENT_SECRET</code>.</li></ol>
+          <h2 id="try-it">Try it</h2>
+          <p>Run the workflow in the editor with your paths in <code>PATHS</code>, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-321"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-321"><code class="lang-bash">$env:GRAPH_CLIENT_SECRET = <span class="tok-s">"…"</span>
-runnel run -v workflows/orders.workflow.yaml
-runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip"</span>]' workflows/orders.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-317"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-317"><code class="lang-bash">runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip"</span>]' workflows/sharepoint.workflow.yaml</code></pre>
 </div>
-          <h2 id="adapt">Anpassen</h2><ul><li>In Microsoft Entra eine Anwendung registrieren und ihr die Anwendungsberechtigung <code>Sites.Selected</code> geben (Zugriff je Site freigeben, empfohlen) oder <code>Files.Read.All</code>; einen geheimen Clientschlüssel anlegen.</li><li>Die Pfade der Dateien stehen im Parameter <code>PATHS</code> (JSON-Liste), relativ zur Dokumentbibliothek der Site.</li><li>Für andere Dateiarten den Schritt <code>unpack</code> weglassen und die Pipeline direkt mit <code>results.download.output.path</code> aufrufen.</li><li>Andere Graph-Endpunkte (Mail, Teams, Benutzer) nutzen dieselbe Connection; Listen mit <code>paginate: { style: url, next: "@odata.nextLink", items: value }</code>.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/sharepoint">Quellen auf GitHub: <code>_src/kochbuch/sharepoint</code></a></p>
+          <p>The rows of all CSV files are in <code>out/sharepoint.csv</code>; the output <code>ROWS</code> counts them.</p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li>The file paths are in the parameter <code>PATHS</code> (JSON list), relative to the site's document library.</li><li>For other file types, drop the unpack step and call the pipeline directly with <code>results.download.output.path</code>.</li><li>Other Graph endpoints (mail, Teams, users) use the same connection; lists with <code>paginate: { style: url, next: "@odata.nextLink", items: value }</code>.</li></ul>
+          </div>
           </article>
 
           <article class="prose" data-lang-block="en" hidden lang="en">
           <p class="docs-eyebrow">User guide · Cookbook</p>
-          <h1>SharePoint (Microsoft Graph)</h1>
-          <p class="docs-lead">Downloads ZIP files from a SharePoint document library, unpacks them and reads the CSV files inside into one file. The recipe shows OAuth2 sign-in (client credentials) and downloading with <code>saveTo</code>.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd><a href="https://learn.microsoft.com/en-us/graph/api/driveitem-get-content">Microsoft Graph, download a file's content</a></dd><dt>Sign-in</dt><dd>OAuth2 client credentials of an application registered in Microsoft Entra</dd><dt>Status</dt><dd>Checked on the Runnel side: <code>runnel validate</code> and runs against a test server with token request, redirect and ZIP download. Not yet run against Microsoft Graph – per Microsoft's documentation (as of 11/2026).</dd></dl>
-          <h2 id="prereq-en">Prerequisites</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>GRAPH_TENANT</code></td><td>Variable</td><td>Tenant, e.g. <code>contoso.onmicrosoft.com</code></td></tr><tr><td><code>GRAPH_CLIENT_ID</code></td><td>Variable</td><td>Application (client) ID of the registered application</td></tr><tr><td><code>SHAREPOINT_SITE</code></td><td>Variable</td><td>Site as <code>host:/path:</code>, e.g. <code>contoso.sharepoint.com:/sites/Finance:</code></td></tr><tr><td><code>GRAPH_CLIENT_SECRET</code></td><td>Secret</td><td>Client secret of the application</td></tr></tbody></table></div>
-          <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files-en">Files</h2>
+          <h1 lang="en">SharePoint files (Microsoft Graph)</h1>
+          <p class="docs-lead" lang="en">Downloads ZIP files from a SharePoint Online document library, unpacks them and appends the CSV files inside to one file. The recipe shows OAuth2 sign-in with client credentials and downloading with <code>saveTo</code> through <a href="https://learn.microsoft.com/en-us/graph/api/driveitem-get-content">Microsoft Graph</a>.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/sharepoint"><code>runnelhq/templates/sharepoint</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>sharepoint</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>connections/sharepoint.connection.yaml</code> – an <code>http</code> connection to Microsoft Graph with OAuth2 client credentials; Runnel fetches the token and keeps it until shortly before it expires.</li><li><code>workflows/sharepoint.workflow.yaml</code> – runs <code>sharepoint-file</code> for each path in the parameter <code>PATHS</code> (a JSON list), one after the other, and logs the rows written.</li><li><code>workflows/sharepoint-file.workflow.yaml</code> – downloads one ZIP file to <code>inbox/sharepoint/</code>, unpacks its CSV files and reads each of them with the pipeline.</li><li><code>pipelines/sharepoint.pipeline.yaml</code> – appends the rows of one CSV file to <code>out/sharepoint.csv</code> and returns them to the workflow.</li></ul>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-316"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-316"><code class="lang-yaml"><span class="tok-c"># Recipe: files from SharePoint Online over Microsoft Graph.</span>
-<span class="tok-c"># Tenant, application (client) id and site come from here (replace with your own); the</span>
-<span class="tok-c"># client secret comes from the environment variable GRAPH_CLIENT_SECRET.</span>
-<span class="tok-t">kind</span>: Project
-<span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: sharepoint
-<span class="tok-t">description</span>: ZIP files with orders from SharePoint Online
-<span class="tok-t">secretStore</span>: env
-<span class="tok-t">variables</span>:
-  <span class="tok-t">GRAPH_URL</span>: https://graph.microsoft.com/v1.0/
-  <span class="tok-t">GRAPH_TOKEN_URL</span>: https://login.microsoftonline.com/${GRAPH_TENANT}/oauth2/v2.0/token
-  <span class="tok-t">GRAPH_TENANT</span>: contoso.onmicrosoft.com
-  <span class="tok-t">GRAPH_CLIENT_ID</span>: 00000000-0000-0000-0000-000000000000
-  <span class="tok-t">SHAREPOINT_SITE</span>: <span class="tok-s">"contoso.sharepoint.com:/sites/Finance:"</span></code></pre>
-</div>
-          <div class="code">
-  <div class="code-head"><span>connections/sharepoint.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-317"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-317"><code class="lang-yaml"><span class="tok-c"># Needs an application registered in Microsoft Entra with the application permission</span>
+  <div class="code-head"><span>connections/sharepoint.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-318"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-318"><code class="lang-yaml"><span class="tok-c"># Needs an application registered in Microsoft Entra with the application permission</span>
 <span class="tok-c"># Sites.Selected (access granted per site, recommended) or Files.Read.All.</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -308,13 +278,12 @@ runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip
   <span class="tok-t">scope</span>: https://graph.microsoft.com/.default</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/orders.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-318"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-318"><code class="lang-yaml"><span class="tok-c"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the</span>
-<span class="tok-c"># CSV files they hold: one run of file.workflow.yaml per path (forEach),</span>
-<span class="tok-c"># one after the other, since all of them append to out/sharepoint-orders.csv.</span>
-<span class="tok-c"># Needs the connection sharepoint (see there) and SHAREPOINT_SITE in project.yaml:</span>
-<span class="tok-c">#   runnel run -v workflows/orders.workflow.yaml</span>
-<span class="tok-c">#   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/orders.workflow.yaml</span>
+  <div class="code-head"><span>workflows/sharepoint.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-319"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-319"><code class="lang-yaml"><span class="tok-c"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the</span>
+<span class="tok-c"># CSV files they hold: one run of sharepoint-file.workflow.yaml per path (forEach),</span>
+<span class="tok-c"># one after the other, since all of them append to out/sharepoint.csv.</span>
+<span class="tok-c">#   runnel run -v workflows/sharepoint.workflow.yaml</span>
+<span class="tok-c">#   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/sharepoint.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">parameters</span>:
@@ -336,18 +305,18 @@ runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip
   - <span class="tok-t">id</span>: clear
     <span class="tok-t">type</span>: file.delete
     <span class="tok-t">with</span>:
-      <span class="tok-t">path</span>: out/sharepoint-orders.csv
+      <span class="tok-t">path</span>: out/sharepoint.csv
   - <span class="tok-t">id</span>: files
     <span class="tok-t">type</span>: core.run-workflow
     <span class="tok-t">forEach</span>: <span class="tok-s">"{{ params.PATHS }}"</span>
     <span class="tok-t">with</span>:
-      <span class="tok-t">workflow</span>: file
+      <span class="tok-t">workflow</span>: <span class="tok-s">"sharepoint-file"</span>
       <span class="tok-t">params</span>:
         <span class="tok-t">PATH</span>: <span class="tok-s">"{{ row }}"</span>
   - <span class="tok-t">id</span>: report
     <span class="tok-t">type</span>: core.log
     <span class="tok-t">with</span>:
-      <span class="tok-t">message</span>: <span class="tok-s">"{{ len(params.PATHS) }} files, {{ sum(map(results.files.output.items, .output.ROWS)) }} rows written to out/sharepoint-orders.csv"</span>
+      <span class="tok-t">message</span>: <span class="tok-s">"{{ len(params.PATHS) }} files, {{ sum(map(results.files.output.items, .output.ROWS)) }} rows written to out/sharepoint.csv"</span>
 <span class="tok-t">links</span>:
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: prepare }
   - { <span class="tok-t">from</span>: prepare, <span class="tok-t">to</span>: clear }
@@ -355,11 +324,11 @@ runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip
   - { <span class="tok-t">from</span>: files, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/file.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-319"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-319"><code class="lang-yaml"><span class="tok-c"># One ZIP file from SharePoint Online, called by orders.workflow.yaml:</span>
+  <div class="code-head"><span>workflows/sharepoint-file.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-320"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-320"><code class="lang-yaml"><span class="tok-c"># One ZIP file from SharePoint Online, called by sharepoint.workflow.yaml:</span>
 <span class="tok-c"># download it with http.request and saveTo (Graph answers /content with a redirect to the</span>
 <span class="tok-c"># download; the token does not go along), unpack the CSV files, read each of them.</span>
-<span class="tok-c">#   runnel run -v --param PATH=Exports/orders-north.zip workflows/file.workflow.yaml</span>
+<span class="tok-c">#   runnel run -v --param PATH=Exports/orders-north.zip workflows/sharepoint-file.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">parameters</span>:
@@ -376,22 +345,22 @@ runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip
   - <span class="tok-t">id</span>: download
     <span class="tok-t">type</span>: http.request
     <span class="tok-t">with</span>:
-      <span class="tok-t">connection</span>: sharepoint
+      <span class="tok-t">connection</span>: <span class="tok-s">"sharepoint"</span>
       <span class="tok-t">url</span>: <span class="tok-s">"sites/${SHAREPOINT_SITE}/drive/root:/${PATH}:/content"</span>
-      <span class="tok-t">saveTo</span>: inbox/${PATH}
+      <span class="tok-t">saveTo</span>: inbox/sharepoint/${PATH}
       <span class="tok-t">timeout</span>: 10m
   - <span class="tok-t">id</span>: unpack
     <span class="tok-t">type</span>: archive.extract
     <span class="tok-t">with</span>:
       <span class="tok-t">source</span>: <span class="tok-s">"{{ results.download.output.path }}"</span>
-      <span class="tok-t">target</span>: inbox/unpacked/${PATH}
+      <span class="tok-t">target</span>: inbox/sharepoint/unpacked/${PATH}
       <span class="tok-t">pattern</span>: <span class="tok-s">"*.csv"</span>
       <span class="tok-t">ifExists</span>: replace
   - <span class="tok-t">id</span>: read
     <span class="tok-t">type</span>: core.run-pipeline
     <span class="tok-t">forEach</span>: <span class="tok-s">"{{ results.unpack.output }}"</span>
     <span class="tok-t">with</span>:
-      <span class="tok-t">pipeline</span>: orders
+      <span class="tok-t">pipeline</span>: <span class="tok-s">"sharepoint"</span>
       <span class="tok-t">params</span>:
         <span class="tok-t">FILE</span>: <span class="tok-s">"{{ row }}"</span>
 <span class="tok-t">links</span>:
@@ -400,9 +369,9 @@ runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip
   - { <span class="tok-t">from</span>: unpack, <span class="tok-t">to</span>: read }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>pipelines/orders.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-320"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-320"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file of a ZIP from SharePoint and appends its rows to</span>
-<span class="tok-c"># out/sharepoint-orders.csv; the rows also go back to the workflow (core.to-result).</span>
+  <div class="code-head"><span>pipelines/sharepoint.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-321"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-321"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file of a ZIP from SharePoint and appends its rows to out/sharepoint.csv;</span>
+<span class="tok-c"># the rows also go back to the workflow (core.to-result).</span>
 <span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">parameters</span>:
@@ -418,7 +387,7 @@ runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip
   - <span class="tok-t">id</span>: write
     <span class="tok-t">type</span>: csv.output
     <span class="tok-t">with</span>:
-      <span class="tok-t">path</span>: out/sharepoint-orders.csv
+      <span class="tok-t">path</span>: out/sharepoint.csv
       <span class="tok-t">delimiter</span>: <span class="tok-s">";"</span>
       <span class="tok-t">ifExists</span>: append
   - <span class="tok-t">id</span>: result
@@ -427,16 +396,20 @@ runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip
   - { <span class="tok-t">from</span>: read, <span class="tok-t">to</span>: write }
   - { <span class="tok-t">from</span>: read, <span class="tok-t">to</span>: result }</code></pre>
 </div>
-          <p>Runnel fetches the token itself and keeps it in memory until shortly before it expires. Graph answers <code>…:/content</code> with a redirect to the download; the token does not go along to another host. <code>saveTo</code> writes the response straight into a file, its path is in <code>output.path</code>. Files are processed one after the other (<code>forEach</code> without <code>parallel</code>) because all of them append to the same CSV file.</p>
-          <h2 id="run-en">Running</h2><p>In the recipe folder (PowerShell):</p>
+          <p>Graph answers <code>…:/content</code> with a redirect to the download; the token does not go along to another host. <code>saveTo</code> writes the response straight into a file; its path is in <code>output.path</code>.</p>
+          <h2 id="setup-en">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>GRAPH_TENANT</code></td><td>Variable</td><td>Tenant, e.g. <code>contoso.onmicrosoft.com</code></td></tr><tr><td><code>GRAPH_CLIENT_ID</code></td><td>Variable</td><td>Application (client) ID of the registered application</td></tr><tr><td><code>SHAREPOINT_SITE</code></td><td>Variable</td><td>Site as <code>host:/path:</code>, e.g. <code>contoso.sharepoint.com:/sites/Finance:</code></td></tr><tr><td><code>GRAPH_URL</code>, <code>GRAPH_TOKEN_URL</code></td><td>Variable</td><td>Addresses of Graph and of the token; the defaults fit Microsoft's public cloud</td></tr><tr><td><code>GRAPH_CLIENT_SECRET</code></td><td>Secret</td><td>Client secret of the application</td></tr></tbody></table></div>
+          <ol><li>Register an application in Microsoft Entra and give it the application permission <code>Sites.Selected</code> (access granted per site, recommended) or <code>Files.Read.All</code>; create a client secret.</li><li>Replace the example values of <code>GRAPH_TENANT</code>, <code>GRAPH_CLIENT_ID</code> and <code>SHAREPOINT_SITE</code> in <code>project.yaml</code>.</li><li>Set the secret in the editor on the connection <code>sharepoint</code>, or with <code>runnel secret set GRAPH_CLIENT_SECRET</code>.</li></ol>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Run the workflow in the editor with your paths in <code>PATHS</code>, or in the project folder:</p>
           <div class="code">
   <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-322"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-322"><code class="lang-bash">$env:GRAPH_CLIENT_SECRET = <span class="tok-s">"…"</span>
-runnel run -v workflows/orders.workflow.yaml
-runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip"</span>]' workflows/orders.workflow.yaml</code></pre>
+<pre id="code-322"><code class="lang-bash">runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip"</span>]' workflows/sharepoint.workflow.yaml</code></pre>
 </div>
-          <h2 id="adapt-en">Adapting</h2><ul><li>Register an application in Microsoft Entra and give it the application permission <code>Sites.Selected</code> (access granted per site, recommended) or <code>Files.Read.All</code>; create a client secret.</li><li>The file paths are in the parameter <code>PATHS</code> (JSON list), relative to the site's document library.</li><li>For other file types, drop the <code>unpack</code> step and call the pipeline directly with <code>results.download.output.path</code>.</li><li>Other Graph endpoints (mail, Teams, users) use the same connection; lists with <code>paginate: { style: url, next: "@odata.nextLink", items: value }</code>.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/sharepoint">Sources on GitHub: <code>_src/kochbuch/sharepoint</code></a></p>
+          <p>The rows of all CSV files are in <code>out/sharepoint.csv</code>; the output <code>ROWS</code> counts them.</p>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li>The file paths are in the parameter <code>PATHS</code> (JSON list), relative to the site's document library.</li><li>For other file types, drop the unpack step and call the pipeline directly with <code>results.download.output.path</code>.</li><li>Other Graph endpoints (mail, Teams, users) use the same connection; lists with <code>paginate: { style: url, next: "@odata.nextLink", items: value }</code>.</li></ul>
+          </div>
           </article>
       </div>
     </div>
