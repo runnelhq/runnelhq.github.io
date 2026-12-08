@@ -26,7 +26,7 @@ TEMPLATES = SRC / "templates"
 CATALOG_URL = "https://github.com/runnelhq/templates"
 # Erst einschalten, wenn ein Release von Runnel Vorlagen im Editor anbietet (E32).
 EDITOR = False
-REF = "v1"  # aus _src/templates/SOURCE.json
+REF = "main"  # aus _src/templates/SOURCE.json
 
 PLACEHOLDER = re.compile(r"(?<!\{)\{name\}(?!\})")
 KIND = {"solution": ("Lösung aus mehreren Dateien", "Solution of several files"),
@@ -184,7 +184,7 @@ def main():
         sys.exit("kochbuch: _src/templates/index.json fehlt – zuerst tools/fetch-templates.py")
     global REF
     source = json.loads((TEMPLATES / "SOURCE.json").read_text(encoding="utf-8"))
-    REF = source.get("ref") or "v1"
+    REF = source.get("ref") or "main"
     temps = json.loads(index.read_text(encoding="utf-8"))["templates"]
     keep = {f"guide-kochbuch-{t['id']}.html" for t in temps}
     for old in SRC.glob("guide-kochbuch-*.html"):

@@ -12,8 +12,8 @@ in _src/templates/SOURCE.json.
 
 Aufruf (ohne Abhängigkeiten, Python 3.9+):
 
-  python3 tools/fetch-templates.py                     # Tag v1 (Stand für Runnel 1.x)
-  python3 tools/fetch-templates.py main                # anderer Tag, Zweig oder Commit (im PR vermerken)
+  python3 tools/fetch-templates.py                     # Zweig main (später Tag v1, ADR 0030)
+  python3 tools/fetch-templates.py v1                  # anderer Tag, Zweig oder Commit
   python3 tools/fetch-templates.py --local ../templates  # aus einem ausgecheckten Katalog
   python3 tools/kochbuch.py && python3 tools/build.py  # danach die Seiten erzeugen
 
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "_src"
 TARGET = SRC / "templates"
 REPO = "runnelhq/templates"
-REF = "v1"
+REF = "main"  # vorerst main; mit 1.0 der Tag v1 (ADR 0030)
 TIMEOUT = 30
 
 # Grenzen wie in ADR 0030 und der README des Katalogs

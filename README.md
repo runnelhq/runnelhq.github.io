@@ -112,10 +112,10 @@ Bausteine und Ausdrücke sind aus dem Programm erzeugt. Neue Seiten in `GUIDE_NA
 Das Kochbuch entsteht aus dem Katalog der Vorlagen [`runnelhq/templates`](https://github.com/runnelhq/templates)
 (ADR 0030): Jede Vorlage ist ein Rezept, ihr `recipe.md` die Seite `handbuch/kochbuch-<id>.html`. Rezepte gibt es nur
 auf Englisch; der Rahmen der Seite ist zweisprachig. Neue oder geänderte Rezepte entstehen als PR im Katalog, nicht
-hier. Nach einem neuen Stand des Katalogs (Tag `v1`):
+hier. Die Website liest vorerst `main` des Katalogs, später den Tag `v1` (ADR 0030). Nach einem neuen Stand:
 
 ```bash
-python3 tools/fetch-templates.py      # Tag v1; oder ein anderer Tag, Zweig oder Commit (dann im PR vermerken)
+python3 tools/fetch-templates.py      # main; oder ein anderer Tag, Zweig oder Commit, z. B. v1
 python3 tools/kochbuch.py             # Seiten _src/guide-kochbuch-<id>.html, entfernt Seiten nicht mehr vorhandener Rezepte
 python3 tools/build.py                # Navigation und Liste der Rezepte aus _src/templates/index.json
 ```
