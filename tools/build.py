@@ -50,22 +50,13 @@ GUIDE_NAV = [
     ("handbuch/bausteine.html", "Bausteine (Referenz)", "Components (reference)", None),
     (None, "Kochbuch", "Cookbook", "group"),
     ("handbuch/kochbuch.html", "Grundlagen", "Basics", None),
-    ("handbuch/kochbuch-open-meteo.html", "Wetter (Open-Meteo)", "Weather (Open-Meteo)", None),
-    ("handbuch/kochbuch-teams.html", "Microsoft Teams", "Microsoft Teams", None),
-    ("handbuch/kochbuch-github.html", "GitHub", "GitHub", None),
-    ("handbuch/kochbuch-hubspot.html", "HubSpot", "HubSpot", None),
-    ("handbuch/kochbuch-lexware.html", "Lexware Office", "Lexware Office", None),
-    ("handbuch/kochbuch-sharepoint.html", "SharePoint (Microsoft Graph)", "SharePoint (Microsoft Graph)", None),
-    ("handbuch/kochbuch-excel.html", "Excel lesen und schreiben", "Reading and writing Excel", None),
-    ("handbuch/kochbuch-xml.html", "XML-Austausch", "XML exchange", None),
-    ("handbuch/kochbuch-iban.html", "IBANs prüfen (Plugin)", "Validating IBANs (plugin)", None),
-    ("handbuch/kochbuch-ldap.html", "Active Directory (Plugin)", "Active Directory (plugin)", None),
-    ("handbuch/kochbuch-testdaten.html", "Testdaten (Plugin)", "Test data (plugin)", None),
-    ("handbuch/kochbuch-webhook-github.html", "Webhook: GitHub", "Webhook: GitHub", None),
-    ("handbuch/kochbuch-webhook-shopify.html", "Webhook: Shopify", "Webhook: Shopify", None),
-    ("handbuch/kochbuch-webhook-stripe.html", "Webhook: Stripe", "Webhook: Stripe", None),
-    ("handbuch/kochbuch-webhook-slack.html", "Webhook: Slack", "Webhook: Slack", None),
 ]
+# Rezepte des Kochbuchs: je Vorlage des Katalogs eine Seite (tools/fetch-templates.py, tools/kochbuch.py)
+TEMPLATES_INDEX = SRC / "templates" / "index.json"
+RECIPES = (json.loads(TEMPLATES_INDEX.read_text(encoding="utf-8"))["templates"]
+           if TEMPLATES_INDEX.exists() else [])
+GUIDE_NAV += [(f"handbuch/kochbuch-{t['id']}.html", t["name"], t["name"], None)
+              for t in sorted(RECIPES, key=lambda t: t["name"].lower())]
 SECTIONS = {
     "docs": (DOCS_NAV, "Entwicklerdoku", "Developer docs"),
     "guide": (GUIDE_NAV, "Handbuch", "User guide"),
@@ -422,6 +413,17 @@ def sidebar(out_path, content, root, section="docs"):
     )
 
 
+def recipes_table(lang):
+    """Liste der Rezepte aus dem Katalog der Vorlagen; Namen und Beschreibungen sind englisch."""
+    head = ("Rezept", "Was es tut") if lang == "de" else ("Recipe", "What it does")
+    rows = "".join(
+        f'<tr><td><a href="kochbuch-{t["id"]}.html">{html.escape(t["name"])}</a></td>'
+        f'<td lang="en">{html.escape(t["description"])}</td></tr>'
+        for t in sorted(RECIPES, key=lambda t: t["name"].lower()))
+    return ('<div class="table-scroll"><table class="doc-table"><thead><tr>'
+            + "".join(f"<th>{h}</th>" for h in head) + f"</tr></thead><tbody>{rows}</tbody></table></div>")
+
+
 def build_page(src, layout):
     text = src.read_text(encoding="utf-8")
     m = re.match(r"\s*<!--\s*(\{.*?\})\s*-->\s*", text, re.S)
@@ -454,6 +456,8 @@ def build_page(src, layout):
     for lang in ("de", "en"):
         if "{{blocks:" + lang + "}}" in content:
             content = content.replace("{{blocks:" + lang + "}}", blocks_reference(lang))
+        if "{{recipes:" + lang + "}}" in content:
+            content = content.replace("{{recipes:" + lang + "}}", recipes_table(lang))
         if "{{expressions:" + lang + "}}" in content:
             content = content.replace("{{expressions:" + lang + "}}", expressions_reference(lang))
     content = expand_code(content)

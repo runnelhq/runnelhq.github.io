@@ -40,9 +40,11 @@ settings:
             <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
             <tbody>
               <tr><td><code>name</code>, <code>description</code></td><td>Name und Zweck des Projekts; erscheinen im Editor</td></tr>
+              <tr><td><code>requires</code></td><td>optional: älteste Version von Runnel für das Projekt, z. B. <code>"&gt;=1.2"</code>; ein älteres Runnel meldet einen Fehler und startet keinen Lauf. <code>runnel init</code> trägt die eigene Version ein</td></tr>
               <tr><td><code>defaultEnvironment</code></td><td>Environment, wenn ein Lauf keines nennt, z. B. <code>dev</code></td></tr>
               <tr><td><code>variables</code></td><td>Variablen für alle Environments; Werte dürfen andere Variablen enthalten</td></tr>
               <tr><td><code>secretStore</code>, <code>secrets</code></td><td>Woher <code>${secret:…}</code> liest, falls ein Environment nichts festlegt – siehe <a href="#secrets">Secrets</a></td></tr>
+              <tr><td><code>settings.onError</code></td><td>Name eines Workflows, der startet, wenn ein Lauf des Projekts fehlschlägt (nicht bei Läufen im Editor), z. B. <code>on-error</code> für <code>on-error.workflow.yaml</code>; ein Workflow oder eine Pipeline kann einen eigenen nennen oder mit <code>none</code> abschalten</td></tr>
               <tr><td><code>settings.maxConcurrentRuns</code></td><td>höchstens so viele Läufe des Projekts gleichzeitig auf dem Server; <code>0</code> = keine Grenze</td></tr>
               <tr><td><code>settings.history.keepDays</code>, <code>maxRuns</code></td><td>wie lange beendete Läufe in der <a href="betrieb.html#historie">Run-Historie</a> bleiben: Standard 30 Tage und höchstens 10.000 Läufe</td></tr>
               <tr><td><code>settings.history.cli</code></td><td>welche Läufe von <code>runnel run</code> bleiben: <code>all</code> (Standard), <code>errors</code> oder <code>none</code></td></tr>
@@ -52,10 +54,9 @@ settings:
 
           <h2 id="environments">Environments</h2>
           <p>Im Editor öffnen <code>project.yaml</code> und Environments als Formular mit einer Tabelle der Variablen; daneben steht jeweils der Wert aus <code>project.yaml</code>.</p>
-          <p>Ein Environment überschreibt Variablen für eine Umgebung. Der Name muss dem Dateinamen entsprechen. Gewählt wird es mit <code>--environment</code>, im Editor beim Start oder im Trigger; sonst gilt <code>defaultEnvironment</code>.</p>
-<pre><code class="lang-yaml" data-caption="environments/prod.yaml">kind: Environment
+          <p>Ein Environment überschreibt Variablen für eine Umgebung. Die Datei heißt <code>&lt;name&gt;.environment.yaml</code> und liegt an beliebiger Stelle im Projekt (Vorschlag: <code>environments/</code>); der Name ist der Dateiname ohne Endung. Gewählt wird es mit <code>--environment</code>, im Editor beim Start oder im Trigger; sonst gilt <code>defaultEnvironment</code>.</p>
+<pre><code class="lang-yaml" data-caption="environments/prod.environment.yaml">kind: Environment
 apiVersion: runnel/v1
-name: prod
 description: Produktivserver
 variables:
   BASE: \\fileserver\data
@@ -78,7 +79,7 @@ secretStore: env</code></pre>
             <li>Eingebaut: <code>PROJECT_DIR</code></li>
             <li>Standardwerte der Parameter (<code>parameters[].default</code>)</li>
             <li>Projekt (<code>project.yaml</code>, <code>variables</code>)</li>
-            <li>Environment (<code>environments/&lt;name&gt;.yaml</code>)</li>
+            <li>Environment (<code>&lt;name&gt;.environment.yaml</code>)</li>
             <li>Beim Start übergebene Parameter: <code>--param</code>, Editor, Trigger, HTTP-Anfrage oder aufrufende Action</li>
           </ol>
           <p>Werte dürfen selbst Variablen enthalten (<code>INBOX: ${BASE}\inbox</code>); Zyklen sind ein Fehler. <code>runnel validate</code> warnt je Environment vor nicht definierten Variablen – so fällt auf, wenn eine Variable nur in <code>dev</code> gesetzt ist.</p>
@@ -123,15 +124,13 @@ secretStore: env</code></pre>
             </tbody>
           </table></div>
           <p>Die Standardquelle legt <code>secretStore:</code> im Environment fest, sonst in <code>project.yaml</code>. So schreibt der Workflow überall <code>${secret:ERP_PASSWORD}</code>, und nur das Environment entscheidet, woher der Wert kommt:</p>
-<pre><code class="lang-yaml" data-caption="environments/dev.yaml">kind: Environment
+<pre><code class="lang-yaml" data-caption="environments/dev.environment.yaml">kind: Environment
 apiVersion: runnel/v1
-name: dev
 secretStore: inline
 secrets:
   ERP_PASSWORD: entwicklung123</code></pre>
-<pre><code class="lang-yaml" data-caption="environments/prod.yaml">kind: Environment
+<pre><code class="lang-yaml" data-caption="environments/prod.environment.yaml">kind: Environment
 apiVersion: runnel/v1
-name: prod
 secretStore: env          # liest die Umgebungsvariable ERP_PASSWORD</code></pre>
 
           <h3 id="secret-store">Lokaler Secret-Store</h3>
@@ -149,10 +148,9 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
           </ul>
 
           <h2 id="connections">Connections</h2>
-          <p>Eine Connection beschreibt den Zugang zu einer Datenbank, einer HTTP-API oder einem Mailserver einmal für das ganze Projekt. Bausteine nennen sie mit <code>connection: &lt;name&gt;</code>; <code>validate</code> prüft, ob es sie gibt und ob der Typ passt. Unterschiede zwischen Environments kommen über Variablen.</p>
-<pre><code class="lang-yaml" data-caption="connections/erp.yaml">kind: Connection
+          <p>Eine Connection beschreibt den Zugang zu einer Datenbank, einer HTTP-API oder einem Mailserver einmal für das ganze Projekt. Die Datei heißt <code>&lt;name&gt;.connection.yaml</code> und liegt an beliebiger Stelle im Projekt (Vorschlag: <code>connections/</code>). Bausteine nennen sie mit <code>connection: &lt;name&gt;</code>; <code>validate</code> prüft, ob es sie gibt und ob der Typ passt. Unterschiede zwischen Environments kommen über Variablen.</p>
+<pre><code class="lang-yaml" data-caption="connections/erp.connection.yaml">kind: Connection
 apiVersion: runnel/v1
-name: erp                       # = Dateiname
 description: ERP-Datenbank, nur lesen
 type: sqlserver
 with:
@@ -160,7 +158,7 @@ with:
   database: ERP
   user: runnel_read
   password: ${secret:ERP_PASSWORD}</code></pre>
-          <p>Alle Felder jedes Typs – auch <code>sftp</code>, <code>ftps</code> und <code>ftp</code> für die Actions <code>transfer.*</code> – stehen in der Referenz unter <a href="bausteine.html#connections-de">Connection-Typen</a>.</p>
+          <p>Alle Felder jedes Typs – auch <code>sftp</code>, <code>ftps</code>, <code>ftp</code> und <code>m365</code> (SharePoint Online und OneDrive über Microsoft Graph) für die Actions <code>transfer.*</code> – stehen in der Referenz unter <a href="bausteine.html#connections-de">Connection-Typen</a>.</p>
           <p><strong>Weitere Typen</strong> bringen <a href="plugins.html">Plugins</a> mit, z. B. <code>ldap</code> für Active Directory; sie werden geprüft und im Editor bearbeitet wie die eingebauten.</p>
           <p><strong>Im Editor</strong> öffnen Connections als Formular mit den Feldern ihres Typs (umschaltbar auf YAML). „Test connection“ prüft eine Connection für das gewählte Environment; Secret-Felder zeigen je Environment, ob das Secret gesetzt ist, und setzen Werte im lokalen Store. „?“ neben dem Typ (oder F1) öffnet die Hilfe des Connection-Typs mit Feldern, Fehlern, Test und Beispiel. Neue Connections legt „New → Connection“ an.</p>
           <h3>SQLite (<code>sqlite</code>)</h3>
@@ -240,9 +238,11 @@ settings:
             <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
             <tbody>
               <tr><td><code>name</code>, <code>description</code></td><td>Name and purpose of the project; shown in the editor</td></tr>
+              <tr><td><code>requires</code></td><td>Optional: oldest Runnel version for the project, e.g. <code>"&gt;=1.2"</code>; an older Runnel reports an error and starts no run. <code>runnel init</code> enters its own version</td></tr>
               <tr><td><code>defaultEnvironment</code></td><td>Environment used when a run names none, e.g. <code>dev</code></td></tr>
               <tr><td><code>variables</code></td><td>Variables for all environments; values may contain other variables</td></tr>
               <tr><td><code>secretStore</code>, <code>secrets</code></td><td>Where <code>${secret:…}</code> reads from unless an environment sets its own – see <a href="#secrets-en">Secrets</a></td></tr>
+              <tr><td><code>settings.onError</code></td><td>Name of a workflow that starts when a run of the project fails (not for runs in the editor), e.g. <code>on-error</code> for <code>on-error.workflow.yaml</code>; a workflow or pipeline can name its own or turn it off with <code>none</code></td></tr>
               <tr><td><code>settings.maxConcurrentRuns</code></td><td>At most this many runs of the project at once on the server; <code>0</code> = no limit</td></tr>
               <tr><td><code>settings.history.keepDays</code>, <code>maxRuns</code></td><td>How long finished runs stay in the <a href="betrieb.html#history-en">run history</a>: default 30 days and at most 10,000 runs</td></tr>
               <tr><td><code>settings.history.cli</code></td><td>Which runs of <code>runnel run</code> are kept: <code>all</code> (default), <code>errors</code> or <code>none</code></td></tr>
@@ -252,10 +252,9 @@ settings:
 
           <h2 id="environments-en">Environments</h2>
           <p>In the editor, <code>project.yaml</code> and environments open as a form with a table of variables, each next to its value from <code>project.yaml</code>.</p>
-          <p>An environment overrides variables for one environment. Its name must match the file name. It is chosen with <code>--environment</code>, in the editor when starting or in the trigger; otherwise <code>defaultEnvironment</code> applies.</p>
-<pre><code class="lang-yaml" data-caption="environments/prod.yaml">kind: Environment
+          <p>An environment overrides variables for one environment. The file is called <code>&lt;name&gt;.environment.yaml</code> and can be anywhere in the project (suggested: <code>environments/</code>); the name is the file name without the extension. It is chosen with <code>--environment</code>, in the editor when starting or in the trigger; otherwise <code>defaultEnvironment</code> applies.</p>
+<pre><code class="lang-yaml" data-caption="environments/prod.environment.yaml">kind: Environment
 apiVersion: runnel/v1
-name: prod
 description: Production server
 variables:
   BASE: \\fileserver\data
@@ -278,7 +277,7 @@ secretStore: env</code></pre>
             <li>Built in: <code>PROJECT_DIR</code></li>
             <li>Parameter defaults (<code>parameters[].default</code>)</li>
             <li>Project (<code>project.yaml</code>, <code>variables</code>)</li>
-            <li>Environment (<code>environments/&lt;name&gt;.yaml</code>)</li>
+            <li>Environment (<code>&lt;name&gt;.environment.yaml</code>)</li>
             <li>Parameters passed at start: <code>--param</code>, editor, trigger, HTTP request or calling action</li>
           </ol>
           <p>Values may contain variables themselves (<code>INBOX: ${BASE}\inbox</code>); cycles are an error. <code>runnel validate</code> warns about undefined variables per environment – so it shows when a variable is only set in <code>dev</code>.</p>
@@ -323,15 +322,13 @@ secretStore: env</code></pre>
             </tbody>
           </table></div>
           <p>The default source is set by <code>secretStore:</code> in the environment, otherwise in <code>project.yaml</code>. The workflow always writes <code>${secret:ERP_PASSWORD}</code>, and only the environment decides where the value comes from:</p>
-<pre><code class="lang-yaml" data-caption="environments/dev.yaml">kind: Environment
+<pre><code class="lang-yaml" data-caption="environments/dev.environment.yaml">kind: Environment
 apiVersion: runnel/v1
-name: dev
 secretStore: inline
 secrets:
   ERP_PASSWORD: development123</code></pre>
-<pre><code class="lang-yaml" data-caption="environments/prod.yaml">kind: Environment
+<pre><code class="lang-yaml" data-caption="environments/prod.environment.yaml">kind: Environment
 apiVersion: runnel/v1
-name: prod
 secretStore: env          # reads the environment variable ERP_PASSWORD</code></pre>
 
           <h3 id="secret-store-en">Local secret store</h3>
@@ -349,10 +346,9 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
           </ul>
 
           <h2 id="connections-en">Connections</h2>
-          <p>A connection describes access to a database, an HTTP API or a mail server once for the whole project. Components name it with <code>connection: &lt;name&gt;</code>; <code>validate</code> checks that it exists and the type fits. Differences between environments come from variables.</p>
-<pre><code class="lang-yaml" data-caption="connections/erp.yaml">kind: Connection
+          <p>A connection describes access to a database, an HTTP API or a mail server once for the whole project. The file is called <code>&lt;name&gt;.connection.yaml</code> and can be anywhere in the project (suggested: <code>connections/</code>). Components name it with <code>connection: &lt;name&gt;</code>; <code>validate</code> checks that it exists and the type fits. Differences between environments come from variables.</p>
+<pre><code class="lang-yaml" data-caption="connections/erp.connection.yaml">kind: Connection
 apiVersion: runnel/v1
-name: erp                       # = file name
 description: ERP database, read only
 type: sqlserver
 with:
@@ -360,7 +356,7 @@ with:
   database: ERP
   user: runnel_read
   password: ${secret:ERP_PASSWORD}</code></pre>
-          <p>All fields of every type – including <code>sftp</code>, <code>ftps</code> and <code>ftp</code> for the <code>transfer.*</code> actions – are listed in the reference under <a href="bausteine.html#connections-en">Connection types</a>.</p>
+          <p>All fields of every type – including <code>sftp</code>, <code>ftps</code>, <code>ftp</code> and <code>m365</code> (SharePoint Online and OneDrive via Microsoft Graph) for the <code>transfer.*</code> actions – are listed in the reference under <a href="bausteine.html#connections-en">Connection types</a>.</p>
           <p><strong>More types</strong> come with <a href="plugins.html">plugins</a>, e.g. <code>ldap</code> for Active Directory; they are checked and edited in the editor like the built-in ones.</p>
           <p><strong>In the editor</strong> connections open as a form with the fields of their type (switchable to YAML). “Test connection” checks a connection for the selected environment; secret fields show per environment whether the secret is set and set values in the local store. “?” next to the type (or F1) opens the help of the connection type with fields, errors, test and example. “New → Connection” creates new ones.</p>
           <h3>SQLite (<code>sqlite</code>)</h3>

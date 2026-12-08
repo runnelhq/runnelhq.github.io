@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="de" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kochbuch: Watch a folder – Runnel</title>
+  <meta name="description" content="Processes each new CSV file in a folder as soon as it arrives – while runnel serve or the Windows service runs. A file trigger starts a workflow for each file; the workflow processes it with a pipeline and moves it to done/, or to error/ if processing failed.">
+  <meta name="title-en" content="Cookbook: Watch a folder – Runnel">
+  <meta name="description-en" content="Processes each new CSV file in a folder as soon as it arrives – while runnel serve or the Windows service runs. A file trigger starts a workflow for each file; the workflow processes it with a pipeline and moves it to done/, or to error/ if processing failed.">
+  <meta name="theme-color" content="#0A6DA6">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/img/runnel-icon-180.png">
+  <link rel="preload" href="../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/runnel.css">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<!-- Erzeugt von tools/build.py aus _src/guide-kochbuch-watch-folder.html – nicht von Hand bearbeiten. -->
+<!-- Wiederverwendbare Symbole -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></g></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="logo" viewBox="0 0 204 64"><rect width="64" height="64" rx="15" fill="#0A6DA6"/><circle cx="14.5" cy="22" r="6.5" fill="#FFFFFF"/><path d="M25 22C33.5 22 30.5 42 37.5 42" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/><circle cx="48.5" cy="42" r="5.25" fill="none" stroke="#7CC5EB" stroke-width="4.75"/><path transform="translate(80 43.25) scale(0.020134)" fill="currentColor" d="M138 0V-1118H390V-931H402Q432 -1028 507 -1080.5Q582 -1133 678 -1133Q700 -1133 727 -1131Q754 -1129 773 -1126V-887Q757 -892 721 -896Q685 -900 650 -900Q578 -900 520.5 -869Q463 -838 430.5 -783.5Q398 -729 398 -658V0Z M1293 14Q1178 14 1091.5 -35Q1005 -84 957.5 -178.5Q910 -273 910 -407V-1118H1170V-447Q1170 -335 1228.5 -271Q1287 -207 1389 -207Q1458 -207 1512 -237Q1566 -267 1596.5 -325Q1627 -383 1627 -463V-1118H1888V0H1641L1638 -276H1658Q1611 -130 1519 -58Q1427 14 1293 14Z M2383.1 -655V0H2123.1V-1118H2369.1L2373.1 -842H2352.1Q2399.1 -987 2490.1 -1059.5Q2581.1 -1132 2718.1 -1132Q2833.1 -1132 2919.1 -1083Q3005.1 -1034 3052.6 -940Q3100.1 -846 3100.1 -711V0H2840.1V-671Q2840.1 -783 2782.1 -847Q2724.1 -911 2622.1 -911Q2553.1 -911 2499.1 -881Q2445.1 -851 2414.1 -793.5Q2383.1 -736 2383.1 -655Z M3595.1 -655V0H3335.1V-1118H3581.1L3585.1 -842H3564.1Q3611.1 -987 3702.1 -1059.5Q3793.1 -1132 3930.1 -1132Q4045.1 -1132 4131.1 -1083Q4217.1 -1034 4264.6 -940Q4312.1 -846 4312.1 -711V0H4052.1V-671Q4052.1 -783 3994.1 -847Q3936.1 -911 3834.1 -911Q3765.1 -911 3711.1 -881Q3657.1 -851 3626.1 -793.5Q3595.1 -736 3595.1 -655Z M5041.2 23Q4872.2 23 4750.7 -48Q4629.2 -119 4563.7 -248Q4498.2 -377 4498.2 -552Q4498.2 -725 4562.7 -855Q4627.2 -985 4745.7 -1058.5Q4864.2 -1132 5024.2 -1132Q5126.2 -1132 5218.7 -1099Q5311.2 -1066 5382.7 -997Q5454.2 -928 5494.7 -821.5Q5535.2 -715 5535.2 -568V-486H4621.2V-663H5406.2L5284.2 -611Q5284.2 -705 5255.2 -776.5Q5226.2 -848 5168.7 -888Q5111.2 -928 5025.2 -928Q4939.2 -928 4879.2 -887.5Q4819.2 -847 4787.7 -779.5Q4756.2 -712 4756.2 -629V-507Q4756.2 -401 4792.2 -328Q4828.2 -255 4893.2 -218Q4958.2 -181 5044.2 -181Q5101.2 -181 5147.7 -197.5Q5194.2 -214 5228.2 -246.5Q5262.2 -279 5279.2 -326L5518.2 -277Q5491.2 -187 5426.2 -119.5Q5361.2 -52 5263.7 -14.5Q5166.2 23 5041.2 23Z M5977.2 -1490V0H5717.2V-1490Z"/></symbol>
+  <!-- Strömungslinien (Gestaltungselement aus dem Corporate Design) -->
+  <symbol id="flow" viewBox="0 0 640 640" preserveAspectRatio="xMaxYMin meet">
+    <g fill="none" stroke-linecap="round">
+      <path d="M120 -40 C 340 -40 300 300 520 300 S 700 260 760 260" stroke="#0A6DA6" stroke-width="28" opacity=".55"/>
+      <path d="M60 120 C 280 120 240 460 460 460 S 660 420 760 420" stroke="#1688C6" stroke-width="18" opacity=".45"/>
+      <path d="M200 300 C 360 300 340 620 500 620 S 680 600 760 600" stroke="#3FA6DD" stroke-width="10" opacity=".35"/>
+    </g>
+    <circle cx="520" cy="300" r="34" fill="none" stroke="#7CC5EB" stroke-width="22"/>
+  </symbol>
+</svg>
+
+<a class="sr-only" href="#main" data-i18n="a11y.skip">Zum Inhalt springen</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html#top" aria-label="Runnel">
+      <svg viewBox="0 0 204 64" aria-hidden="true"><use href="#logo"/></svg>
+    </a>
+    <nav class="nav" aria-label="Hauptnavigation" data-i18n-attr="aria-label:nav.label">
+      <a href="../index.html#features" data-i18n="nav.features">Funktionen</a>
+      <a href="../index.html#model" data-i18n="nav.model">Modell</a>
+      <a href="../index.html#plugins" data-i18n="nav.plugins">Plugins</a>
+      <a href="../index.html#modes" data-i18n="nav.modes">Betrieb</a>
+      <a href="../vergleich.html" data-i18n="nav.compare">Vergleich</a>
+      <a href="../handbuch/" aria-current="page" data-i18n="nav.guide">Handbuch</a>
+      <a href="../docs/" data-i18n="nav.docs">Doku</a>
+    </nav>
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Sprache" data-i18n-attr="aria-label:lang.label">
+        <button type="button" data-lang="de" aria-pressed="true" lang="de" title="Deutsch">DE</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
+      </div>
+      <a class="icon-btn gh-link" href="https://github.com/runnelhq/runnel" aria-label="GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
+      <a class="btn btn--primary btn--sm" href="https://github.com/runnelhq/runnel/releases" data-i18n="cta.download">Herunterladen</a>
+      <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menü öffnen" data-i18n-attr="aria-label:nav.open">
+        <svg aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobile-nav" data-open="false">
+    <div class="wrap">
+      <ul>
+        <li><a href="../index.html#features" data-i18n="nav.features">Funktionen</a></li>
+        <li><a href="../index.html#model" data-i18n="nav.model">Modell</a></li>
+        <li><a href="../index.html#plugins" data-i18n="nav.plugins">Plugins</a></li>
+        <li><a href="../index.html#modes" data-i18n="nav.modes">Betrieb</a></li>
+        <li><a href="../vergleich.html" data-i18n="nav.compare">Vergleich</a></li>
+        <li><a href="../handbuch/" aria-current="page" data-i18n="nav.guide">Handbuch</a></li>
+        <li><a href="../docs/" data-i18n="nav.docs">Doku</a></li>
+      </ul>
+      <div class="mobile-ctas">
+        <a class="btn btn--primary" href="https://github.com/runnelhq/runnel/releases"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="cta.download">Herunterladen</span></a>
+        <a class="btn btn--outline" href="https://github.com/runnelhq/runnel"><svg aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="docs-page">
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/watch-folder/recipe.md – nicht von Hand bearbeiten. -->
+    <div class="wrap docs-layout">
+      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html" aria-current="page"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#what-it-creates">What it creates</a></li><li><a href="#setup">Setup</a></li><li><a href="#try-it">Try it</a></li><li><a href="#adapt-it">Adapt it</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#what-it-creates-en">What it creates</a></li><li><a href="#setup-en">Setup</a></li><li><a href="#try-it-en">Try it</a></li><li><a href="#adapt-it-en">Adapt it</a></li></ul></details>
+<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html" aria-current="page"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#what-it-creates">What it creates</a></li><li><a href="#setup">Setup</a></li><li><a href="#try-it">Try it</a></li><li><a href="#adapt-it">Adapt it</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#what-it-creates-en">What it creates</a></li><li><a href="#setup-en">Setup</a></li><li><a href="#try-it-en">Try it</a></li><li><a href="#adapt-it-en">Adapt it</a></li></ul></aside>
+
+      <div class="docs-content">
+          <article class="prose" data-lang-block="de" lang="de">
+          <p class="docs-eyebrow">Handbuch · Kochbuch</p>
+          <h1 lang="en">Watch a folder</h1>
+          <p class="docs-lead" lang="en">Processes each new CSV file in a folder as soon as it arrives – while <code>runnel serve</code> or the Windows service runs. A file trigger starts a workflow for each file; the workflow processes it with a pipeline and moves it to <code>done/</code>, or to <code>error/</code> if processing failed.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/watch-folder"><code>runnelhq/templates/watch-folder</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>watch-folder</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>triggers/watch-folder.trigger.yaml</code> – a file trigger on <code>inbox/watch-folder</code> for <code>*.csv</code>. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/watch-folder.workflow.yaml</code> – processes the file in the parameter <code>FILE</code> and moves it to <code>inbox/watch-folder/done/</code>; on a failure it moves it to <code>inbox/watch-folder/error/</code> and the run fails, so it shows in the run history.</li><li><code>pipelines/watch-folder.pipeline.yaml</code> – the processing: reads the file and appends its rows to <code>out/watch-folder.csv</code>, with the file name in the column <code>file</code>. Replace it with your own.</li></ul>
+          <div class="code">
+  <div class="code-head"><span>triggers/watch-folder.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-331"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-331"><code class="lang-yaml"><span class="tok-c"># Starts the workflow for each new CSV file in inbox/watch-folder while the server or the</span>
+<span class="tok-c"># Windows service runs. A file counts once it is unchanged over two looks into the</span>
+<span class="tok-c"># folder. Subfolders (done, error) are not watched.</span>
+<span class="tok-c"># Created switched off: set enabled: true once the workflow fits your files.</span>
+<span class="tok-t">kind</span>: Trigger
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">description</span>: Each new CSV file in inbox/watch-folder
+<span class="tok-t">type</span>: file
+<span class="tok-t">enabled</span>: false
+<span class="tok-t">workflow</span>: <span class="tok-s">"watch-folder"</span>
+<span class="tok-t">with</span>:
+  <span class="tok-t">folder</span>: inbox/watch-folder     <span class="tok-c"># relative to the project, or absolute, e.g. \\server\share\in</span>
+  <span class="tok-t">pattern</span>: <span class="tok-s">"*.csv"</span>         <span class="tok-c"># case is ignored</span>
+  <span class="tok-t">param</span>: FILE              <span class="tok-c"># gets the path of the file</span>
+  <span class="tok-t">existing</span>: process        <span class="tok-c"># files already there when the server starts</span></code></pre>
+</div>
+          <div class="code">
+  <div class="code-head"><span>workflows/watch-folder.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-332"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-332"><code class="lang-yaml"><span class="tok-c"># Processes one file: the pipeline reads it and appends its rows to out/watch-folder.csv.</span>
+<span class="tok-c"># Afterwards the file is moved to inbox/watch-folder/done, or to inbox/watch-folder/error if</span>
+<span class="tok-c"># processing failed; then the run fails, so the error shows in the run history.</span>
+<span class="tok-c"># Started by triggers/watch-folder.trigger.yaml; on its own:</span>
+<span class="tok-c">#   runnel run --param FILE=inbox/watch-folder/orders.csv workflows/watch-folder.workflow.yaml</span>
+<span class="tok-t">kind</span>: Workflow
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">parameters</span>:
+  - <span class="tok-t">name</span>: FILE
+    <span class="tok-t">description</span>: Path of the new file
+    <span class="tok-t">required</span>: true
+<span class="tok-t">outputs</span>:
+  - <span class="tok-t">name</span>: ROWS
+    <span class="tok-t">type</span>: int
+    <span class="tok-t">value</span>: <span class="tok-s">"{{ results.process.output.transforms.write.written }}"</span>
+<span class="tok-t">actions</span>:
+  - <span class="tok-t">id</span>: start
+    <span class="tok-t">type</span>: core.start
+  - <span class="tok-t">id</span>: done-folder
+    <span class="tok-t">type</span>: file.mkdir
+    <span class="tok-t">with</span>:
+      <span class="tok-t">path</span>: inbox/watch-folder/done
+  - <span class="tok-t">id</span>: error-folder
+    <span class="tok-t">type</span>: file.mkdir
+    <span class="tok-t">with</span>:
+      <span class="tok-t">path</span>: inbox/watch-folder/error
+  - <span class="tok-t">id</span>: out
+    <span class="tok-t">type</span>: file.mkdir
+    <span class="tok-t">with</span>:
+      <span class="tok-t">path</span>: out
+  - <span class="tok-t">id</span>: process
+    <span class="tok-t">type</span>: core.run-pipeline
+    <span class="tok-t">with</span>:
+      <span class="tok-t">pipeline</span>: <span class="tok-s">"watch-folder"</span>
+      <span class="tok-t">params</span>:
+        <span class="tok-t">FILE</span>: ${FILE}
+  - <span class="tok-t">id</span>: done
+    <span class="tok-t">type</span>: file.move
+    <span class="tok-t">with</span>:
+      <span class="tok-t">source</span>: ${FILE}
+      <span class="tok-t">target</span>: inbox/watch-folder/done/
+      <span class="tok-t">ifExists</span>: replace
+  - <span class="tok-t">id</span>: report
+    <span class="tok-t">type</span>: core.log
+    <span class="tok-t">with</span>:
+      <span class="tok-t">message</span>: <span class="tok-s">"${FILE}: {{ results.process.output.transforms.write.written }} rows, moved to inbox/watch-folder/done"</span>
+  - <span class="tok-t">id</span>: failed
+    <span class="tok-t">type</span>: file.move
+    <span class="tok-t">with</span>:
+      <span class="tok-t">source</span>: ${FILE}
+      <span class="tok-t">target</span>: inbox/watch-folder/error/
+      <span class="tok-t">ifExists</span>: replace
+  - <span class="tok-t">id</span>: abort
+    <span class="tok-t">type</span>: core.abort
+    <span class="tok-t">with</span>:
+      <span class="tok-t">message</span>: <span class="tok-s">"${FILE} could not be processed and was moved to inbox/watch-folder/error: {{ results.process.error }}"</span>
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: done-folder }
+  - { <span class="tok-t">from</span>: done-folder, <span class="tok-t">to</span>: error-folder }
+  - { <span class="tok-t">from</span>: error-folder, <span class="tok-t">to</span>: out }
+  - { <span class="tok-t">from</span>: out, <span class="tok-t">to</span>: process }
+  - { <span class="tok-t">from</span>: process, <span class="tok-t">to</span>: done }
+  - { <span class="tok-t">from</span>: done, <span class="tok-t">to</span>: report }
+  - { <span class="tok-t">from</span>: process, <span class="tok-t">to</span>: failed, <span class="tok-t">when</span>: failure }
+  - { <span class="tok-t">from</span>: failed, <span class="tok-t">to</span>: abort, <span class="tok-t">when</span>: always }</code></pre>
+</div>
+          <div class="code">
+  <div class="code-head"><span>pipelines/watch-folder.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-333"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-333"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file (separated by ";") and appends its rows to out/watch-folder.csv, with the</span>
+<span class="tok-c"># name of the file in the column file. Replace the steps in between with your own.</span>
+<span class="tok-t">kind</span>: Pipeline
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">parameters</span>:
+  - <span class="tok-t">name</span>: FILE
+    <span class="tok-t">description</span>: CSV file to process
+    <span class="tok-t">required</span>: true
+<span class="tok-t">transforms</span>:
+  - <span class="tok-t">id</span>: read
+    <span class="tok-t">type</span>: csv.input
+    <span class="tok-t">with</span>:
+      <span class="tok-t">path</span>: ${FILE}
+      <span class="tok-t">delimiter</span>: <span class="tok-s">";"</span>
+  - <span class="tok-t">id</span>: source
+    <span class="tok-t">type</span>: core.constant
+    <span class="tok-t">with</span>:
+      <span class="tok-t">fields</span>:
+        - { <span class="tok-t">name</span>: file, <span class="tok-t">value</span>: <span class="tok-s">"{{ basename(params.FILE) }}"</span> }
+  - <span class="tok-t">id</span>: write
+    <span class="tok-t">type</span>: csv.output
+    <span class="tok-t">with</span>:
+      <span class="tok-t">path</span>: out/watch-folder.csv
+      <span class="tok-t">delimiter</span>: <span class="tok-s">";"</span>
+      <span class="tok-t">ifExists</span>: append
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: read, <span class="tok-t">to</span>: source }
+  - { <span class="tok-t">from</span>: source, <span class="tok-t">to</span>: write }</code></pre>
+</div>
+          <p>A file counts once it is unchanged over two looks into the folder (every 10 seconds by default), so files that are still being copied are not read half-written. The subfolders <code>done</code> and <code>error</code> are not watched.</p>
+          <h2 id="setup">Setup</h2>
+          <ol><li>Adapt the pipeline to your files (delimiter, fields, target).</li><li>If the files arrive elsewhere, change <code>folder</code> in the trigger, e.g. to a share <code>\\server\share\in</code>; the account of the Windows service needs access to it.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/watch-folder.trigger.yaml</code> (or the switch in the editor).</li></ol>
+          <h2 id="try-it">Try it</h2>
+          <p>Without the server, run the workflow for one file. Save this as <code>inbox/watch-folder/orders.csv</code>:</p>
+          <div class="code">
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-334"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-334"><code class="lang-text">nr;amount
+1;10
+2;20</code></pre>
+</div>
+          <div class="code">
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-335"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-335"><code class="lang-bash">runnel run --param FILE=inbox/watch-folder/orders.csv workflows/watch-folder.workflow.yaml</code></pre>
+</div>
+          <p>The rows are in <code>out/watch-folder.csv</code>, the file in <code>inbox/watch-folder/done/</code>. With the trigger switched on, start <code>runnel serve</code> and copy CSV files into <code>inbox/watch-folder</code>: each one is processed within about 20 seconds.</p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li><code>existing: ignore</code> in the trigger processes only files that arrive after the start.</li><li><code>mode: batch</code> starts one run for all new files of a look; <code>FILE</code> then gets the paths as a JSON list.</li><li>To be told about failed files, add an error workflow (template “Error handling”).</li></ul>
+          </div>
+          </article>
+
+          <article class="prose" data-lang-block="en" hidden lang="en">
+          <p class="docs-eyebrow">User guide · Cookbook</p>
+          <h1 lang="en">Watch a folder</h1>
+          <p class="docs-lead" lang="en">Processes each new CSV file in a folder as soon as it arrives – while <code>runnel serve</code> or the Windows service runs. A file trigger starts a workflow for each file; the workflow processes it with a pipeline and moves it to <code>done/</code>, or to <code>error/</code> if processing failed.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/watch-folder"><code>runnelhq/templates/watch-folder</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>watch-folder</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>triggers/watch-folder.trigger.yaml</code> – a file trigger on <code>inbox/watch-folder</code> for <code>*.csv</code>. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/watch-folder.workflow.yaml</code> – processes the file in the parameter <code>FILE</code> and moves it to <code>inbox/watch-folder/done/</code>; on a failure it moves it to <code>inbox/watch-folder/error/</code> and the run fails, so it shows in the run history.</li><li><code>pipelines/watch-folder.pipeline.yaml</code> – the processing: reads the file and appends its rows to <code>out/watch-folder.csv</code>, with the file name in the column <code>file</code>. Replace it with your own.</li></ul>
+          <div class="code">
+  <div class="code-head"><span>triggers/watch-folder.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-336"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-336"><code class="lang-yaml"><span class="tok-c"># Starts the workflow for each new CSV file in inbox/watch-folder while the server or the</span>
+<span class="tok-c"># Windows service runs. A file counts once it is unchanged over two looks into the</span>
+<span class="tok-c"># folder. Subfolders (done, error) are not watched.</span>
+<span class="tok-c"># Created switched off: set enabled: true once the workflow fits your files.</span>
+<span class="tok-t">kind</span>: Trigger
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">description</span>: Each new CSV file in inbox/watch-folder
+<span class="tok-t">type</span>: file
+<span class="tok-t">enabled</span>: false
+<span class="tok-t">workflow</span>: <span class="tok-s">"watch-folder"</span>
+<span class="tok-t">with</span>:
+  <span class="tok-t">folder</span>: inbox/watch-folder     <span class="tok-c"># relative to the project, or absolute, e.g. \\server\share\in</span>
+  <span class="tok-t">pattern</span>: <span class="tok-s">"*.csv"</span>         <span class="tok-c"># case is ignored</span>
+  <span class="tok-t">param</span>: FILE              <span class="tok-c"># gets the path of the file</span>
+  <span class="tok-t">existing</span>: process        <span class="tok-c"># files already there when the server starts</span></code></pre>
+</div>
+          <div class="code">
+  <div class="code-head"><span>workflows/watch-folder.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-337"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-337"><code class="lang-yaml"><span class="tok-c"># Processes one file: the pipeline reads it and appends its rows to out/watch-folder.csv.</span>
+<span class="tok-c"># Afterwards the file is moved to inbox/watch-folder/done, or to inbox/watch-folder/error if</span>
+<span class="tok-c"># processing failed; then the run fails, so the error shows in the run history.</span>
+<span class="tok-c"># Started by triggers/watch-folder.trigger.yaml; on its own:</span>
+<span class="tok-c">#   runnel run --param FILE=inbox/watch-folder/orders.csv workflows/watch-folder.workflow.yaml</span>
+<span class="tok-t">kind</span>: Workflow
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">parameters</span>:
+  - <span class="tok-t">name</span>: FILE
+    <span class="tok-t">description</span>: Path of the new file
+    <span class="tok-t">required</span>: true
+<span class="tok-t">outputs</span>:
+  - <span class="tok-t">name</span>: ROWS
+    <span class="tok-t">type</span>: int
+    <span class="tok-t">value</span>: <span class="tok-s">"{{ results.process.output.transforms.write.written }}"</span>
+<span class="tok-t">actions</span>:
+  - <span class="tok-t">id</span>: start
+    <span class="tok-t">type</span>: core.start
+  - <span class="tok-t">id</span>: done-folder
+    <span class="tok-t">type</span>: file.mkdir
+    <span class="tok-t">with</span>:
+      <span class="tok-t">path</span>: inbox/watch-folder/done
+  - <span class="tok-t">id</span>: error-folder
+    <span class="tok-t">type</span>: file.mkdir
+    <span class="tok-t">with</span>:
+      <span class="tok-t">path</span>: inbox/watch-folder/error
+  - <span class="tok-t">id</span>: out
+    <span class="tok-t">type</span>: file.mkdir
+    <span class="tok-t">with</span>:
+      <span class="tok-t">path</span>: out
+  - <span class="tok-t">id</span>: process
+    <span class="tok-t">type</span>: core.run-pipeline
+    <span class="tok-t">with</span>:
+      <span class="tok-t">pipeline</span>: <span class="tok-s">"watch-folder"</span>
+      <span class="tok-t">params</span>:
+        <span class="tok-t">FILE</span>: ${FILE}
+  - <span class="tok-t">id</span>: done
+    <span class="tok-t">type</span>: file.move
+    <span class="tok-t">with</span>:
+      <span class="tok-t">source</span>: ${FILE}
+      <span class="tok-t">target</span>: inbox/watch-folder/done/
+      <span class="tok-t">ifExists</span>: replace
+  - <span class="tok-t">id</span>: report
+    <span class="tok-t">type</span>: core.log
+    <span class="tok-t">with</span>:
+      <span class="tok-t">message</span>: <span class="tok-s">"${FILE}: {{ results.process.output.transforms.write.written }} rows, moved to inbox/watch-folder/done"</span>
+  - <span class="tok-t">id</span>: failed
+    <span class="tok-t">type</span>: file.move
+    <span class="tok-t">with</span>:
+      <span class="tok-t">source</span>: ${FILE}
+      <span class="tok-t">target</span>: inbox/watch-folder/error/
+      <span class="tok-t">ifExists</span>: replace
+  - <span class="tok-t">id</span>: abort
+    <span class="tok-t">type</span>: core.abort
+    <span class="tok-t">with</span>:
+      <span class="tok-t">message</span>: <span class="tok-s">"${FILE} could not be processed and was moved to inbox/watch-folder/error: {{ results.process.error }}"</span>
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: done-folder }
+  - { <span class="tok-t">from</span>: done-folder, <span class="tok-t">to</span>: error-folder }
+  - { <span class="tok-t">from</span>: error-folder, <span class="tok-t">to</span>: out }
+  - { <span class="tok-t">from</span>: out, <span class="tok-t">to</span>: process }
+  - { <span class="tok-t">from</span>: process, <span class="tok-t">to</span>: done }
+  - { <span class="tok-t">from</span>: done, <span class="tok-t">to</span>: report }
+  - { <span class="tok-t">from</span>: process, <span class="tok-t">to</span>: failed, <span class="tok-t">when</span>: failure }
+  - { <span class="tok-t">from</span>: failed, <span class="tok-t">to</span>: abort, <span class="tok-t">when</span>: always }</code></pre>
+</div>
+          <div class="code">
+  <div class="code-head"><span>pipelines/watch-folder.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-338"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-338"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file (separated by ";") and appends its rows to out/watch-folder.csv, with the</span>
+<span class="tok-c"># name of the file in the column file. Replace the steps in between with your own.</span>
+<span class="tok-t">kind</span>: Pipeline
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">parameters</span>:
+  - <span class="tok-t">name</span>: FILE
+    <span class="tok-t">description</span>: CSV file to process
+    <span class="tok-t">required</span>: true
+<span class="tok-t">transforms</span>:
+  - <span class="tok-t">id</span>: read
+    <span class="tok-t">type</span>: csv.input
+    <span class="tok-t">with</span>:
+      <span class="tok-t">path</span>: ${FILE}
+      <span class="tok-t">delimiter</span>: <span class="tok-s">";"</span>
+  - <span class="tok-t">id</span>: source
+    <span class="tok-t">type</span>: core.constant
+    <span class="tok-t">with</span>:
+      <span class="tok-t">fields</span>:
+        - { <span class="tok-t">name</span>: file, <span class="tok-t">value</span>: <span class="tok-s">"{{ basename(params.FILE) }}"</span> }
+  - <span class="tok-t">id</span>: write
+    <span class="tok-t">type</span>: csv.output
+    <span class="tok-t">with</span>:
+      <span class="tok-t">path</span>: out/watch-folder.csv
+      <span class="tok-t">delimiter</span>: <span class="tok-s">";"</span>
+      <span class="tok-t">ifExists</span>: append
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: read, <span class="tok-t">to</span>: source }
+  - { <span class="tok-t">from</span>: source, <span class="tok-t">to</span>: write }</code></pre>
+</div>
+          <p>A file counts once it is unchanged over two looks into the folder (every 10 seconds by default), so files that are still being copied are not read half-written. The subfolders <code>done</code> and <code>error</code> are not watched.</p>
+          <h2 id="setup-en">Setup</h2>
+          <ol><li>Adapt the pipeline to your files (delimiter, fields, target).</li><li>If the files arrive elsewhere, change <code>folder</code> in the trigger, e.g. to a share <code>\\server\share\in</code>; the account of the Windows service needs access to it.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/watch-folder.trigger.yaml</code> (or the switch in the editor).</li></ol>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Without the server, run the workflow for one file. Save this as <code>inbox/watch-folder/orders.csv</code>:</p>
+          <div class="code">
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-339"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-339"><code class="lang-text">nr;amount
+1;10
+2;20</code></pre>
+</div>
+          <div class="code">
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-340"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-340"><code class="lang-bash">runnel run --param FILE=inbox/watch-folder/orders.csv workflows/watch-folder.workflow.yaml</code></pre>
+</div>
+          <p>The rows are in <code>out/watch-folder.csv</code>, the file in <code>inbox/watch-folder/done/</code>. With the trigger switched on, start <code>runnel serve</code> and copy CSV files into <code>inbox/watch-folder</code>: each one is processed within about 20 seconds.</p>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li><code>existing: ignore</code> in the trigger processes only files that arrive after the start.</li><li><code>mode: batch</code> starts one run for all new files of a look; <code>FILE</code> then gets the paths as a JSON list.</li><li>To be told about failed files, add an error workflow (template “Error handling”).</li></ul>
+          </div>
+          </article>
+      </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <svg viewBox="0 0 204 64" role="img" aria-label="Runnel"><use href="#logo"/></svg>
+        <p data-i18n="footer.claim">Leicht. Lokal. Im Fluss. Workflows und Datenintegration für Windows.</p>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer.product">Produkt</h4>
+        <ul>
+          <li><a href="../index.html#features" data-i18n="nav.features">Funktionen</a></li>
+          <li><a href="../vergleich.html" data-i18n="nav.compare">Vergleich</a></li>
+          <li><a href="../handbuch/" data-i18n="footer.guide">Handbuch</a></li>
+          <li><a href="https://github.com/runnelhq/runnel/releases" data-i18n="footer.releases">Releases</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer.docs">Dokumentation</h4>
+        <ul>
+          <li><a href="../docs/" data-i18n="footer.devdocs">Entwicklerdoku</a></li>
+          <li><a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md" data-i18n="footer.concept">Konzept</a></li>
+          <li><a href="https://github.com/runnelhq/runnel/tree/main/docs/adr" data-i18n="footer.adr">Entscheidungen (ADR)</a></li>
+          <li><a href="https://github.com/runnelhq/runnel/tree/main/design" data-i18n="footer.design">Corporate Design</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer.project">Projekt</h4>
+        <ul>
+          <li><a href="https://github.com/runnelhq/runnel">GitHub</a></li>
+          <li><a href="https://github.com/runnelhq/runnel/issues" data-i18n="footer.issues">Fehler melden</a></li>
+          <li><a href="../impressum.html" data-i18n="footer.imprint">Impressum</a></li>
+          <li><a href="../datenschutz.html" data-i18n="footer.privacy">Datenschutz</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-i18n="footer.copy">© 2026 The Runnel authors · MIT-Lizenz</span>
+      <span data-i18n="footer.local">Mit KI entwickelt (Vibe Coding) · Diese Seite lädt keine externen Schriften oder Tracker.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

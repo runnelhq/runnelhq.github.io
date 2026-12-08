@@ -1,6 +1,5 @@
 kind: Pipeline
 apiVersion: runnel/v1
-name: customers
 parameters:
   - name: FILE
     default: data\customers.csv

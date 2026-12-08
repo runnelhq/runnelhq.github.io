@@ -1,8 +1,7 @@
 kind: Trigger
 apiVersion: runnel/v1
-name: inbox
 type: file
-target: pipelines/customers.pipeline.yaml
+pipeline: customers
 with:
   folder: inbox
   pattern: "customers_*.csv"

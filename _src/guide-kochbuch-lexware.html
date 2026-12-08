@@ -2,58 +2,147 @@
   "out": "handbuch/kochbuch-lexware.html",
   "section": "guide",
   "title": {
-    "de": "Kochbuch: Lexware Office",
-    "en": "Cookbook: Lexware Office"
+    "de": "Kochbuch: Lexware Office contacts",
+    "en": "Cookbook: Lexware Office contacts"
   },
   "description": {
-    "de": "Liest alle Kontakte aus Lexware Office (vormals lexoffice). Das Rezept zeigt Paginierung mit Seitennummern und den Umgang mit dem Rate-Limit der API.",
-    "en": "Reads all contacts from Lexware Office (formerly lexoffice). The recipe shows page-number pagination and handling the API's rate limit."
+    "de": "Reads all contacts from Lexware Office (formerly lexoffice) through its public API at https://api.lexware.io/v1/. The recipe shows page-number pagination and handling the API's rate limit. Signs in with an API key.",
+    "en": "Reads all contacts from Lexware Office (formerly lexoffice) through its public API at https://api.lexware.io/v1/. The recipe shows page-number pagination and handling the API's rate limit. Signs in with an API key."
   },
   "nav": "handbuch/",
   "main_class": "docs-page"
 } -->
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/lexware/recipe.md – nicht von Hand bearbeiten. -->
     <div class="wrap docs-layout">
       {{sidebar}}
 
       <div class="docs-content">
           <article class="prose" data-lang-block="de" lang="de">
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
-          <h1>Lexware Office</h1>
-          <p class="docs-lead">Liest alle Kontakte aus Lexware Office (vormals lexoffice). Das Rezept zeigt Paginierung mit Seitennummern und den Umgang mit dem Rate-Limit der API.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd>Lexware Office Public API, <code>https://api.lexware.io/v1/</code> (der frühere Host <code>api.lexoffice.io</code> wird abgelöst)</dd><dt>Anmeldung</dt><dd>API-Schlüssel als <code>bearer</code></dd><dt>Stand</dt><dd>Runnel-seitig geprüft: <code>runnel validate</code> und Ausführung gegen einen Testserver, der die API nachbildet. Gegen die echte API noch nicht ausgeführt – Endpunkte und Felder nach der Dokumentation des Anbieters (Stand 11/2026).</dd></dl>
-          <h2 id="prereq">Voraussetzungen</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>LEXWARE_API_KEY</code></td><td>Secret</td><td>API-Schlüssel aus den Einstellungen von Lexware Office („Öffentliche API“)</td></tr></tbody></table></div>
-          <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files">Dateien</h2>
-          {{snippet:../kochbuch/lexware/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/lexware/connections/lexware.yaml|connections/lexware.yaml}}
-          {{snippet:../kochbuch/lexware/workflows/contacts.workflow.yaml|workflows/contacts.workflow.yaml}}
-          <p>Die offizielle Dokumentation (developers.lexware.io) war beim Erstellen nicht erreichbar; Host, Paging und Rate-Limit stammen aus mehreren übereinstimmenden Quellen. Vor dem Einsatz bitte dort prüfen.</p>
-          <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (PowerShell):</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">$env:LEXWARE_API_KEY = &quot;…&quot;
-runnel run workflows/contacts.workflow.yaml</code></pre>
-          <h2 id="adapt">Anpassen</h2><ul><li>Die Kontakte stehen je Seite in <code>content</code>; Seiten zählen ab <code>0</code>, bis zu 250 Einträge je Seite.</li><li>Die API erlaubt etwa 2 Anfragen pro Sekunde und antwortet darüber mit <code>429</code>. Sendet sie <code>Retry-After</code>, wartet Runnel; sonst wiederholt <code>retry</code> die Anfrage mit wachsendem Abstand.</li><li>Weitere Listen mit demselben Muster, z. B. Belege über <code>voucherlist</code>.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/lexware">Quellen auf GitHub: <code>_src/kochbuch/lexware</code></a></p>
+          <h1 lang="en">Lexware Office contacts</h1>
+          <p class="docs-lead" lang="en">Reads all contacts from Lexware Office (formerly lexoffice) through its public API at <code>https://api.lexware.io/v1/</code>. The recipe shows page-number pagination and handling the API's rate limit. Signs in with an API key.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/lexware"><code>runnelhq/templates/lexware</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>lexware</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>connections/lexware.connection.yaml</code> – an <code>http</code> connection to the API with the key as bearer.</li><li><code>workflows/lexware-contacts.workflow.yaml</code> – reads all contacts page by page and logs how many there are; their number is the output <code>COUNT</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/lexware.connection.yaml">kind: Connection
+apiVersion: runnel/v1
+description: Lexware Office public API with an API key
+type: http
+with:
+  baseUrl: ${LEXWARE_URL}
+  auth: bearer
+  token: ${secret:LEXWARE_API_KEY}
+  headers:
+    Accept: application/json</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/lexware-contacts.workflow.yaml"># Reads all contacts page by page (page from 0, up to 250 per page; the list is in
+# "content"). The API allows about 2 requests per second: Runnel waits when it
+# answers 429 with Retry-After, retry repeats the whole request otherwise.
+#   runnel run workflows/lexware-contacts.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+outputs:
+  - name: COUNT
+    type: int
+    value: "{{ results.fetch.output.count }}"
+actions:
+  - id: start
+    type: core.start
+  - id: fetch
+    type: http.request
+    retry: { attempts: 3, backoff: 2s, strategy: exponential }
+    with:
+      connection: "lexware"
+      url: contacts
+      paginate:
+        style: page
+        items: content
+        param: page
+        start: 0
+        size: 250
+        sizeParam: size
+      timeout: 30s
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.fetch.output.count }} contacts on {{ results.fetch.output.pages }} page(s)"
+links:
+  - { from: start, to: fetch }
+  - { from: fetch, to: report }</code></pre>
+          <h2 id="setup">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>LEXWARE_API_KEY</code></td><td>Secret</td><td>API key from the Lexware Office settings (“Public API”)</td></tr><tr><td><code>LEXWARE_URL</code></td><td>Variable</td><td>Base address of the API; added to <code>project.yaml</code> with <code>https://api.lexware.io/v1/</code></td></tr></tbody></table></div>
+          <p>Set the secret in the editor on the connection <code>lexware</code>, or with <code>runnel secret set LEXWARE_API_KEY</code>.</p>
+          <h2 id="try-it">Try it</h2>
+          <p>Run the workflow in the editor, or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/lexware-contacts.workflow.yaml</code></pre>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li>Contacts are in <code>content</code> per page; pages count from <code>0</code>, up to 250 entries per page.</li><li>The API allows about 2 requests per second and answers <code>429</code> above that. If it sends <code>Retry-After</code>, Runnel waits; otherwise <code>retry</code> repeats the request with growing delays.</li><li>Other lists follow the same pattern, e.g. vouchers via <code>voucherlist</code>.</li><li>Host, paging and rate limit come from several matching sources; please check them in the official documentation (developers.lexware.io) before use.</li></ul>
+          </div>
           </article>
 
           <article class="prose" data-lang-block="en" lang="en">
           <p class="docs-eyebrow">User guide · Cookbook</p>
-          <h1>Lexware Office</h1>
-          <p class="docs-lead">Reads all contacts from Lexware Office (formerly lexoffice). The recipe shows page-number pagination and handling the API's rate limit.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd>Lexware Office public API, <code>https://api.lexware.io/v1/</code> (the former host <code>api.lexoffice.io</code> is being retired)</dd><dt>Sign-in</dt><dd>API key as <code>bearer</code></dd><dt>Status</dt><dd>Checked on the Runnel side: <code>runnel validate</code> and runs against a test server that mimics the API. Not yet run against the real API – endpoints and fields per the provider's documentation (as of 11/2026).</dd></dl>
-          <h2 id="prereq-en">Prerequisites</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>LEXWARE_API_KEY</code></td><td>Secret</td><td>API key from the Lexware Office settings (“Public API”)</td></tr></tbody></table></div>
-          <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files-en">Files</h2>
-          {{snippet:../kochbuch/lexware/project.yaml|project.yaml}}
-          {{snippet:../kochbuch/lexware/connections/lexware.yaml|connections/lexware.yaml}}
-          {{snippet:../kochbuch/lexware/workflows/contacts.workflow.yaml|workflows/contacts.workflow.yaml}}
-          <p>The official documentation (developers.lexware.io) could not be reached when this recipe was written; host, paging and rate limit come from several matching sources. Please check there before use.</p>
-          <h2 id="run-en">Running</h2><p>In the recipe folder (PowerShell):</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">$env:LEXWARE_API_KEY = &quot;…&quot;
-runnel run workflows/contacts.workflow.yaml</code></pre>
-          <h2 id="adapt-en">Adapting</h2><ul><li>Contacts are in <code>content</code> per page; pages count from <code>0</code>, up to 250 entries per page.</li><li>The API allows about 2 requests per second and answers <code>429</code> above that. If it sends <code>Retry-After</code>, Runnel waits; otherwise <code>retry</code> repeats the request with growing delays.</li><li>Other lists follow the same pattern, e.g. vouchers via <code>voucherlist</code>.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/lexware">Sources on GitHub: <code>_src/kochbuch/lexware</code></a></p>
+          <h1 lang="en">Lexware Office contacts</h1>
+          <p class="docs-lead" lang="en">Reads all contacts from Lexware Office (formerly lexoffice) through its public API at <code>https://api.lexware.io/v1/</code>. The recipe shows page-number pagination and handling the API's rate limit. Signs in with an API key.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/lexware"><code>runnelhq/templates/lexware</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>lexware</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>connections/lexware.connection.yaml</code> – an <code>http</code> connection to the API with the key as bearer.</li><li><code>workflows/lexware-contacts.workflow.yaml</code> – reads all contacts page by page and logs how many there are; their number is the output <code>COUNT</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/lexware.connection.yaml">kind: Connection
+apiVersion: runnel/v1
+description: Lexware Office public API with an API key
+type: http
+with:
+  baseUrl: ${LEXWARE_URL}
+  auth: bearer
+  token: ${secret:LEXWARE_API_KEY}
+  headers:
+    Accept: application/json</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/lexware-contacts.workflow.yaml"># Reads all contacts page by page (page from 0, up to 250 per page; the list is in
+# "content"). The API allows about 2 requests per second: Runnel waits when it
+# answers 429 with Retry-After, retry repeats the whole request otherwise.
+#   runnel run workflows/lexware-contacts.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+outputs:
+  - name: COUNT
+    type: int
+    value: "{{ results.fetch.output.count }}"
+actions:
+  - id: start
+    type: core.start
+  - id: fetch
+    type: http.request
+    retry: { attempts: 3, backoff: 2s, strategy: exponential }
+    with:
+      connection: "lexware"
+      url: contacts
+      paginate:
+        style: page
+        items: content
+        param: page
+        start: 0
+        size: 250
+        sizeParam: size
+      timeout: 30s
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.fetch.output.count }} contacts on {{ results.fetch.output.pages }} page(s)"
+links:
+  - { from: start, to: fetch }
+  - { from: fetch, to: report }</code></pre>
+          <h2 id="setup-en">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>LEXWARE_API_KEY</code></td><td>Secret</td><td>API key from the Lexware Office settings (“Public API”)</td></tr><tr><td><code>LEXWARE_URL</code></td><td>Variable</td><td>Base address of the API; added to <code>project.yaml</code> with <code>https://api.lexware.io/v1/</code></td></tr></tbody></table></div>
+          <p>Set the secret in the editor on the connection <code>lexware</code>, or with <code>runnel secret set LEXWARE_API_KEY</code>.</p>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Run the workflow in the editor, or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/lexware-contacts.workflow.yaml</code></pre>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li>Contacts are in <code>content</code> per page; pages count from <code>0</code>, up to 250 entries per page.</li><li>The API allows about 2 requests per second and answers <code>429</code> above that. If it sends <code>Retry-After</code>, Runnel waits; otherwise <code>retry</code> repeats the request with growing delays.</li><li>Other lists follow the same pattern, e.g. vouchers via <code>voucherlist</code>.</li><li>Host, paging and rate limit come from several matching sources; please check them in the official documentation (developers.lexware.io) before use.</li></ul>
+          </div>
           </article>
       </div>
     </div>

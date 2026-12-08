@@ -1,272 +1,204 @@
 #!/usr/bin/env python3
-"""Erzeugt die Rezeptseiten des Kochbuchs (_src/guide-kochbuch-<rezept>.html) aus der Liste R.
+"""Erzeugt die Rezeptseiten des Kochbuchs aus dem Katalog der Vorlagen (ADR 0030).
 
-Ein neues Rezept: Ordner _src/kochbuch/<rezept>/ anlegen, Eintrag in R ergänzen, dann
-  python3 tools/kochbuch.py && python3 tools/build.py
+Jede Vorlage in _src/templates/ (geholt mit tools/fetch-templates.py) wird eine Seite
+_src/guide-kochbuch-<id>.html: der Rahmen auf Deutsch und Englisch, das Rezept (recipe.md) auf
+Englisch – Rezepte gibt es nur auf Englisch. {name} ist durch einen Beispielnamen ersetzt (die id
+der Vorlage). Navigation und Übersicht liest tools/build.py aus _src/templates/index.json.
+
+Neue oder geänderte Rezepte entstehen im Katalog (runnelhq/templates), nicht hier:
+
+  python3 tools/fetch-templates.py && python3 tools/kochbuch.py && python3 tools/build.py
+
+recipe.md nutzt nur den Teil von Markdown, den die Regeln des Katalogs vorsehen: Überschriften,
+Absätze, Listen (ohne Verschachtelung), Tabellen, Codeblöcke und im Text `code`, **fett**,
+*kursiv* und [Links](https://…). HTML im Rezept wird nicht übernommen, sondern als Text gezeigt.
 """
-import json, html
-import pathlib
-OUT=str(pathlib.Path(__file__).resolve().parent.parent / '_src') + '/'
-CHECK_DE='Runnel-seitig geprüft: <code>runnel validate</code> und Ausführung gegen einen Testserver, der die API nachbildet. Gegen die echte API noch nicht ausgeführt – Endpunkte und Felder nach der Dokumentation des Anbieters (Stand 11/2026).'
-CHECK_EN='Checked on the Runnel side: <code>runnel validate</code> and runs against a test server that mimics the API. Not yet run against the real API – endpoints and fields per the provider\'s documentation (as of 11/2026).'
-R=[
- dict(key='open-meteo', title=('Wetter (Open-Meteo)','Weather (Open-Meteo)'),
-  lead=('Liest die aktuelle Temperatur und Windgeschwindigkeit für einen Ort. Ohne Anmeldung – das einfachste Rezept zum Ausprobieren.','Reads the current temperature and wind speed for a place. No sign-in – the simplest recipe to try things out.'),
-  api=('<a href="https://open-meteo.com/en/docs">Open-Meteo Forecast API</a>, für nicht-kommerzielle Nutzung frei','<a href="https://open-meteo.com/en/docs">Open-Meteo Forecast API</a>, free for non-commercial use'),
-  auth=('keine','none'),
-  prereq=[],
-  files=['project.yaml','connections/open-meteo.yaml','workflows/weather.workflow.yaml'],
-  run=['runnel run workflows/weather.workflow.yaml','runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/weather.workflow.yaml'],
-  adapt=[('<code>LAT</code>, <code>LON</code>, <code>PLACE</code> als Parameter oder Standardwerte setzen.','Set <code>LAT</code>, <code>LON</code>, <code>PLACE</code> as parameters or defaults.'),
-         ('Weitere Werte unter <code>current</code> abfragen, z. B. <code>relative_humidity_2m</code>; sie stehen dann unter <code>body.current</code>.','Request more values under <code>current</code>, e.g. <code>relative_humidity_2m</code>; they appear under <code>body.current</code>.'),
-         ('Für kommerzielle Nutzung die Bedingungen von Open-Meteo beachten.','For commercial use, observe Open-Meteo\'s terms.')],
-  note=None),
- dict(key='teams', title=('Microsoft Teams','Microsoft Teams'),
-  lead=('Schickt eine Nachricht als Karte in einen Teams-Kanal – über einen Workflow-Webhook. Der Workflow <code>notify</code> dient als Connector: Andere Workflows rufen ihn auf, z. B. auf einem Fehler-Link.','Posts a message as a card to a Teams channel – through a workflow webhook. The <code>notify</code> workflow acts as a connector: other workflows call it, e.g. on a failure link.'),
-  api=('Microsoft Teams, Workflows-App: Vorlage „Post to a channel when a webhook request is received“','Microsoft Teams, Workflows app: template “Post to a channel when a webhook request is received”'),
-  auth=('Signatur <code>sig</code> in der Adresse, als <code>apiKey</code> in der Query','Signature <code>sig</code> in the address, as <code>apiKey</code> in the query'),
-  prereq=[('TEAMS_URL','Variable','Adresse des Webhooks aus Teams <strong>ohne</strong> den Teil <code>&amp;sig=…</code>','Webhook address from Teams <strong>without</strong> the part <code>&amp;sig=…</code>'),
-          ('TEAMS_SIG','Secret','Wert von <code>sig</code> aus der Adresse – als Umgebungsvariable','Value of <code>sig</code> from the address – as an environment variable')],
-  files=['project.yaml','connections/teams.yaml','workflows/notify.workflow.yaml','workflows/notify-on-failure.workflow.yaml'],
-  run=['$env:TEAMS_SIG = "…"','runnel run --param TITLE="Import done" --param TEXT="1.234 rows" workflows/notify.workflow.yaml'],
-  adapt=[('In Teams am Kanal „Workflows“ wählen, die Vorlage für Webhooks anlegen und die angezeigte Adresse kopieren. Alles bis vor <code>&amp;sig=</code> wird <code>TEAMS_URL</code>, der Wert danach <code>TEAMS_SIG</code>.','In Teams, choose “Workflows” on the channel, create the webhook template and copy the address shown. Everything up to <code>&amp;sig=</code> becomes <code>TEAMS_URL</code>, the value after it <code>TEAMS_SIG</code>.'),
-         ('Die Karte ist eine <a href="https://adaptivecards.io/designer/">Adaptive Card</a>; weitere Elemente unter <code>content.body</code> ergänzen. Eine Nachricht darf höchstens 28 KB groß sein.','The card is an <a href="https://adaptivecards.io/designer/">Adaptive Card</a>; add elements under <code>content.body</code>. A message may be at most 28 KB.'),
-         ('Die Signatur ist ein Zugangsdatum: Wer die vollständige Adresse kennt, kann in den Kanal schreiben. Deshalb steht sie als Secret in der Connection und nicht im Workflow.','The signature is a credential: anyone with the full address can post to the channel. That is why it is a secret in the connection, not in the workflow.')],
-  note=('Die Action nennt die vollständige Adresse (<code>url: ${TEAMS_URL}</code>), weil die Query der Webhook-Adresse erhalten bleiben muss; die Connection hängt die Signatur an. Ein Aufruf aus einem anderen Workflow steht in <code>notify-on-failure.workflow.yaml</code>.','The action names the full address (<code>url: ${TEAMS_URL}</code>) because the query of the webhook address must be kept; the connection adds the signature. A call from another workflow is in <code>notify-on-failure.workflow.yaml</code>.')),
- dict(key='github', title=('GitHub','GitHub'),
-  lead=('Liest alle offenen Issues eines Repositorys Seite für Seite und legt bei Bedarf ein neues Issue an – etwa wenn ein nächtlicher Import scheitert.','Reads all open issues of a repository page by page and creates a new issue when needed – e.g. when a nightly import fails.'),
-  api=('<a href="https://docs.github.com/en/rest">GitHub REST API</a>, Version <code>2022-11-28</code>','<a href="https://docs.github.com/en/rest">GitHub REST API</a>, version <code>2022-11-28</code>'),
-  auth=('Personal Access Token als <code>bearer</code>','Personal access token as <code>bearer</code>'),
-  prereq=[('GITHUB_TOKEN','Secret','Fine-grained Personal Access Token mit Lesezugriff auf Issues (zum Anlegen: Schreibzugriff)','Fine-grained personal access token with read access to issues (to create: write access)')],
-  files=['project.yaml','connections/github.yaml','workflows/open-issues.workflow.yaml','workflows/create-issue.workflow.yaml'],
-  run=['$env:GITHUB_TOKEN = "github_pat_…"','runnel run --param REPO=owner/name workflows/open-issues.workflow.yaml','runnel run --param REPO=owner/name --param TITLE="Import failed" workflows/create-issue.workflow.yaml'],
-  adapt=[('Andere Endpunkte wie <code>repos/${REPO}/pulls</code> oder <code>repos/${REPO}/releases</code> nutzen dieselbe Connection und dieselbe Paginierung.','Other endpoints such as <code>repos/${REPO}/pulls</code> or <code>repos/${REPO}/releases</code> use the same connection and pagination.'),
-         ('Für GitHub Enterprise Server <code>GITHUB_URL</code> auf <code>https://&lt;host&gt;/api/v3/</code> setzen.','For GitHub Enterprise Server, set <code>GITHUB_URL</code> to <code>https://&lt;host&gt;/api/v3/</code>.'),
-         ('<code>maxItems</code> (Standard 10.000) begrenzt die gelesenen Issues; mehr ist ein Fehler.','<code>maxItems</code> (default 10,000) limits the issues read; more is an error.')],
-  note=('GitHub nennt die nächste Seite im Header <code>Link</code>, daher <code>style: link</code>. Ohne Token funktionieren öffentliche Repositories mit deutlich weniger Anfragen pro Stunde – dafür <code>auth</code> und <code>token</code> in der Connection weglassen.','GitHub names the next page in the <code>Link</code> header, hence <code>style: link</code>. Public repositories work without a token at far fewer requests per hour – then omit <code>auth</code> and <code>token</code> in the connection.')),
- dict(key='hubspot', title=('HubSpot','HubSpot'),
-  lead=('Liest alle Kontakte aus dem HubSpot-CRM und legt neue Kontakte an. <code>create-contact</code> ist ein Connector mit Parametern und der ID als Output.','Reads all contacts from the HubSpot CRM and creates new contacts. <code>create-contact</code> is a connector with parameters and the ID as output.'),
-  api=('<a href="https://developers.hubspot.com/docs/api/crm/contacts">HubSpot CRM API v3, Contacts</a>','<a href="https://developers.hubspot.com/docs/api/crm/contacts">HubSpot CRM API v3, Contacts</a>'),
-  auth=('Access Token einer Private App als <code>bearer</code>','Private app access token as <code>bearer</code>'),
-  prereq=[('HUBSPOT_TOKEN','Secret','Access Token einer Private App mit den Bereichen <code>crm.objects.contacts.read</code> und <code>.write</code>','Access token of a private app with the scopes <code>crm.objects.contacts.read</code> and <code>.write</code>')],
-  files=['project.yaml','connections/hubspot.yaml','workflows/contacts.workflow.yaml','workflows/create-contact.workflow.yaml'],
-  run=['$env:HUBSPOT_TOKEN = "pat-…"','runnel run workflows/contacts.workflow.yaml','runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/create-contact.workflow.yaml'],
-  adapt=[('Weitere Eigenschaften über <code>query.properties</code> lesen bzw. unter <code>body.properties</code> schreiben.','Read more properties via <code>query.properties</code> or write them under <code>body.properties</code>.'),
-         ('Firmen und Deals funktionieren gleich: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.','Companies and deals work the same: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.'),
-         ('Gibt es eine E-Mail schon, antwortet HubSpot mit <code>409</code>. Mit <code>failOnError: false</code> und einem Link mit Bedingung auf <code>result.output.status</code> lässt sich das abfangen.','If an e-mail already exists, HubSpot answers <code>409</code>. With <code>failOnError: false</code> and a link conditioned on <code>result.output.status</code> this can be handled.')],
-  note=('HubSpot liefert den Cursor der nächsten Seite in <code>paging.next.after</code> und erwartet ihn als Query-Parameter <code>after</code>, daher <code>style: cursor</code>. Auf der letzten Seite fehlt <code>paging.next</code>.','HubSpot returns the next page\'s cursor in <code>paging.next.after</code> and expects it as the query parameter <code>after</code>, hence <code>style: cursor</code>. On the last page <code>paging.next</code> is missing.')),
- dict(key='lexware', title=('Lexware Office','Lexware Office'),
-  lead=('Liest alle Kontakte aus Lexware Office (vormals lexoffice). Das Rezept zeigt Paginierung mit Seitennummern und den Umgang mit dem Rate-Limit der API.','Reads all contacts from Lexware Office (formerly lexoffice). The recipe shows page-number pagination and handling the API\'s rate limit.'),
-  api=('Lexware Office Public API, <code>https://api.lexware.io/v1/</code> (der frühere Host <code>api.lexoffice.io</code> wird abgelöst)','Lexware Office public API, <code>https://api.lexware.io/v1/</code> (the former host <code>api.lexoffice.io</code> is being retired)'),
-  auth=('API-Schlüssel als <code>bearer</code>','API key as <code>bearer</code>'),
-  prereq=[('LEXWARE_API_KEY','Secret','API-Schlüssel aus den Einstellungen von Lexware Office („Öffentliche API“)','API key from the Lexware Office settings (“Public API”)')],
-  files=['project.yaml','connections/lexware.yaml','workflows/contacts.workflow.yaml'],
-  run=['$env:LEXWARE_API_KEY = "…"','runnel run workflows/contacts.workflow.yaml'],
-  adapt=[('Die Kontakte stehen je Seite in <code>content</code>; Seiten zählen ab <code>0</code>, bis zu 250 Einträge je Seite.','Contacts are in <code>content</code> per page; pages count from <code>0</code>, up to 250 entries per page.'),
-         ('Die API erlaubt etwa 2 Anfragen pro Sekunde und antwortet darüber mit <code>429</code>. Sendet sie <code>Retry-After</code>, wartet Runnel; sonst wiederholt <code>retry</code> die Anfrage mit wachsendem Abstand.','The API allows about 2 requests per second and answers <code>429</code> above that. If it sends <code>Retry-After</code>, Runnel waits; otherwise <code>retry</code> repeats the request with growing delays.'),
-         ('Weitere Listen mit demselben Muster, z. B. Belege über <code>voucherlist</code>.','Other lists follow the same pattern, e.g. vouchers via <code>voucherlist</code>.')],
-  note=('Die offizielle Dokumentation (developers.lexware.io) war beim Erstellen nicht erreichbar; Host, Paging und Rate-Limit stammen aus mehreren übereinstimmenden Quellen. Vor dem Einsatz bitte dort prüfen.','The official documentation (developers.lexware.io) could not be reached when this recipe was written; host, paging and rate limit come from several matching sources. Please check there before use.')),
-]
+import html
+import json
+import re
+import sys
+from pathlib import Path
 
-OFF_DE='<code>runnel validate</code> und vollständig ausgeführt mit den Beispieldaten des Rezepts.'
-OFF_EN='<code>runnel validate</code> and run completely with the recipe\'s sample data.'
-R += [
- dict(key='sharepoint', title=('SharePoint (Microsoft Graph)','SharePoint (Microsoft Graph)'),
-  lead=('Lädt ZIP-Dateien aus einer SharePoint-Dokumentbibliothek herunter, entpackt sie und liest die enthaltenen CSV-Dateien in eine Datei. Das Rezept zeigt die Anmeldung mit OAuth2 (Client Credentials) und den Download mit <code>saveTo</code>.','Downloads ZIP files from a SharePoint document library, unpacks them and reads the CSV files inside into one file. The recipe shows OAuth2 sign-in (client credentials) and downloading with <code>saveTo</code>.'),
-  api=('<a href="https://learn.microsoft.com/en-us/graph/api/driveitem-get-content">Microsoft Graph, Inhalt einer Datei herunterladen</a>','<a href="https://learn.microsoft.com/en-us/graph/api/driveitem-get-content">Microsoft Graph, download a file\'s content</a>'),
-  auth=('OAuth2 Client Credentials einer in Microsoft Entra registrierten Anwendung','OAuth2 client credentials of an application registered in Microsoft Entra'),
-  prereq=[('GRAPH_TENANT','Variable','Tenant, z. B. <code>contoso.onmicrosoft.com</code>','Tenant, e.g. <code>contoso.onmicrosoft.com</code>'),
-          ('GRAPH_CLIENT_ID','Variable','Anwendungs-ID (Client-ID) der registrierten Anwendung','Application (client) ID of the registered application'),
-          ('SHAREPOINT_SITE','Variable','Site als <code>host:/pfad:</code>, z. B. <code>contoso.sharepoint.com:/sites/Finance:</code>','Site as <code>host:/path:</code>, e.g. <code>contoso.sharepoint.com:/sites/Finance:</code>'),
-          ('GRAPH_CLIENT_SECRET','Secret','Geheimer Clientschlüssel der Anwendung','Client secret of the application')],
-  files=['project.yaml','connections/sharepoint.yaml','workflows/orders.workflow.yaml','workflows/file.workflow.yaml','pipelines/orders.pipeline.yaml'],
-  run=['$env:GRAPH_CLIENT_SECRET = "…"','runnel run -v workflows/orders.workflow.yaml',"runnel run -v --param 'PATHS=[\"Exports/2026/orders-north.zip\"]' workflows/orders.workflow.yaml"],
-  adapt=[('In Microsoft Entra eine Anwendung registrieren und ihr die Anwendungsberechtigung <code>Sites.Selected</code> geben (Zugriff je Site freigeben, empfohlen) oder <code>Files.Read.All</code>; einen geheimen Clientschlüssel anlegen.','Register an application in Microsoft Entra and give it the application permission <code>Sites.Selected</code> (access granted per site, recommended) or <code>Files.Read.All</code>; create a client secret.'),
-         ('Die Pfade der Dateien stehen im Parameter <code>PATHS</code> (JSON-Liste), relativ zur Dokumentbibliothek der Site.','The file paths are in the parameter <code>PATHS</code> (JSON list), relative to the site\'s document library.'),
-         ('Für andere Dateiarten den Schritt <code>unpack</code> weglassen und die Pipeline direkt mit <code>results.download.output.path</code> aufrufen.','For other file types, drop the <code>unpack</code> step and call the pipeline directly with <code>results.download.output.path</code>.'),
-         ('Andere Graph-Endpunkte (Mail, Teams, Benutzer) nutzen dieselbe Connection; Listen mit <code>paginate: { style: url, next: "@odata.nextLink", items: value }</code>.','Other Graph endpoints (mail, Teams, users) use the same connection; lists with <code>paginate: { style: url, next: "@odata.nextLink", items: value }</code>.')],
-  note=('Runnel holt das Token selbst und hält es bis kurz vor Ablauf im Speicher. Graph beantwortet <code>…:/content</code> mit einer Weiterleitung zum Download; zu einem anderen Host geht das Token dabei nicht mit. <code>saveTo</code> schreibt die Antwort direkt in eine Datei, ihr Pfad steht in <code>output.path</code>. Die Dateien werden nacheinander verarbeitet (<code>forEach</code> ohne <code>parallel</code>), weil alle an dieselbe CSV-Datei anhängen.','Runnel fetches the token itself and keeps it in memory until shortly before it expires. Graph answers <code>…:/content</code> with a redirect to the download; the token does not go along to another host. <code>saveTo</code> writes the response straight into a file, its path is in <code>output.path</code>. Files are processed one after the other (<code>forEach</code> without <code>parallel</code>) because all of them append to the same CSV file.'),
-  check=('Runnel-seitig geprüft: <code>runnel validate</code> und Ausführung gegen einen Testserver mit Token-Abruf, Weiterleitung und ZIP-Download. Gegen Microsoft Graph noch nicht ausgeführt – nach der Dokumentation von Microsoft (Stand 11/2026).','Checked on the Runnel side: <code>runnel validate</code> and runs against a test server with token request, redirect and ZIP download. Not yet run against Microsoft Graph – per Microsoft\'s documentation (as of 11/2026).')),
- dict(key='excel', title=('Excel lesen und schreiben','Reading and writing Excel'),
-  lead=('Liest Bestellungen aus einer Excel-Mappe, schreibt sie als CSV-Datei und als neue, formatierte Mappe. Fehlerhafte Zeilen gehen in eine eigene Datei.','Reads orders from an Excel workbook and writes them as a CSV file and as a new, formatted workbook. Faulty rows go into a separate file.'),
-  apiLabel=('Bausteine','Components'),
-  api=('<code>excel.input</code>, <code>excel.output</code>, <code>csv.output</code>','<code>excel.input</code>, <code>excel.output</code>, <code>csv.output</code>'),
-  auth=('keine – nur Dateien','none – files only'),
-  prereq=[],
-  files=['project.yaml','pipelines/orders.pipeline.yaml','workflows/export.workflow.yaml'],
-  run=['runnel run workflows/export.workflow.yaml'],
-  adapt=[('<code>sheet</code> und <code>range</code> an die eigene Mappe anpassen: <code>range: A3</code> heißt, die Tabelle beginnt mit der Kopfzeile in A3; <code>emptyRows: stop</code> endet an der ersten leeren Zeile, etwa vor einer Summenzeile.','Adapt <code>sheet</code> and <code>range</code> to your workbook: <code>range: A3</code> means the table starts with its header in A3; <code>emptyRows: stop</code> ends at the first empty row, e.g. before a sum row.'),
-         ('Zahlen, Daten und Wahrheitswerte kommen aus Excel bereits typisiert; <code>fields</code> wählt nur die Spalten und prüft die Typen. Spalten mit anderem Namen holt <code>from</code>.','Numbers, dates and booleans already come typed from Excel; <code>fields</code> only picks the columns and checks their types. Columns with another name are taken with <code>from</code>.'),
-         ('Beim Schreiben bleibt eine Zahl eine Zahl: <code>format</code> nimmt ein Runnel-Muster wie <code>#.##0,00</code>, <code>excelFormat</code> einen eigenen Excel-Code wie <code>#,##0.00 "€"</code>. Mit <code>ifExists: sheet</code> ersetzt Runnel nur ein Blatt einer vorhandenen Mappe.','When writing, a number stays a number: <code>format</code> takes a Runnel pattern such as <code>#.##0,00</code>, <code>excelFormat</code> a custom Excel code such as <code>#,##0.00 "€"</code>. With <code>ifExists: sheet</code> Runnel replaces just one sheet of an existing workbook.')],
-  note=('Die Beispielmappe <code>data/orders.xlsx</code> hat über der Tabelle einen Titel und darunter eine Summenzeile; Bestellung 1004 enthält <code>#N/A</code> im Betrag und landet über den Fehler-Link in <code>out/excel-rejected.csv</code>. Der Workflow legt den Ordner <code>out</code> an, weil die Ausgaben fehlende Ordner nicht erzeugen.','The sample workbook <code>data/orders.xlsx</code> has a title above the table and a sum row below it; order 1004 contains <code>#N/A</code> as amount and goes over the error link into <code>out/excel-rejected.csv</code>. The workflow creates the folder <code>out</code> because the outputs don\'t create missing folders.'),
-  check=(OFF_DE,OFF_EN)),
- dict(key='xml', title=('XML-Austausch','XML exchange'),
-  lead=('Liest Bestellungen aus einem XML-Export eines ERP-Systems, schreibt sie als CSV und als XML in der Struktur, die ein Partner erwartet.','Reads orders from an ERP system\'s XML export and writes them as CSV and as XML in the structure a partner expects.'),
-  apiLabel=('Bausteine','Components'),
-  api=('<code>xml.input</code>, <code>xml.output</code>, <code>csv.output</code>','<code>xml.input</code>, <code>xml.output</code>, <code>csv.output</code>'),
-  auth=('keine – nur Dateien','none – files only'),
-  prereq=[],
-  files=['project.yaml','data/orders.xml','pipelines/orders.pipeline.yaml','workflows/export.workflow.yaml'],
-  run=['runnel run workflows/export.workflow.yaml'],
-  adapt=[('<code>records</code> ist der Pfad der Elemente, die Datensätze sind (<code>Bestellungen/Bestellung</code>); Präfixe von Namensräumen werden nicht geschrieben.','<code>records</code> is the path of the elements that are records (<code>Bestellungen/Bestellung</code>); namespace prefixes are not written.'),
-         ('Beim Lesen holt <code>from</code> ein Attribut (<code>@nr</code>), ein verschachteltes Element (<code>Kunde/Name</code>) oder dessen Attribut (<code>Kunde/@id</code>).','When reading, <code>from</code> takes an attribute (<code>@nr</code>), a nested element (<code>Kunde/Name</code>) or its attribute (<code>Kunde/@id</code>).'),
-         ('Beim Schreiben legt <code>as</code> fest, wohin ein Feld kommt: als Attribut (<code>@number</code>) oder verschachtelt (<code>customer/name</code>); <code>root</code> und <code>record</code> benennen Wurzel- und Datensatz-Element.','When writing, <code>as</code> decides where a field goes: as an attribute (<code>@number</code>) or nested (<code>customer/name</code>); <code>root</code> and <code>record</code> name the root and record elements.')],
-  note=('Bestellung 1004 hat „k. A.“ als Betrag und geht über den Fehler-Link nach <code>out/xml-rejected.csv</code>, mit der Zeile der Bestellung in <code>_error</code>.','Order 1004 has “k. A.” as amount and goes over the error link to <code>out/xml-rejected.csv</code>, with the order\'s line in <code>_error</code>.'),
-  check=(OFF_DE,OFF_EN)),
-]
-PLUG_DE='<code>runnel validate</code> und vollständig ausgeführt mit den Beispieldaten des Rezepts.'
-PLUG_EN='<code>runnel validate</code> and run completely with the recipe\'s sample data.'
-LDAP_DE='<code>runnel validate</code>; ausgeführt gegen OpenLDAP mit TLS und 1.200 Benutzern (Paging), dabei mit den Attributen von OpenLDAP statt <code>sAMAccountName</code>, <code>memberOf</code> und <code>objectGUID</code>. Gegen ein echtes Active Directory noch nicht ausgeführt.'
-LDAP_EN='<code>runnel validate</code>; run against OpenLDAP with TLS and 1,200 users (paging), using OpenLDAP\'s attributes instead of <code>sAMAccountName</code>, <code>memberOf</code> and <code>objectGUID</code>. Not yet run against a real Active Directory.'
-R += [
- dict(key='iban', title=('IBANs prüfen (Plugin)','Validating IBANs (plugin)'),
-  lead=('Prüft die IBANs einer CSV-Datei mit dem Plugin <code>iban</code>: gültige gehen in einheitlicher Schreibweise mit Land und Bankleitzahl weiter, ungültige mit dem Grund in eine eigene Datei. Dazu bildet eine Action eine IBAN aus Bankleitzahl und Kontonummer.','Checks the IBANs of a CSV file with the <code>iban</code> plugin: valid ones go on in a uniform notation with country and bank code, invalid ones with the reason into a separate file. An action also builds an IBAN from bank code and account number.'),
-  apiLabel=('Plugin','Plugin'),
-  api=('<a href="https://github.com/runnelhq/plugin-iban"><code>runnelhq/plugin-iban</code></a>: Transform und Action <code>iban.validate</code>, Action <code>iban.create</code>; rechnet nur lokal','<a href="https://github.com/runnelhq/plugin-iban"><code>runnelhq/plugin-iban</code></a>: transform and action <code>iban.validate</code>, action <code>iban.create</code>; computes locally only'),
-  auth=('keine – nichts wird gesendet','none – nothing is sent'),
-  prereq=[('plugins/iban','Plugin','Archiv von den <a href="https://github.com/runnelhq/plugin-iban/releases">Releases</a> nach <code>plugins/</code> entpacken und mit <code>runnel plugins trust</code> freigeben – siehe <a href="plugins.html#installieren">Plugins installieren</a>','Unpack the archive from the <a href="https://github.com/runnelhq/plugin-iban/releases">releases</a> into <code>plugins/</code> and trust it with <code>runnel plugins trust</code> – see <a href="plugins.html#install">Installing plugins</a>')],
-  files=['project.yaml','data/accounts.csv','pipelines/accounts.pipeline.yaml','workflows/check.workflow.yaml'],
-  run=['Expand-Archive .\\runnel-plugin-iban_<version>_windows_amd64.zip -DestinationPath .\\plugins','runnel plugins trust . --plugin iban','runnel run workflows/check.workflow.yaml'],
-  adapt=[('<code>format</code> bestimmt die Schreibweise gültiger IBANs: <code>electronic</code> (ohne Leerzeichen), <code>print</code> (Vierergruppen) oder <code>keep</code>. <code>countryField</code>, <code>bankCodeField</code> und <code>branchCodeField</code> legen neue Felder an; leer lassen, wenn sie nicht gebraucht werden.','<code>format</code> sets the notation of valid IBANs: <code>electronic</code> (no spaces), <code>print</code> (groups of four) or <code>keep</code>. <code>countryField</code>, <code>bankCodeField</code> and <code>branchCodeField</code> add new fields; leave them empty if not needed.'),
-         ('Statt auf den Fehler-Link kann <code>invalid: &lt;id&gt;</code> ungültige Datensätze unverändert an einen anderen Transform geben, z. B. für eine Liste zur Nachbearbeitung. <code>allowEmpty: true</code> lässt leere IBANs durch.','Instead of the error link, <code>invalid: &lt;id&gt;</code> passes invalid records unchanged to another transform, e.g. for a list to fix by hand. <code>allowEmpty: true</code> lets empty IBANs through.'),
-         ('Für einzelne Werte im Workflow, etwa aus einem HTTP-Trigger: Action <code>iban.validate</code> mit <code>iban: ${IBAN}</code>; mit <code>failOnInvalid: true</code> scheitert sie bei einer ungültigen IBAN.','For single values in a workflow, e.g. from an HTTP trigger: action <code>iban.validate</code> with <code>iban: ${IBAN}</code>; with <code>failOnInvalid: true</code> it fails for an invalid IBAN.')],
-  note=('Die Beispieldatei enthält drei gültige IBANs (DE, AT, IT) und zwei ungültige: eine mit falscher Prüfziffer und eine mit einer Stelle zu wenig. Sie landen mit <code>_error</code> („the check digits are wrong …“, „an IBAN of DE has 22 characters, not 21“) in <code>out/accounts-rejected.csv</code>. Geprüft werden Land, Länge, Aufbau und Prüfziffern – nicht, ob Bank oder Konto existieren.','The sample file has three valid IBANs (DE, AT, IT) and two invalid ones: one with a wrong check digit and one with a digit missing. They end up in <code>out/accounts-rejected.csv</code> with <code>_error</code> (“the check digits are wrong …”, “an IBAN of DE has 22 characters, not 21”). Country, length, structure and check digits are checked – not whether bank or account exist.'),
-  check=(PLUG_DE,PLUG_EN)),
- dict(key='ldap', title=('Active Directory (Plugin)','Active Directory (plugin)'),
-  lead=('Exportiert die aktiven Benutzer einer Organisationseinheit seitenweise als CSV-Datei und listet die Mitglieder einer Gruppe – mit dem Plugin <code>ldap</code> und seinem Connection-Typ.','Exports the active users of an organizational unit page by page as a CSV file and lists the members of a group – with the <code>ldap</code> plugin and its connection type.'),
-  apiLabel=('Plugin','Plugin'),
-  api=('<a href="https://github.com/runnelhq/plugin-ldap"><code>runnelhq/plugin-ldap</code></a>: Connection-Typ <code>ldap</code>, Transform <code>ldap.input</code>, Action <code>ldap.search</code>; auch für OpenLDAP','<a href="https://github.com/runnelhq/plugin-ldap"><code>runnelhq/plugin-ldap</code></a>: connection type <code>ldap</code>, transform <code>ldap.input</code>, action <code>ldap.search</code>; also for OpenLDAP'),
-  auth=('Dienstkonto mit Lesezugriff, über LDAPS (TLS)','Service account with read access, via LDAPS (TLS)'),
-  prereq=[('plugins/ldap','Plugin','Archiv von den <a href="https://github.com/runnelhq/plugin-ldap/releases">Releases</a> nach <code>plugins/</code> entpacken und mit <code>runnel plugins trust</code> freigeben','Unpack the archive from the <a href="https://github.com/runnelhq/plugin-ldap/releases">releases</a> into <code>plugins/</code> and trust it with <code>runnel plugins trust</code>'),
-          ('LDAP_URL, LDAP_USER, LDAP_BASE','Variable','Domänencontroller (<code>ldaps://…</code>), Dienstkonto (<code>user@domain</code>) und Basis der Suche','Domain controller (<code>ldaps://…</code>), service account (<code>user@domain</code>) and search base'),
-          ('AD_PASSWORD','Secret','Passwort des Dienstkontos – als Umgebungsvariable','Password of the service account – as an environment variable')],
-  files=['project.yaml','connections/ad.yaml','pipelines/users.pipeline.yaml','workflows/export.workflow.yaml','workflows/group-members.workflow.yaml'],
-  run=['$env:AD_PASSWORD = "…"','runnel run workflows/export.workflow.yaml','runnel run --param OU=OU=Sales,OU=Users workflows/export.workflow.yaml','runnel run --param GROUP=App-Users workflows/group-members.workflow.yaml'],
-  adapt=[('Im Editor zeigt die Connection die Felder des Plugins; „Test connection“ meldet sich nur an und liest die Version des Servers – geschrieben wird nichts. Vertraut der Rechner der CA des Domänencontrollers nicht, nennt <code>caFile</code> sie als PEM-Datei.','In the editor the connection shows the plugin\'s fields; “Test connection” only signs in and reads the server version – nothing is written. If the computer does not trust the domain controller\'s CA, <code>caFile</code> names it as a PEM file.'),
-         ('„Detect fields“ an <code>ldap.input</code> liest die ersten Einträge mit allen Attributen und schlägt Typen vor, z. B. <code>datetime</code> für <code>lastLogonTimestamp</code> und <code>pwdLastSet</code>. Ohne <code>fields</code> kommen <code>dn</code> und alle Attribute als Text.','“Detect fields” on <code>ldap.input</code> reads the first entries with all attributes and suggests types, e.g. <code>datetime</code> for <code>lastLogonTimestamp</code> and <code>pwdLastSet</code>. Without <code>fields</code>, <code>dn</code> and all attributes come as text.'),
-         ('Werte aus Parametern oder Variablen gehören immer in <code>filterValues</code> und werden dort für LDAP maskiert. Direkt in <code>filter</code> könnte ein Wert wie <code>*)(cn=*</code> die Suche ändern; im Rezept findet er schlicht keine Gruppe.','Values from parameters or variables always belong in <code>filterValues</code>, where they are escaped for LDAP. Directly in <code>filter</code>, a value such as <code>*)(cn=*</code> could change the search; in the recipe it simply finds no group.')],
-  note=('Das Plugin liest mit <code>pageSize</code> seitenweise; so liefert Active Directory auch mehr als 1.000 Einträge, und im Speicher liegt immer nur etwa eine Seite. Mehrere Werte eines Attributs (<code>memberOf</code>) verbindet es im Textfeld mit <code>; </code>, <code>objectGUID</code> kommt in der üblichen Schreibweise. Der Filter wählt nur aktive Konten: Bit 2 von <code>userAccountControl</code> (deaktiviert) ist nicht gesetzt.','The plugin reads page by page with <code>pageSize</code>; this way Active Directory returns more than 1,000 entries too, and only about one page is in memory. Several values of an attribute (<code>memberOf</code>) are joined with <code>; </code> in a text field, <code>objectGUID</code> comes in its usual notation. The filter selects active accounts only: bit 2 of <code>userAccountControl</code> (disabled) is not set.'),
-  check=(LDAP_DE,LDAP_EN)),
-]
-FAKER_DE='<code>runnel validate</code> und vollständig ausgeführt; zwei Läufe mit demselben <code>PSEUDONYM_SEED</code> ergeben dieselben Dateien.'
-FAKER_EN='<code>runnel validate</code> and run completely; two runs with the same <code>PSEUDONYM_SEED</code> give the same files.'
-R += [
- dict(key='testdaten', title=('Testdaten (Plugin)','Test data (plugin)'),
-  lead=('Erzeugt 1.000 Testkunden mit Namen, Adressen, IBAN und Geburtsdatum und pseudonymisiert echte Kundendaten: Gleiche Kundennummern bekommen dieselbe Ersatznummer, auch über Tabellen und Läufe hinweg. Mit dem Plugin <code>faker</code>.','Generates 1,000 test customers with names, addresses, IBAN and birth date and pseudonymizes real customer data: equal customer numbers get the same replacement, across tables and runs too. With the <code>faker</code> plugin.'),
-  apiLabel=('Plugin','Plugin'),
-  api=('<a href="https://github.com/runnelhq/plugin-faker"><code>runnelhq/plugin-faker</code></a>: Eingabe <code>faker.rows</code>, Transform <code>faker.fill</code>, Action <code>faker.value</code>; gebaut mit dem Rust-SDK','<a href="https://github.com/runnelhq/plugin-faker"><code>runnelhq/plugin-faker</code></a>: input <code>faker.rows</code>, transform <code>faker.fill</code>, action <code>faker.value</code>; built with the Rust SDK'),
-  auth=('keine – rechnet nur lokal','none – computes locally only'),
-  prereq=[('plugins/faker','Plugin','Archiv von den <a href="https://github.com/runnelhq/plugin-faker/releases">Releases</a> nach <code>plugins/</code> entpacken und mit <code>runnel plugins trust</code> freigeben – siehe <a href="plugins.html#installieren">Plugins installieren</a>','Unpack the archive from the <a href="https://github.com/runnelhq/plugin-faker/releases">releases</a> into <code>plugins/</code> and trust it with <code>runnel plugins trust</code> – see <a href="plugins.html#install">Installing plugins</a>'),
-          ('PSEUDONYM_SEED','Variable','Schlüssel der Pseudonyme, eine ganze Zahl – als Umgebungsvariable, nie im Projekt','Key of the pseudonyms, a whole number – as an environment variable, never in the project')],
-  files=['project.yaml','data/customers.csv','pipelines/customers.pipeline.yaml','pipelines/pseudonymize.pipeline.yaml','workflows/generate.workflow.yaml'],
-  run=['Expand-Archive .\\runnel-plugin-faker_<version>_windows_amd64.zip -DestinationPath .\\plugins','runnel plugins trust . --plugin faker','$env:PSEUDONYM_SEED = "…"   # eine ganze Zahl','runnel run workflows/generate.workflow.yaml','runnel run --param COUNT=100000 pipelines/customers.pipeline.yaml'],
-  adapt=[('Felder wählt <code>kind</code>: Personen (<code>firstName</code>, <code>salutation</code> passend zum Vornamen), Adressen mit echten Städten und passender Postleitzahl, <code>iban</code>, <code>bic</code> und <code>vatId</code> mit gültiger Prüfziffer, Zahlen und Daten mit <code>min</code>/<code>max</code>, <code>pick</code> mit Gewichten und <code>pattern</code> wie <code>KD-#####</code>. <code>nullRate</code> erzeugt leere Werte, um Wege für fehlende Daten zu testen.','<code>kind</code> chooses the fields: people (<code>firstName</code>, <code>salutation</code> matching the first name), addresses with real cities and matching postcodes, <code>iban</code>, <code>bic</code> and <code>vatId</code> with valid check digits, numbers and dates with <code>min</code>/<code>max</code>, <code>pick</code> with weights and <code>pattern</code> such as <code>KD-#####</code>. <code>nullRate</code> produces empty values to test paths for missing data.'),
-         ('<code>seed</code> macht Testdaten wiederholbar: gleiche Konfiguration, gleiche Daten auf jedem System. Ein neues Feld ändert die anderen nicht. <code>locale: en</code> erzeugt englische Daten.','<code>seed</code> makes test data repeatable: same configuration, same data on every system. A new field does not change the others. <code>locale: en</code> produces English data.'),
-         ('Für einen einzelnen Wert im Workflow, etwa für einen Test: Action <code>faker.value</code> mit <code>kind: iban</code>; das Ergebnis steht in <code>results.&lt;id&gt;.output</code>.','For a single value in a workflow, e.g. for a test: action <code>faker.value</code> with <code>kind: iban</code>; the result is in <code>results.&lt;id&gt;.output</code>.')],
-  note=('Mit <code>consistent: true</code> hängt der Ersatz nur vom Eingabewert, dem Namen des Feldes und <code>seed</code> ab: Kundennummer 4711 wird in jeder Zeile und in jeder Tabelle mit gleichem Feldnamen zu derselben Nummer. Wer den Seed kennt, kann Ersatzwerte durch Ausprobieren zurückführen – deshalb kommt er aus einer Umgebungsvariablen. Pseudonymisieren ersetzt nur die genannten Felder; Ort und Umsatz bleiben, die Daten sind also nicht anonym. <code>runnel validate</code> warnt bei <code>seed: ${PSEUDONYM_SEED}</code> „without seed, consistent uses seed 0“, weil die Prüfung den Wert der Variablen nicht kennt; im Lauf gilt der gesetzte Seed.','With <code>consistent: true</code> the replacement depends only on the input value, the field name and <code>seed</code>: customer number 4711 becomes the same number in every row and in every table with the same field name. Whoever knows the seed can trace replacements back by trying values – so it comes from an environment variable. Pseudonymizing replaces only the fields named; city and revenue stay, so the data is not anonymous. <code>runnel validate</code> warns “without seed, consistent uses seed 0” for <code>seed: ${PSEUDONYM_SEED}</code> because the check does not know the variable\'s value; the run uses the seed set.'),
-  check=(FAKER_DE,FAKER_EN)),
-]
-# --- Webhooks mit Signatur (auth.hmac) ---
-HOOK_CALLOUT=(('Kein Anbieter fest eingebaut','Die Werte unten folgen der Dokumentation des Anbieters; Runnel hat keinen Anbieter fest eingebaut – <code>auth.hmac</code> ist ein allgemeines Verfahren, das Rezept zeigt nur die passenden Einstellungen.'),
-              ('No provider built in','The values below follow the provider\'s documentation; Runnel has no provider built in – <code>auth.hmac</code> is a generic method, the recipe only shows the matching settings.'))
-HOOK_CHECK=('<code>runnel validate</code> und Aufrufe an <code>runnel serve</code> mit Signaturen aus <code>openssl</code> – gültig, falsch, fehlend, verändertes Body'+'{extra_de}'+'. Nicht gegen den Dienst des Anbieters ausgeführt; Header und Verfahren nach dessen Dokumentation (Stand 11/2026).',
-            '<code>runnel validate</code> and calls to <code>runnel serve</code> with signatures from <code>openssl</code> – valid, wrong, missing, changed body'+'{extra_en}'+'. Not run against the provider\'s service; headers and method per its documentation (as of 11/2026).')
-def hook_check(de='',en=''): return (HOOK_CHECK[0].replace('{extra_de}',de),HOOK_CHECK[1].replace('{extra_en}',en))
-TLS_DE='Im Netz gehört der Listener hinter TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> mit einem öffentlich vertrauenswürdigen Zertifikat, denn die Anbieter rufen aus dem Internet und prüfen es meist; <code>--triggers-tls auto</code> genügt für Tests im eigenen Netz.'
-TLS_EN='On the network the listener belongs behind TLS: <code>runnel serve --triggers 0.0.0.0:7301 --triggers-cert … --triggers-key …</code> with a publicly trusted certificate, because the providers call from the internet and usually check it; <code>--triggers-tls auto</code> is enough for tests in your own network.'
-REPLAY_DE='Ohne Zeitstempel signiert der Anbieter nur das Body: Ein mitgeschnittener Aufruf ließe sich später wiederholen, deshalb schützt hier nur TLS.'
-REPLAY_EN='Without a timestamp the provider signs only the body: a captured call could be replayed later, so only TLS protects here.'
-TS_DE='Der Zeitstempel ist Teil der Signatur: Aufrufe, die mehr als <code>maxAge</code> (Standard 5 Minuten) von der Uhr des Servers abweichen, lehnt Runnel mit <code>401</code> ab. Innerhalb dieser Zeit hilft gegen Wiederholung nur TLS.'
-TS_EN='The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server\'s clock with <code>401</code>. Within that time only TLS helps against replay.'
-R += [
- dict(key='webhook-github', title=('Webhook: GitHub','Webhook: GitHub'),
-  lead=('Push-Ereignisse von GitHub empfangen – nur mit gültiger Signatur. Andere Aufrufe weist der Trigger mit <code>401</code> ab, bevor ein Lauf startet.','Receive push events from GitHub – only with a valid signature. The trigger refuses other calls with <code>401</code> before a run starts.'),
-  callout=HOOK_CALLOUT,
-  apiLabel=('Verfahren','Method'),
-  api=('<a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries">GitHub Webhooks</a>: HMAC-SHA256 über das Body, hexadezimal in <code>X-Hub-Signature-256</code> mit <code>sha256=</code> davor','<a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries">GitHub webhooks</a>: HMAC-SHA256 over the body, hexadecimal in <code>X-Hub-Signature-256</code> with <code>sha256=</code> in front'),
-  auth=('Secret des Webhooks (<code>auth.hmac</code>)','Webhook secret (<code>auth.hmac</code>)'),
-  prereq=[('GITHUB_WEBHOOK_SECRET','Secret','Das Secret legt man selbst fest: im Repository unter <em>Settings → Webhooks → Add webhook</em> im Feld <em>Secret</em> (dazu <em>Content type</em> <code>application/json</code> und als <em>Payload URL</em> die Adresse des Triggers, z. B. <code>https://runnel.example.com:7301/hooks/github</code>).','You choose the secret yourself: in the repository under <em>Settings → Webhooks → Add webhook</em> in the <em>Secret</em> field (with <em>Content type</em> <code>application/json</code> and the trigger\'s address as <em>Payload URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/github</code>).')],
-  files=['project.yaml','triggers/github.yaml','workflows/push.workflow.yaml'],
-  run_caption='Bash',
-  run=['export GITHUB_WEBHOOK_SECRET=example-webhook-secret','runnel serve .        # in a second console','','body=\'{"ref": "refs/heads/main", "repository": {"full_name": "runnelhq/runnel"}}\'','sig=$(printf \'%s\' "$body" | openssl dgst -sha256 -hmac "$GITHUB_WEBHOOK_SECRET" | sed \'s/^.* //\')','curl -X POST -H "Content-Type: application/json" -H "X-GitHub-Event: push" \\','  -H "X-Hub-Signature-256: sha256=$sig" -d "$body" http://127.0.0.1:7301/hooks/github','# {"runId":"…"} – with another signature or a changed body: 401'],
-  adapt=[('Welche Ereignisse kommen, wählt man beim Webhook in GitHub; den Namen nennt der Header <code>X-GitHub-Event</code> (<code>push</code>, <code>pull_request</code>, beim Einrichten <code>ping</code>). Ein Link mit Bedingung im Workflow verzweigt danach.','Which events arrive is chosen on the webhook in GitHub; the header <code>X-GitHub-Event</code> names them (<code>push</code>, <code>pull_request</code>, <code>ping</code> when set up). A link with a condition in the workflow branches on it.'),
-         ('GitHub wiederholt eine Zustellung nicht von selbst, man kann sie aber in der Liste der Zustellungen erneut senden. <code>X-GitHub-Delivery</code> ist eine eindeutige ID, um doppelte Aufrufe zu erkennen.','GitHub does not retry a delivery by itself, but it can be redelivered from the list of deliveries. <code>X-GitHub-Delivery</code> is a unique ID to recognize duplicates.'),
-         (TLS_DE,TLS_EN)],
-  note=('<code>response: accepted</code> (Standard) antwortet sofort mit <code>202</code>; GitHub erwartet eine Antwort binnen 10 Sekunden. Das Secret steht nur als <code>${secret:…}</code> im Trigger und erscheint nie im Log. '+REPLAY_DE,'<code>response: accepted</code> (default) answers <code>202</code> at once; GitHub expects an answer within 10 seconds. The secret appears only as <code>${secret:…}</code> in the trigger and never in the log. '+REPLAY_EN),
-  check=hook_check()),
- dict(key='webhook-shopify', title=('Webhook: Shopify','Webhook: Shopify'),
-  lead=('Bestellungen aus einem Shopify-Shop empfangen, sobald sie angelegt werden – nur mit gültiger Signatur.','Receive orders from a Shopify store as soon as they are created – only with a valid signature.'),
-  callout=HOOK_CALLOUT,
-  apiLabel=('Verfahren','Method'),
-  api=('<a href="https://shopify.dev/docs/apps/build/webhooks/subscribe/https">Shopify Webhooks</a>: HMAC-SHA256 über das Body, Base64 in <code>X-Shopify-Hmac-Sha256</code>','<a href="https://shopify.dev/docs/apps/build/webhooks/subscribe/https">Shopify webhooks</a>: HMAC-SHA256 over the body, base64 in <code>X-Shopify-Hmac-Sha256</code>'),
-  auth=('Signaturschlüssel (<code>auth.hmac</code>)','Signing key (<code>auth.hmac</code>)'),
-  prereq=[('SHOPIFY_WEBHOOK_SECRET','Secret','Bei Webhooks aus der Shopify-Verwaltung (<em>Einstellungen → Benachrichtigungen → Webhooks</em>) der dort angezeigte Schlüssel, mit dem Shopify signiert; bei Webhooks einer eigenen App deren Client-Secret.','For webhooks from the Shopify admin (<em>Settings → Notifications → Webhooks</em>) the key shown there that Shopify signs with; for webhooks of your own app, its client secret.')],
-  files=['project.yaml','triggers/shopify.yaml','workflows/order.workflow.yaml'],
-  run_caption='Bash',
-  run=['export SHOPIFY_WEBHOOK_SECRET=example-webhook-secret','runnel serve .        # in a second console','','body=\'{"id": 820982911946154508, "name": "#1001", "total_price": "49.90", "currency": "EUR"}\'','sig=$(printf \'%s\' "$body" | openssl dgst -sha256 -hmac "$SHOPIFY_WEBHOOK_SECRET" -binary | base64)','curl -X POST -H "Content-Type: application/json" -H "X-Shopify-Topic: orders/create" \\','  -H "X-Shopify-Hmac-Sha256: $sig" -d "$body" http://127.0.0.1:7301/hooks/shopify'],
-  adapt=[('Das Ereignis steht im Header <code>X-Shopify-Topic</code> (z. B. <code>orders/create</code>, <code>orders/paid</code>, <code>products/update</code>); ein Trigger kann mehrere Themen annehmen, der Workflow verzweigt danach.','The event is in the header <code>X-Shopify-Topic</code> (e.g. <code>orders/create</code>, <code>orders/paid</code>, <code>products/update</code>); one trigger can take several topics and the workflow branches on it.'),
-         ('Shopify wiederholt Zustellungen ohne <code>2xx</code> mehrfach; <code>X-Shopify-Webhook-Id</code> erkennt doppelte Aufrufe. Mit <code>response: accepted</code> kommt die Antwort sofort.','Shopify retries deliveries without a <code>2xx</code> several times; <code>X-Shopify-Webhook-Id</code> identifies duplicates. With <code>response: accepted</code> the answer comes at once.'),
-         (TLS_DE,TLS_EN)],
-  note=('Der Unterschied zu GitHub ist nur die Kodierung: <code>encoding: base64</code>, ohne <code>prefix</code>. '+REPLAY_DE,'The only difference to GitHub is the encoding: <code>encoding: base64</code>, without <code>prefix</code>. '+REPLAY_EN),
-  check=hook_check()),
- dict(key='webhook-stripe', title=('Webhook: Stripe','Webhook: Stripe'),
-  lead=('Zahlungsereignisse von Stripe empfangen, z. B. eine erfolgreiche Zahlung – nur mit gültiger und aktueller Signatur.','Receive payment events from Stripe, e.g. a successful payment – only with a valid and recent signature.'),
-  callout=HOOK_CALLOUT,
-  apiLabel=('Verfahren','Method'),
-  api=('<a href="https://docs.stripe.com/webhooks#verify-manually">Stripe Webhooks</a>: <code>Stripe-Signature: t=…,v1=…</code>, HMAC-SHA256 über <code>&lt;t&gt;.&lt;Body&gt;</code>, hexadezimal','<a href="https://docs.stripe.com/webhooks#verify-manually">Stripe webhooks</a>: <code>Stripe-Signature: t=…,v1=…</code>, HMAC-SHA256 over <code>&lt;t&gt;.&lt;body&gt;</code>, hexadecimal'),
-  auth=('Signing Secret des Endpunkts (<code>auth.hmac</code> mit Zeitstempel)','Endpoint signing secret (<code>auth.hmac</code> with timestamp)'),
-  prereq=[('STRIPE_WEBHOOK_SECRET','Secret','Das <em>Signing secret</em> des Endpunkts im Stripe-Dashboard unter <em>Entwickler → Webhooks</em> beim jeweiligen Endpunkt, vollständig mit <code>whsec_</code> am Anfang.','The endpoint\'s <em>Signing secret</em> in the Stripe dashboard under <em>Developers → Webhooks</em> on the endpoint, complete with <code>whsec_</code> at the start.')],
-  files=['project.yaml','triggers/stripe.yaml','workflows/payment.workflow.yaml'],
-  run_caption='Bash',
-  run=['export STRIPE_WEBHOOK_SECRET=whsec_example','runnel serve .        # in a second console','','body=\'{"id": "evt_test", "type": "payment_intent.succeeded", "data": {"object": {"id": "pi_test", "amount": 4990, "currency": "eur"}}}\'','t=$(date +%s)','sig=$(printf \'%s\' "$t.$body" | openssl dgst -sha256 -hmac "$STRIPE_WEBHOOK_SECRET" | sed \'s/^.* //\')','curl -X POST -H "Content-Type: application/json" \\','  -H "Stripe-Signature: t=$t,v1=$sig" -d "$body" http://127.0.0.1:7301/hooks/stripe','# with t from 10 minutes ago: 401 "the signature timestamp is missing or outside 5m"'],
-  adapt=[('<code>key: v1</code> liest den Header als Liste <code>t=…,v1=…</code>; beim Wechsel des Secrets schickt Stripe zeitweise zwei <code>v1</code>-Signaturen – eine passende genügt.','<code>key: v1</code> reads the header as a list <code>t=…,v1=…</code>; while the secret is rolled, Stripe sends two <code>v1</code> signatures for a while – one matching is enough.'),
-         ('Das Ereignis steht in <code>request.body.type</code> (z. B. <code>payment_intent.succeeded</code>, <code>invoice.paid</code>), das Objekt in <code>request.body.data.object</code>. Stripe wiederholt Zustellungen ohne <code>2xx</code> bis zu drei Tage lang; <code>request.body.id</code> erkennt doppelte.','The event is in <code>request.body.type</code> (e.g. <code>payment_intent.succeeded</code>, <code>invoice.paid</code>), the object in <code>request.body.data.object</code>. Stripe retries deliveries without a <code>2xx</code> for up to three days; <code>request.body.id</code> identifies duplicates.'),
-         (TLS_DE,TLS_EN)],
-  note=('<code>payload: "{timestamp}.{body}"</code> bildet den Text nach, den Stripe signiert; <code>timestamp: { key: t }</code> nimmt die Zeit aus demselben Header. '+TS_DE,'<code>payload: "{timestamp}.{body}"</code> reproduces the text Stripe signs; <code>timestamp: { key: t }</code> takes the time from the same header. '+TS_EN),
-  check=hook_check(', veralteter Zeitstempel, zwei <code>v1</code>-Signaturen',', outdated timestamp, two <code>v1</code> signatures')),
- dict(key='webhook-slack', title=('Webhook: Slack','Webhook: Slack'),
-  lead=('Ereignisse einer Slack-App empfangen, z. B. wenn jemand die App in einem Kanal erwähnt – nur mit gültiger und aktueller Signatur. Beim Einrichten der Adresse beantwortet der Workflow Slacks Prüfanfrage.','Receive events of a Slack app, e.g. when someone mentions the app in a channel – only with a valid and recent signature. When the address is set up, the workflow answers Slack\'s check request.'),
-  callout=HOOK_CALLOUT,
-  apiLabel=('Verfahren','Method'),
-  api=('<a href="https://api.slack.com/authentication/verifying-requests-from-slack">Slack: Verifying requests</a>: HMAC-SHA256 über <code>v0:&lt;Zeitstempel&gt;:&lt;Body&gt;</code>, hexadezimal in <code>X-Slack-Signature</code> mit <code>v0=</code> davor, Zeit in <code>X-Slack-Request-Timestamp</code>','<a href="https://api.slack.com/authentication/verifying-requests-from-slack">Slack: Verifying requests</a>: HMAC-SHA256 over <code>v0:&lt;timestamp&gt;:&lt;body&gt;</code>, hexadecimal in <code>X-Slack-Signature</code> with <code>v0=</code> in front, time in <code>X-Slack-Request-Timestamp</code>'),
-  auth=('Signing Secret der App (<code>auth.hmac</code> mit Zeitstempel)','App signing secret (<code>auth.hmac</code> with timestamp)'),
-  prereq=[('SLACK_SIGNING_SECRET','Secret','Das <em>Signing Secret</em> der App unter <em>api.slack.com/apps → App → Basic Information → App Credentials</em>; die Adresse des Triggers kommt unter <em>Event Subscriptions</em> als <em>Request URL</em> hinein.','The app\'s <em>Signing Secret</em> under <em>api.slack.com/apps → app → Basic Information → App Credentials</em>; the trigger\'s address goes under <em>Event Subscriptions</em> as <em>Request URL</em>.')],
-  files=['project.yaml','triggers/slack.yaml','workflows/event.workflow.yaml'],
-  run_caption='Bash',
-  run=['export SLACK_SIGNING_SECRET=example-signing-secret','runnel serve .        # in a second console','','body=\'{"type": "event_callback", "event": {"type": "app_mention", "user": "U123", "channel": "C456", "text": "import status?"}}\'','t=$(date +%s)','sig=$(printf \'%s\' "v0:$t:$body" | openssl dgst -sha256 -hmac "$SLACK_SIGNING_SECRET" | sed \'s/^.* //\')','curl -X POST -H "Content-Type: application/json" -H "X-Slack-Request-Timestamp: $t" \\','  -H "X-Slack-Signature: v0=$sig" -d "$body" http://127.0.0.1:7301/hooks/slack','# 200 at once; with {"type": "url_verification", "challenge": "abc"} the answer is abc'],
-  adapt=[('Welche Ereignisse kommen, wählt man in der App unter <em>Event Subscriptions → Subscribe to bot events</em> (z. B. <code>app_mention</code>, <code>message.channels</code>); der Typ steht in <code>request.body.event.type</code>.','Which events arrive is chosen in the app under <em>Event Subscriptions → Subscribe to bot events</em> (e.g. <code>app_mention</code>, <code>message.channels</code>); the type is in <code>request.body.event.type</code>.'),
-         ('Slack erwartet die Antwort binnen 3 Sekunden und wiederholt sonst bis zu dreimal. Deshalb antwortet <code>http.response</code> zuerst, die Arbeit folgt danach; bei Wiederholungen schickt Slack den Header <code>X-Slack-Retry-Num</code>.','Slack expects the answer within 3 seconds and otherwise retries up to three times. So <code>http.response</code> answers first and the work follows; retries carry the header <code>X-Slack-Retry-Num</code>.'),
-         (TLS_DE,TLS_EN)],
-  note=('<code>response: run</code> mit <code>history: errors</code> (Standard dafür): Erfolgreiche Läufe bleiben nicht in der Run-Historie; für Tests <code>history: all</code> setzen. <code>payload: "v0:{timestamp}:{body}"</code> bildet den Text nach, den Slack signiert. '+TS_DE,'<code>response: run</code> with <code>history: errors</code> (its default): successful runs do not stay in the run history; set <code>history: all</code> for tests. <code>payload: "v0:{timestamp}:{body}"</code> reproduces the text Slack signs. '+TS_EN),
-  check=hook_check(', veralteter bzw. fehlender Zeitstempel, Prüfanfrage <code>url_verification</code>',', outdated or missing timestamp, check request <code>url_verification</code>')),
-]
-T={'de':dict(eyebrow='Handbuch · Kochbuch',purpose='Zweck',api='API',auth='Anmeldung',prereq='Voraussetzungen',name='Name',kind='Art',meaning='Bedeutung',none='Keine Konten oder Schlüssel nötig.',files='Dateien',run='Ausführen',adapt='Anpassen',status='Stand',src='Quellen auf GitHub',run_hint='Im Ordner des Rezepts (PowerShell):',sec_hint='Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.'),
-   'en':dict(eyebrow='User guide · Cookbook',purpose='Purpose',api='API',auth='Sign-in',prereq='Prerequisites',name='Name',kind='Kind',meaning='Meaning',none='No accounts or keys needed.',files='Files',run='Running',adapt='Adapting',status='Status',src='Sources on GitHub',run_hint='In the recipe folder (PowerShell):',sec_hint='Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.')}
-def article(r,lang):
-    t=T[lang]; i=0 if lang=='de' else 1; sfx='' if lang=='de' else '-en'
-    o=[f'<article class="prose" data-lang-block="{lang}" lang="{lang}">',
-       f'<p class="docs-eyebrow">{t["eyebrow"]}</p>',f'<h1>{r["title"][i]}</h1>',f'<p class="docs-lead">{r["lead"][i]}</p>'+(f'<div class="callout"><strong>{r["callout"][i][0]}</strong><p>{r["callout"][i][1]}</p></div>' if r.get("callout") else ''),
-       f'<dl class="recipe-meta"><dt>{r.get("apiLabel",(t["api"],t["api"]))[i]}</dt><dd>{r["api"][i]}</dd><dt>{t["auth"]}</dt><dd>{r["auth"][i]}</dd><dt>{t["status"]}</dt><dd>{r.get("check",(CHECK_DE,CHECK_EN))[i]}</dd></dl>',
-       f'<h2 id="prereq{sfx}">{t["prereq"]}</h2>']
-    if r['prereq']:
-        rows=''.join(f'<tr><td><code>{n}</code></td><td>{k}</td><td>{(d if lang=="de" else e)}</td></tr>' for n,k,d,e in r['prereq'])
-        o.append(f'<div class="table-scroll"><table class="doc-table"><thead><tr><th>{t["name"]}</th><th>{t["kind"]}</th><th>{t["meaning"]}</th></tr></thead><tbody>{rows}</tbody></table></div>')
-        if any(k=='Secret' for _,k,_,_ in r['prereq']): o.append(f'<p>{t["sec_hint"]}</p>')
-    else: o.append(f'<p>{t["none"]}</p>')
-    o.append(f'<h2 id="files{sfx}">{t["files"]}</h2>')
-    for f in r['files']:
-        o.append('{{snippet:../kochbuch/'+r['key']+'/'+f+'|'+f+'}}')
-    if r['note']: o.append(f'<p>{r["note"][i]}</p>')
-    o.append(f'<h2 id="run{sfx}">{t["run"]}</h2><p>{t["run_hint"].replace("PowerShell", r.get("run_caption","PowerShell"))}</p>')
-    o.append(f'<pre><code class="lang-bash" data-caption="{r.get("run_caption","PowerShell")}">'+html.escape('\n'.join(r['run']))+'</code></pre>')
-    o.append(f'<h2 id="adapt{sfx}">{t["adapt"]}</h2><ul>'+''.join(f'<li>{a[i]}</li>' for a in r['adapt'])+'</ul>')
-    o.append(f'<p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/{r["key"]}">{t["src"]}: <code>_src/kochbuch/{r["key"]}</code></a></p>')
-    o.append('</article>')
-    return '\n          '.join(o)
-for r in R:
-    meta={"out":f"handbuch/kochbuch-{r['key']}.html","section":"guide","title":{"de":f"Kochbuch: {r['title'][0]}","en":f"Cookbook: {r['title'][1]}"},
-          "description":{"de":re.sub('<[^>]+>','',r['lead'][0]) if False else html.unescape(__import__('re').sub('<[^>]+>','',r['lead'][0])),"en":html.unescape(__import__('re').sub('<[^>]+>','',r['lead'][1]))},
-          "nav":"handbuch/","main_class":"docs-page"}
-    page=f'<!-- {json.dumps(meta,ensure_ascii=False,indent=2)} -->\n    <div class="wrap docs-layout">\n      {{{{sidebar}}}}\n\n      <div class="docs-content">\n          {article(r,"de")}\n\n          {article(r,"en")}\n      </div>\n    </div>\n'
-    open(OUT+f'guide-kochbuch-{r["key"]}.html','w').write(page)
-    print('wrote',r['key'])
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "_src"
+TEMPLATES = SRC / "templates"
+CATALOG_URL = "https://github.com/runnelhq/templates"
+# Erst einschalten, wenn ein Release von Runnel Vorlagen im Editor anbietet (E32).
+EDITOR = False
+REF = "main"  # aus _src/templates/SOURCE.json
+
+PLACEHOLDER = re.compile(r"(?<!\{)\{name\}(?!\})")
+KIND = {"solution": ("Lösung aus mehreren Dateien", "Solution of several files"),
+        "workflow": ("Workflow", "Workflow"), "pipeline": ("Pipeline", "Pipeline")}
+T = {
+    "de": dict(eyebrow="Handbuch · Kochbuch", kind="Art", files="Dateien", source="Quelle",
+               lang="Rezepte gibt es nur auf Englisch.",
+               example="Die Dateien sind mit dem Beispielnamen <code>{n}</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen.",
+               editor="Im Editor legt <em>New → From template</em> die Dateien mit einem eigenen Namen an.",
+               copy="Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner."),
+    "en": dict(eyebrow="User guide · Cookbook", kind="Kind", files="Files", source="Source",
+               lang="",
+               example="The files are shown with the example name <code>{n}</code>; choose your own name when you take them over and replace it everywhere.",
+               editor="In the editor, <em>New → From template</em> creates the files with a name of your choice.",
+               copy="To take it over, copy the files below into an existing project – paths are relative to the project folder."),
+}
+
+
+# ---------- Markdown (Teilmenge der Rezepte) ----------
+def inline(text):
+    out, pos = [], 0
+    for m in re.finditer(r"`([^`]+)`|\*\*(.+?)\*\*|(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])|\[([^\]]+)\]\((https://[^)\s]+)\)", text):
+        out.append(html.escape(text[pos:m.start()], quote=False))
+        if m.group(1) is not None:
+            out.append(f"<code>{html.escape(m.group(1), quote=False)}</code>")
+        elif m.group(2) is not None:
+            out.append(f"<strong>{inline(m.group(2))}</strong>")
+        elif m.group(3) is not None:
+            out.append(f"<em>{inline(m.group(3))}</em>")
+        else:
+            out.append(f'<a href="{html.escape(m.group(5))}">{inline(m.group(4))}</a>')
+        pos = m.end()
+    out.append(html.escape(text[pos:], quote=False))
+    return "".join(out)
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", re.sub(r"`", "", text.lower())).strip("-")
+
+
+CODE_LANG = {"yaml": ("yaml", "YAML"), "yml": ("yaml", "YAML"), "js": ("text", "JavaScript"),
+             "bash": ("bash", "Bash"), "powershell": ("bash", "PowerShell"), "text": ("text", "")}
+
+
+def markdown(md, sfx):
+    """recipe.md → (Titel, Einleitung, HTML der Abschnitte); h2 erhalten ids mit Suffix je Sprache."""
+    lines = md.split("\n")
+    title, lead, blocks = "", [], []
+    i, para, seen_h2 = 0, [], False
+
+    def flush():
+        if para:
+            text = inline(" ".join(s.strip() for s in para))
+            if seen_h2 or lead:
+                blocks.append(f"<p>{text}</p>")
+            else:
+                lead.append(text)
+            para.clear()
+
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("```"):
+            flush()
+            info = line[3:].strip().split()
+            lang, label = CODE_LANG.get(info[0] if info else "text", ("text", ""))
+            file = next((x[5:] for x in info[1:] if x.startswith("file=")), None)
+            body = []
+            i += 1
+            while i < len(lines) and not lines[i].startswith("```"):
+                body.append(lines[i])
+                i += 1
+            caption = html.escape(file or label)
+            blocks.append(f'<pre><code class="lang-{lang}"' + (f' data-caption="{caption}"' if caption else "")
+                          + f'>{html.escape(chr(10).join(body), quote=False)}</code></pre>')
+        elif m := re.match(r"(#{1,3}) (.*)", line):
+            flush()
+            level, text = len(m.group(1)), m.group(2).strip()
+            if level == 1:
+                title = text
+            elif level == 2:
+                seen_h2 = True
+                blocks.append(f'<h2 id="{slug(text)}{sfx}">{inline(text)}</h2>')
+            else:
+                blocks.append(f"<h3>{inline(text)}</h3>")
+        elif re.match(r"(\d+\.|[-*]) ", line):
+            flush()
+            ordered = line[0].isdigit()
+            items = []
+            while i < len(lines) and (re.match(r"(\d+\.|[-*]) ", lines[i]) or (lines[i].startswith(" ") and lines[i].strip())):
+                if re.match(r"(\d+\.|[-*]) ", lines[i]):
+                    items.append(re.sub(r"^(\d+\.|[-*]) ", "", lines[i]).strip())
+                else:
+                    items[-1] += " " + lines[i].strip()
+                i += 1
+            tag = "ol" if ordered else "ul"
+            blocks.append(f"<{tag}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
+            continue
+        elif line.startswith("|"):
+            flush()
+            rows = []
+            while i < len(lines) and lines[i].startswith("|"):
+                rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
+                i += 1
+            head, body = rows[0], [r for r in rows[1:] if not all(re.fullmatch(r":?-+:?", c) for c in r)]
+            blocks.append('<div class="table-scroll"><table class="doc-table"><thead><tr>'
+                          + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr></thead><tbody>"
+                          + "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body)
+                          + "</tbody></table></div>")
+            continue
+        elif not line.strip():
+            flush()
+        else:
+            para.append(line)
+        i += 1
+    flush()
+    return title, " ".join(lead), blocks
+
+
+# ---------- Seiten ----------
+def article(t, title, lead, blocks, lang):
+    s, i = T[lang], 0 if lang == "de" else 1
+    n = t["id"]
+    hint = [s["example"].format(n=n), s["editor"] if EDITOR else s["copy"]]
+    if s["lang"]:
+        hint.insert(0, s["lang"])
+    o = [f'<article class="prose" data-lang-block="{lang}" lang="{lang}">',
+         f'<p class="docs-eyebrow">{s["eyebrow"]}</p>',
+         f'<h1 lang="en">{inline(title)}</h1>',
+         f'<p class="docs-lead" lang="en">{lead}</p>',
+         f'<dl class="recipe-meta"><dt>{s["kind"]}</dt><dd>{KIND.get(t["kind"], (t["kind"], t["kind"]))[i]}</dd>'
+         f'<dt>{s["source"]}</dt><dd><a href="{CATALOG_URL}/tree/{REF}/{n}"><code>runnelhq/templates/{n}</code></a></dd></dl>',
+         f'<div class="callout"><p>{" ".join(hint)}</p></div>',
+         '<div lang="en">', *blocks, '</div>', '</article>']
+    return "\n          ".join(o)
+
+
+def page(t, md):
+    md = PLACEHOLDER.sub(t["id"], md)
+    title, lead, blocks_de = markdown(md, "")
+    _, _, blocks_en = markdown(md, "-en")
+    plain = html.unescape(re.sub(r"<[^>]+>", "", lead))
+    meta = {"out": f"handbuch/kochbuch-{t['id']}.html", "section": "guide",
+            "title": {"de": f"Kochbuch: {title}", "en": f"Cookbook: {title}"},
+            "description": {"de": plain, "en": plain}, "nav": "handbuch/", "main_class": "docs-page"}
+    return (f"<!-- {json.dumps(meta, ensure_ascii=False, indent=2)} -->\n"
+            f"<!-- Erzeugt von tools/kochbuch.py aus _src/templates/{t['id']}/recipe.md – nicht von Hand bearbeiten. -->\n"
+            '    <div class="wrap docs-layout">\n      {{sidebar}}\n\n      <div class="docs-content">\n'
+            f"          {article(t, title, lead, blocks_de, 'de')}\n\n          {article(t, title, lead, blocks_en, 'en')}\n"
+            "      </div>\n    </div>\n")
+
+
+def main():
+    index = TEMPLATES / "index.json"
+    if not index.exists():
+        sys.exit("kochbuch: _src/templates/index.json fehlt – zuerst tools/fetch-templates.py")
+    global REF
+    source = json.loads((TEMPLATES / "SOURCE.json").read_text(encoding="utf-8"))
+    REF = source.get("ref") or "main"
+    temps = json.loads(index.read_text(encoding="utf-8"))["templates"]
+    keep = {f"guide-kochbuch-{t['id']}.html" for t in temps}
+    for old in SRC.glob("guide-kochbuch-*.html"):
+        if old.name not in keep:
+            old.unlink()
+            out = ROOT / "handbuch" / old.name.replace("guide-", "")
+            if out.exists():
+                out.unlink()
+            print(f"  removed {old.name}")
+    for t in temps:
+        md = (TEMPLATES / t["id"] / "recipe.md").read_text(encoding="utf-8")
+        (SRC / f"guide-kochbuch-{t['id']}.html").write_text(page(t, md), encoding="utf-8")
+    print(f"kochbuch: {len(temps)} recipes")
+
+
+if __name__ == "__main__":
+    main()

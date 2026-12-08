@@ -1,8 +1,7 @@
 kind: Trigger
 apiVersion: runnel/v1
-name: import-api
 type: http
-target: workflows/nightly-import.workflow.yaml
+workflow: nightly-import
 with:
   method: POST
   path: /hooks/import/{DAY}

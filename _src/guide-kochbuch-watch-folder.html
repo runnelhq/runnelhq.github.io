@@ -1,0 +1,284 @@
+<!-- {
+  "out": "handbuch/kochbuch-watch-folder.html",
+  "section": "guide",
+  "title": {
+    "de": "Kochbuch: Watch a folder",
+    "en": "Cookbook: Watch a folder"
+  },
+  "description": {
+    "de": "Processes each new CSV file in a folder as soon as it arrives – while runnel serve or the Windows service runs. A file trigger starts a workflow for each file; the workflow processes it with a pipeline and moves it to done/, or to error/ if processing failed.",
+    "en": "Processes each new CSV file in a folder as soon as it arrives – while runnel serve or the Windows service runs. A file trigger starts a workflow for each file; the workflow processes it with a pipeline and moves it to done/, or to error/ if processing failed."
+  },
+  "nav": "handbuch/",
+  "main_class": "docs-page"
+} -->
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/watch-folder/recipe.md – nicht von Hand bearbeiten. -->
+    <div class="wrap docs-layout">
+      {{sidebar}}
+
+      <div class="docs-content">
+          <article class="prose" data-lang-block="de" lang="de">
+          <p class="docs-eyebrow">Handbuch · Kochbuch</p>
+          <h1 lang="en">Watch a folder</h1>
+          <p class="docs-lead" lang="en">Processes each new CSV file in a folder as soon as it arrives – while <code>runnel serve</code> or the Windows service runs. A file trigger starts a workflow for each file; the workflow processes it with a pipeline and moves it to <code>done/</code>, or to <code>error/</code> if processing failed.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/watch-folder"><code>runnelhq/templates/watch-folder</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>watch-folder</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>triggers/watch-folder.trigger.yaml</code> – a file trigger on <code>inbox/watch-folder</code> for <code>*.csv</code>. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/watch-folder.workflow.yaml</code> – processes the file in the parameter <code>FILE</code> and moves it to <code>inbox/watch-folder/done/</code>; on a failure it moves it to <code>inbox/watch-folder/error/</code> and the run fails, so it shows in the run history.</li><li><code>pipelines/watch-folder.pipeline.yaml</code> – the processing: reads the file and appends its rows to <code>out/watch-folder.csv</code>, with the file name in the column <code>file</code>. Replace it with your own.</li></ul>
+          <pre><code class="lang-yaml" data-caption="triggers/watch-folder.trigger.yaml"># Starts the workflow for each new CSV file in inbox/watch-folder while the server or the
+# Windows service runs. A file counts once it is unchanged over two looks into the
+# folder. Subfolders (done, error) are not watched.
+# Created switched off: set enabled: true once the workflow fits your files.
+kind: Trigger
+apiVersion: runnel/v1
+description: Each new CSV file in inbox/watch-folder
+type: file
+enabled: false
+workflow: "watch-folder"
+with:
+  folder: inbox/watch-folder     # relative to the project, or absolute, e.g. \\server\share\in
+  pattern: "*.csv"         # case is ignored
+  param: FILE              # gets the path of the file
+  existing: process        # files already there when the server starts</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/watch-folder.workflow.yaml"># Processes one file: the pipeline reads it and appends its rows to out/watch-folder.csv.
+# Afterwards the file is moved to inbox/watch-folder/done, or to inbox/watch-folder/error if
+# processing failed; then the run fails, so the error shows in the run history.
+# Started by triggers/watch-folder.trigger.yaml; on its own:
+#   runnel run --param FILE=inbox/watch-folder/orders.csv workflows/watch-folder.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: FILE
+    description: Path of the new file
+    required: true
+outputs:
+  - name: ROWS
+    type: int
+    value: "{{ results.process.output.transforms.write.written }}"
+actions:
+  - id: start
+    type: core.start
+  - id: done-folder
+    type: file.mkdir
+    with:
+      path: inbox/watch-folder/done
+  - id: error-folder
+    type: file.mkdir
+    with:
+      path: inbox/watch-folder/error
+  - id: out
+    type: file.mkdir
+    with:
+      path: out
+  - id: process
+    type: core.run-pipeline
+    with:
+      pipeline: "watch-folder"
+      params:
+        FILE: ${FILE}
+  - id: done
+    type: file.move
+    with:
+      source: ${FILE}
+      target: inbox/watch-folder/done/
+      ifExists: replace
+  - id: report
+    type: core.log
+    with:
+      message: "${FILE}: {{ results.process.output.transforms.write.written }} rows, moved to inbox/watch-folder/done"
+  - id: failed
+    type: file.move
+    with:
+      source: ${FILE}
+      target: inbox/watch-folder/error/
+      ifExists: replace
+  - id: abort
+    type: core.abort
+    with:
+      message: "${FILE} could not be processed and was moved to inbox/watch-folder/error: {{ results.process.error }}"
+links:
+  - { from: start, to: done-folder }
+  - { from: done-folder, to: error-folder }
+  - { from: error-folder, to: out }
+  - { from: out, to: process }
+  - { from: process, to: done }
+  - { from: done, to: report }
+  - { from: process, to: failed, when: failure }
+  - { from: failed, to: abort, when: always }</code></pre>
+          <pre><code class="lang-yaml" data-caption="pipelines/watch-folder.pipeline.yaml"># Reads one CSV file (separated by ";") and appends its rows to out/watch-folder.csv, with the
+# name of the file in the column file. Replace the steps in between with your own.
+kind: Pipeline
+apiVersion: runnel/v1
+parameters:
+  - name: FILE
+    description: CSV file to process
+    required: true
+transforms:
+  - id: read
+    type: csv.input
+    with:
+      path: ${FILE}
+      delimiter: ";"
+  - id: source
+    type: core.constant
+    with:
+      fields:
+        - { name: file, value: "{{ basename(params.FILE) }}" }
+  - id: write
+    type: csv.output
+    with:
+      path: out/watch-folder.csv
+      delimiter: ";"
+      ifExists: append
+links:
+  - { from: read, to: source }
+  - { from: source, to: write }</code></pre>
+          <p>A file counts once it is unchanged over two looks into the folder (every 10 seconds by default), so files that are still being copied are not read half-written. The subfolders <code>done</code> and <code>error</code> are not watched.</p>
+          <h2 id="setup">Setup</h2>
+          <ol><li>Adapt the pipeline to your files (delimiter, fields, target).</li><li>If the files arrive elsewhere, change <code>folder</code> in the trigger, e.g. to a share <code>\\server\share\in</code>; the account of the Windows service needs access to it.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/watch-folder.trigger.yaml</code> (or the switch in the editor).</li></ol>
+          <h2 id="try-it">Try it</h2>
+          <p>Without the server, run the workflow for one file. Save this as <code>inbox/watch-folder/orders.csv</code>:</p>
+          <pre><code class="lang-text">nr;amount
+1;10
+2;20</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run --param FILE=inbox/watch-folder/orders.csv workflows/watch-folder.workflow.yaml</code></pre>
+          <p>The rows are in <code>out/watch-folder.csv</code>, the file in <code>inbox/watch-folder/done/</code>. With the trigger switched on, start <code>runnel serve</code> and copy CSV files into <code>inbox/watch-folder</code>: each one is processed within about 20 seconds.</p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li><code>existing: ignore</code> in the trigger processes only files that arrive after the start.</li><li><code>mode: batch</code> starts one run for all new files of a look; <code>FILE</code> then gets the paths as a JSON list.</li><li>To be told about failed files, add an error workflow (template “Error handling”).</li></ul>
+          </div>
+          </article>
+
+          <article class="prose" data-lang-block="en" lang="en">
+          <p class="docs-eyebrow">User guide · Cookbook</p>
+          <h1 lang="en">Watch a folder</h1>
+          <p class="docs-lead" lang="en">Processes each new CSV file in a folder as soon as it arrives – while <code>runnel serve</code> or the Windows service runs. A file trigger starts a workflow for each file; the workflow processes it with a pipeline and moves it to <code>done/</code>, or to <code>error/</code> if processing failed.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/watch-folder"><code>runnelhq/templates/watch-folder</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>watch-folder</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>triggers/watch-folder.trigger.yaml</code> – a file trigger on <code>inbox/watch-folder</code> for <code>*.csv</code>. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/watch-folder.workflow.yaml</code> – processes the file in the parameter <code>FILE</code> and moves it to <code>inbox/watch-folder/done/</code>; on a failure it moves it to <code>inbox/watch-folder/error/</code> and the run fails, so it shows in the run history.</li><li><code>pipelines/watch-folder.pipeline.yaml</code> – the processing: reads the file and appends its rows to <code>out/watch-folder.csv</code>, with the file name in the column <code>file</code>. Replace it with your own.</li></ul>
+          <pre><code class="lang-yaml" data-caption="triggers/watch-folder.trigger.yaml"># Starts the workflow for each new CSV file in inbox/watch-folder while the server or the
+# Windows service runs. A file counts once it is unchanged over two looks into the
+# folder. Subfolders (done, error) are not watched.
+# Created switched off: set enabled: true once the workflow fits your files.
+kind: Trigger
+apiVersion: runnel/v1
+description: Each new CSV file in inbox/watch-folder
+type: file
+enabled: false
+workflow: "watch-folder"
+with:
+  folder: inbox/watch-folder     # relative to the project, or absolute, e.g. \\server\share\in
+  pattern: "*.csv"         # case is ignored
+  param: FILE              # gets the path of the file
+  existing: process        # files already there when the server starts</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/watch-folder.workflow.yaml"># Processes one file: the pipeline reads it and appends its rows to out/watch-folder.csv.
+# Afterwards the file is moved to inbox/watch-folder/done, or to inbox/watch-folder/error if
+# processing failed; then the run fails, so the error shows in the run history.
+# Started by triggers/watch-folder.trigger.yaml; on its own:
+#   runnel run --param FILE=inbox/watch-folder/orders.csv workflows/watch-folder.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: FILE
+    description: Path of the new file
+    required: true
+outputs:
+  - name: ROWS
+    type: int
+    value: "{{ results.process.output.transforms.write.written }}"
+actions:
+  - id: start
+    type: core.start
+  - id: done-folder
+    type: file.mkdir
+    with:
+      path: inbox/watch-folder/done
+  - id: error-folder
+    type: file.mkdir
+    with:
+      path: inbox/watch-folder/error
+  - id: out
+    type: file.mkdir
+    with:
+      path: out
+  - id: process
+    type: core.run-pipeline
+    with:
+      pipeline: "watch-folder"
+      params:
+        FILE: ${FILE}
+  - id: done
+    type: file.move
+    with:
+      source: ${FILE}
+      target: inbox/watch-folder/done/
+      ifExists: replace
+  - id: report
+    type: core.log
+    with:
+      message: "${FILE}: {{ results.process.output.transforms.write.written }} rows, moved to inbox/watch-folder/done"
+  - id: failed
+    type: file.move
+    with:
+      source: ${FILE}
+      target: inbox/watch-folder/error/
+      ifExists: replace
+  - id: abort
+    type: core.abort
+    with:
+      message: "${FILE} could not be processed and was moved to inbox/watch-folder/error: {{ results.process.error }}"
+links:
+  - { from: start, to: done-folder }
+  - { from: done-folder, to: error-folder }
+  - { from: error-folder, to: out }
+  - { from: out, to: process }
+  - { from: process, to: done }
+  - { from: done, to: report }
+  - { from: process, to: failed, when: failure }
+  - { from: failed, to: abort, when: always }</code></pre>
+          <pre><code class="lang-yaml" data-caption="pipelines/watch-folder.pipeline.yaml"># Reads one CSV file (separated by ";") and appends its rows to out/watch-folder.csv, with the
+# name of the file in the column file. Replace the steps in between with your own.
+kind: Pipeline
+apiVersion: runnel/v1
+parameters:
+  - name: FILE
+    description: CSV file to process
+    required: true
+transforms:
+  - id: read
+    type: csv.input
+    with:
+      path: ${FILE}
+      delimiter: ";"
+  - id: source
+    type: core.constant
+    with:
+      fields:
+        - { name: file, value: "{{ basename(params.FILE) }}" }
+  - id: write
+    type: csv.output
+    with:
+      path: out/watch-folder.csv
+      delimiter: ";"
+      ifExists: append
+links:
+  - { from: read, to: source }
+  - { from: source, to: write }</code></pre>
+          <p>A file counts once it is unchanged over two looks into the folder (every 10 seconds by default), so files that are still being copied are not read half-written. The subfolders <code>done</code> and <code>error</code> are not watched.</p>
+          <h2 id="setup-en">Setup</h2>
+          <ol><li>Adapt the pipeline to your files (delimiter, fields, target).</li><li>If the files arrive elsewhere, change <code>folder</code> in the trigger, e.g. to a share <code>\\server\share\in</code>; the account of the Windows service needs access to it.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/watch-folder.trigger.yaml</code> (or the switch in the editor).</li></ol>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Without the server, run the workflow for one file. Save this as <code>inbox/watch-folder/orders.csv</code>:</p>
+          <pre><code class="lang-text">nr;amount
+1;10
+2;20</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run --param FILE=inbox/watch-folder/orders.csv workflows/watch-folder.workflow.yaml</code></pre>
+          <p>The rows are in <code>out/watch-folder.csv</code>, the file in <code>inbox/watch-folder/done/</code>. With the trigger switched on, start <code>runnel serve</code> and copy CSV files into <code>inbox/watch-folder</code>: each one is processed within about 20 seconds.</p>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li><code>existing: ignore</code> in the trigger processes only files that arrive after the start.</li><li><code>mode: batch</code> starts one run for all new files of a look; <code>FILE</code> then gets the paths as a JSON list.</li><li>To be told about failed files, add an error workflow (template “Error handling”).</li></ul>
+          </div>
+          </article>
+      </div>
+    </div>

@@ -10,7 +10,7 @@ window.RUNNEL_I18N = {
     "chip.transform": "Filter · Calculate · Join",
     "blocks.label": "Components",
     "blocks.title": "Everything on board to move data",
-    "blocks.lead": "Files, SFTP and FTP, HTTP, databases, mail, CSV, JSON, Excel, XML and JavaScript – every component ships inside the executable. <code>runnel catalog</code> lists them with all their fields; <a href=\"#plugins\">plugins</a> add what is missing.",
+    "blocks.lead": "Files, SFTP and FTP, SharePoint and OneDrive, HTTP, databases, mail, CSV, JSON, Excel, XML and JavaScript – every component ships inside the executable. <code>runnel catalog</code> lists them with all their fields; <a href=\"#plugins\">plugins</a> add what is missing.",
     "blocks.actions": "Steps in workflows",
     "blocks.transforms": "Processing records in pipelines",
     "cat.general": "General",

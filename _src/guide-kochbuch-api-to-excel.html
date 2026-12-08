@@ -1,0 +1,252 @@
+<!-- {
+  "out": "handbuch/kochbuch-api-to-excel.html",
+  "section": "guide",
+  "title": {
+    "de": "Kochbuch: API to Excel",
+    "en": "Cookbook: API to Excel"
+  },
+  "description": {
+    "de": "Reads all pages of a JSON API with http.request and writes the items to a sheet of an Excel workbook (excel.output). The example reads the releases of a GitHub repository through the public GitHub REST API, without sign-in; the same steps fit any API that returns a list of objects.",
+    "en": "Reads all pages of a JSON API with http.request and writes the items to a sheet of an Excel workbook (excel.output). The example reads the releases of a GitHub repository through the public GitHub REST API, without sign-in; the same steps fit any API that returns a list of objects."
+  },
+  "nav": "handbuch/",
+  "main_class": "docs-page"
+} -->
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/api-to-excel/recipe.md – nicht von Hand bearbeiten. -->
+    <div class="wrap docs-layout">
+      {{sidebar}}
+
+      <div class="docs-content">
+          <article class="prose" data-lang-block="de" lang="de">
+          <p class="docs-eyebrow">Handbuch · Kochbuch</p>
+          <h1 lang="en">API to Excel</h1>
+          <p class="docs-lead" lang="en">Reads all pages of a JSON API with <code>http.request</code> and writes the items to a sheet of an Excel workbook (<code>excel.output</code>). The example reads the releases of a GitHub repository through the public GitHub REST API, without sign-in; the same steps fit any API that returns a list of objects.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/api-to-excel"><code>runnelhq/templates/api-to-excel</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>api-to-excel</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>connections/api-to-excel.connection.yaml</code> – an <code>http</code> connection to the API (<code>baseUrl</code>).</li><li><code>workflows/api-to-excel.workflow.yaml</code> – reads all pages (<code>paginate</code>, here the next page is in the header <code>Link</code>) and gives the items to the pipeline as records.</li><li><code>pipelines/api-to-excel.pipeline.yaml</code> – takes the records (<code>core.from-result</code>), keeps and renames the fields, reads the time as a date and writes <code>out/api-to-excel.xlsx</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/api-to-excel.connection.yaml"># The API: here the public GitHub REST API, without sign-in (60 requests per hour).
+# For an API with a key add auth: bearer and token: ${secret:NAME}.
+kind: Connection
+apiVersion: runnel/v1
+description: JSON API the items are read from
+type: http
+with:
+  baseUrl: https://api.github.com/
+  headers:
+    Accept: application/vnd.github+json</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/api-to-excel.workflow.yaml"># Reads all releases of a GitHub repository, page by page (the next page is in the
+# header Link), and gives them to the pipeline, which writes out/api-to-excel.xlsx.
+#   runnel run workflows/api-to-excel.workflow.yaml
+#   runnel run --param REPO=owner/name workflows/api-to-excel.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: REPO
+    description: Repository as owner/name
+    default: cli/cli
+outputs:
+  - name: ROWS
+    type: int
+    value: "{{ results.fetch.output.count }}"
+actions:
+  - id: start
+    type: core.start
+  - id: fetch
+    type: http.request
+    with:
+      connection: "api-to-excel"
+      url: repos/${REPO}/releases
+      paginate:
+        style: link
+        size: 100
+        sizeParam: per_page
+        maxPages: 20
+      timeout: 30s
+  - id: out
+    type: file.mkdir
+    with:
+      path: out
+  - id: workbook
+    type: core.run-pipeline
+    with:
+      pipeline: "api-to-excel"
+      records: "{{ results.fetch.output.items }}"
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.fetch.output.count }} items from {{ results.fetch.output.pages }} page(s) written to out/api-to-excel.xlsx"
+links:
+  - { from: start, to: fetch }
+  - { from: fetch, to: out }
+  - { from: out, to: workbook }
+  - { from: workbook, to: report }</code></pre>
+          <pre><code class="lang-yaml" data-caption="pipelines/api-to-excel.pipeline.yaml"># Receives the items of the API from the workflow (records), keeps and renames the
+# fields for the sheet, reads the time as a date and writes the workbook out/api-to-excel.xlsx.
+# The header is bold and frozen; the sheet is replaced on every run.
+kind: Pipeline
+apiVersion: runnel/v1
+transforms:
+  - id: items
+    type: core.from-result
+  - id: fields
+    type: core.select-fields
+    with:
+      fields:
+        - { name: tag_name, as: Tag }
+        - { name: name, as: Name }
+        - { name: published_at, as: Published }
+        - { name: prerelease, as: Prerelease }
+        - { name: html_url, as: Link }
+  - id: types
+    type: core.convert
+    with:
+      fields:
+        - { name: Published, type: datetime }
+        - { name: Prerelease, type: bool }
+  - id: write
+    type: excel.output
+    with:
+      path: out/api-to-excel.xlsx
+      sheet: Items
+      fields:
+        - { name: Tag }
+        - { name: Name }
+        - { name: Published, format: dd.MM.yyyy HH:mm }
+        - { name: Prerelease }
+        - { name: Link }
+links:
+  - { from: items, to: fields }
+  - { from: fields, to: types }
+  - { from: types, to: write }</code></pre>
+          <h2 id="setup">Setup</h2>
+          <p>Nothing is needed to try it with GitHub. For your own API:</p>
+          <ul><li><strong>Address and sign-in:</strong> change <code>baseUrl</code> in the connection; for a key add <code>auth: bearer</code> and <code>token: ${secret:NAME}</code> and set the secret in the editor on the connection or with <code>runnel secret set NAME</code>.</li><li><strong>Pages:</strong> set <code>paginate</code> in the workflow to the way the API pages – <code>link</code>, <code>url</code> (address of the next page in the body), <code>cursor</code>, <code>page</code> or <code>offset</code> – and <code>items</code> to the list in the body, e.g. <code>data</code>.</li><li><strong>Columns:</strong> adapt <code>fields</code> in the pipeline to the fields of the items.</li></ul>
+          <h2 id="try-it">Try it</h2>
+          <p>Run the workflow in the editor, or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/api-to-excel.workflow.yaml
+runnel run --param REPO=owner/name workflows/api-to-excel.workflow.yaml</code></pre>
+          <p>Open <code>out/api-to-excel.xlsx</code>: one row per release, the header bold and frozen, <code>Published</code> as an Excel date.</p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li><code>maxPages</code> (here 20) and <code>maxItems</code> (default 10,000) limit what is read; more fails the action. For larger amounts read the pages in a loop or a pipeline.</li><li><code>ifExists: sheet</code> on <code>write</code> replaces only this sheet and keeps the other sheets, charts and formulas of an existing workbook.</li><li><code>excelFormat</code> on a field sets an Excel number format, e.g. <code>"#,##0.00 \"€\""</code>.</li></ul>
+          </div>
+          </article>
+
+          <article class="prose" data-lang-block="en" lang="en">
+          <p class="docs-eyebrow">User guide · Cookbook</p>
+          <h1 lang="en">API to Excel</h1>
+          <p class="docs-lead" lang="en">Reads all pages of a JSON API with <code>http.request</code> and writes the items to a sheet of an Excel workbook (<code>excel.output</code>). The example reads the releases of a GitHub repository through the public GitHub REST API, without sign-in; the same steps fit any API that returns a list of objects.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/api-to-excel"><code>runnelhq/templates/api-to-excel</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>api-to-excel</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>connections/api-to-excel.connection.yaml</code> – an <code>http</code> connection to the API (<code>baseUrl</code>).</li><li><code>workflows/api-to-excel.workflow.yaml</code> – reads all pages (<code>paginate</code>, here the next page is in the header <code>Link</code>) and gives the items to the pipeline as records.</li><li><code>pipelines/api-to-excel.pipeline.yaml</code> – takes the records (<code>core.from-result</code>), keeps and renames the fields, reads the time as a date and writes <code>out/api-to-excel.xlsx</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="connections/api-to-excel.connection.yaml"># The API: here the public GitHub REST API, without sign-in (60 requests per hour).
+# For an API with a key add auth: bearer and token: ${secret:NAME}.
+kind: Connection
+apiVersion: runnel/v1
+description: JSON API the items are read from
+type: http
+with:
+  baseUrl: https://api.github.com/
+  headers:
+    Accept: application/vnd.github+json</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/api-to-excel.workflow.yaml"># Reads all releases of a GitHub repository, page by page (the next page is in the
+# header Link), and gives them to the pipeline, which writes out/api-to-excel.xlsx.
+#   runnel run workflows/api-to-excel.workflow.yaml
+#   runnel run --param REPO=owner/name workflows/api-to-excel.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: REPO
+    description: Repository as owner/name
+    default: cli/cli
+outputs:
+  - name: ROWS
+    type: int
+    value: "{{ results.fetch.output.count }}"
+actions:
+  - id: start
+    type: core.start
+  - id: fetch
+    type: http.request
+    with:
+      connection: "api-to-excel"
+      url: repos/${REPO}/releases
+      paginate:
+        style: link
+        size: 100
+        sizeParam: per_page
+        maxPages: 20
+      timeout: 30s
+  - id: out
+    type: file.mkdir
+    with:
+      path: out
+  - id: workbook
+    type: core.run-pipeline
+    with:
+      pipeline: "api-to-excel"
+      records: "{{ results.fetch.output.items }}"
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.fetch.output.count }} items from {{ results.fetch.output.pages }} page(s) written to out/api-to-excel.xlsx"
+links:
+  - { from: start, to: fetch }
+  - { from: fetch, to: out }
+  - { from: out, to: workbook }
+  - { from: workbook, to: report }</code></pre>
+          <pre><code class="lang-yaml" data-caption="pipelines/api-to-excel.pipeline.yaml"># Receives the items of the API from the workflow (records), keeps and renames the
+# fields for the sheet, reads the time as a date and writes the workbook out/api-to-excel.xlsx.
+# The header is bold and frozen; the sheet is replaced on every run.
+kind: Pipeline
+apiVersion: runnel/v1
+transforms:
+  - id: items
+    type: core.from-result
+  - id: fields
+    type: core.select-fields
+    with:
+      fields:
+        - { name: tag_name, as: Tag }
+        - { name: name, as: Name }
+        - { name: published_at, as: Published }
+        - { name: prerelease, as: Prerelease }
+        - { name: html_url, as: Link }
+  - id: types
+    type: core.convert
+    with:
+      fields:
+        - { name: Published, type: datetime }
+        - { name: Prerelease, type: bool }
+  - id: write
+    type: excel.output
+    with:
+      path: out/api-to-excel.xlsx
+      sheet: Items
+      fields:
+        - { name: Tag }
+        - { name: Name }
+        - { name: Published, format: dd.MM.yyyy HH:mm }
+        - { name: Prerelease }
+        - { name: Link }
+links:
+  - { from: items, to: fields }
+  - { from: fields, to: types }
+  - { from: types, to: write }</code></pre>
+          <h2 id="setup-en">Setup</h2>
+          <p>Nothing is needed to try it with GitHub. For your own API:</p>
+          <ul><li><strong>Address and sign-in:</strong> change <code>baseUrl</code> in the connection; for a key add <code>auth: bearer</code> and <code>token: ${secret:NAME}</code> and set the secret in the editor on the connection or with <code>runnel secret set NAME</code>.</li><li><strong>Pages:</strong> set <code>paginate</code> in the workflow to the way the API pages – <code>link</code>, <code>url</code> (address of the next page in the body), <code>cursor</code>, <code>page</code> or <code>offset</code> – and <code>items</code> to the list in the body, e.g. <code>data</code>.</li><li><strong>Columns:</strong> adapt <code>fields</code> in the pipeline to the fields of the items.</li></ul>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Run the workflow in the editor, or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/api-to-excel.workflow.yaml
+runnel run --param REPO=owner/name workflows/api-to-excel.workflow.yaml</code></pre>
+          <p>Open <code>out/api-to-excel.xlsx</code>: one row per release, the header bold and frozen, <code>Published</code> as an Excel date.</p>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li><code>maxPages</code> (here 20) and <code>maxItems</code> (default 10,000) limit what is read; more fails the action. For larger amounts read the pages in a loop or a pipeline.</li><li><code>ifExists: sheet</code> on <code>write</code> replaces only this sheet and keeps the other sheets, charts and formulas of an existing workbook.</li><li><code>excelFormat</code> on a field sets an Excel number format, e.g. <code>"#,##0.00 \"€\""</code>.</li></ul>
+          </div>
+          </article>
+      </div>
+    </div>

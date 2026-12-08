@@ -1,6 +1,5 @@
 kind: Workflow
 apiVersion: runnel/v1
-name: each-file
 actions:
   - id: start
     type: core.start
@@ -15,7 +14,7 @@ actions:
     parallel: 2
     continueOnEntryError: true
     with:
-      pipeline: pipelines/customers.pipeline.yaml
+      pipeline: customers
       params:
         FILE: "{{ row.path }}"
   - id: summary

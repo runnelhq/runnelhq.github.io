@@ -1,0 +1,6 @@
+kind: Connection
+apiVersion: runnel/v1
+description: Open-Meteo weather API, free without sign-in for non-commercial use
+type: http
+with:
+  baseUrl: ${OPEN_METEO_URL}

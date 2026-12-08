@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kochbuch: Microsoft Teams – Runnel</title>
-  <meta name="description" content="Schickt eine Nachricht als Karte in einen Teams-Kanal – über einen Workflow-Webhook. Der Workflow notify dient als Connector: Andere Workflows rufen ihn auf, z. B. auf einem Fehler-Link.">
+  <meta name="description" content="Posts a message as a card to a Teams channel – through a workflow webhook of the Teams Workflows app (template “Post to a channel when a webhook request is received”). The workflow teams acts as a connector: other workflows call it, e.g. on a failure link.">
   <meta name="title-en" content="Cookbook: Microsoft Teams – Runnel">
-  <meta name="description-en" content="Posts a message as a card to a Teams channel – through a workflow webhook. The notify workflow acts as a connector: other workflows call it, e.g. on a failure link.">
+  <meta name="description-en" content="Posts a message as a card to a Teams channel – through a workflow webhook of the Teams Workflows app (template “Post to a channel when a webhook request is received”). The workflow teams acts as a connector: other workflows call it, e.g. on a failure link.">
   <meta name="theme-color" content="#0A6DA6">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../favicon.ico" sizes="any">
@@ -86,38 +86,26 @@
 </header>
 
 <main id="main" class="docs-page">
-<div class="wrap docs-layout">
-      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Wetter (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-teams.html" aria-current="page"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub</span><span data-lang-block="en" hidden>GitHub</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot</span><span data-lang-block="en" hidden>HubSpot</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office</span><span data-lang-block="en" hidden>Lexware Office</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-excel.html"><span data-lang-block="de">Excel lesen und schreiben</span><span data-lang-block="en" hidden>Reading and writing Excel</span></a></li><li><a href="../handbuch/kochbuch-xml.html"><span data-lang-block="de">XML-Austausch</span><span data-lang-block="en" hidden>XML exchange</span></a></li><li><a href="../handbuch/kochbuch-iban.html"><span data-lang-block="de">IBANs prüfen (Plugin)</span><span data-lang-block="en" hidden>Validating IBANs (plugin)</span></a></li><li><a href="../handbuch/kochbuch-ldap.html"><span data-lang-block="de">Active Directory (Plugin)</span><span data-lang-block="en" hidden>Active Directory (plugin)</span></a></li><li><a href="../handbuch/kochbuch-testdaten.html"><span data-lang-block="de">Testdaten (Plugin)</span><span data-lang-block="en" hidden>Test data (plugin)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#prereq">Voraussetzungen</a></li><li><a href="#files">Dateien</a></li><li><a href="#run">Ausführen</a></li><li><a href="#adapt">Anpassen</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#prereq-en">Prerequisites</a></li><li><a href="#files-en">Files</a></li><li><a href="#run-en">Running</a></li><li><a href="#adapt-en">Adapting</a></li></ul></details>
-<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Wetter (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-teams.html" aria-current="page"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub</span><span data-lang-block="en" hidden>GitHub</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot</span><span data-lang-block="en" hidden>HubSpot</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office</span><span data-lang-block="en" hidden>Lexware Office</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-excel.html"><span data-lang-block="de">Excel lesen und schreiben</span><span data-lang-block="en" hidden>Reading and writing Excel</span></a></li><li><a href="../handbuch/kochbuch-xml.html"><span data-lang-block="de">XML-Austausch</span><span data-lang-block="en" hidden>XML exchange</span></a></li><li><a href="../handbuch/kochbuch-iban.html"><span data-lang-block="de">IBANs prüfen (Plugin)</span><span data-lang-block="en" hidden>Validating IBANs (plugin)</span></a></li><li><a href="../handbuch/kochbuch-ldap.html"><span data-lang-block="de">Active Directory (Plugin)</span><span data-lang-block="en" hidden>Active Directory (plugin)</span></a></li><li><a href="../handbuch/kochbuch-testdaten.html"><span data-lang-block="de">Testdaten (Plugin)</span><span data-lang-block="en" hidden>Test data (plugin)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#prereq">Voraussetzungen</a></li><li><a href="#files">Dateien</a></li><li><a href="#run">Ausführen</a></li><li><a href="#adapt">Anpassen</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#prereq-en">Prerequisites</a></li><li><a href="#files-en">Files</a></li><li><a href="#run-en">Running</a></li><li><a href="#adapt-en">Adapting</a></li></ul></aside>
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/teams/recipe.md – nicht von Hand bearbeiten. -->
+    <div class="wrap docs-layout">
+      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html" aria-current="page"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#what-it-creates">What it creates</a></li><li><a href="#setup">Setup</a></li><li><a href="#try-it">Try it</a></li><li><a href="#adapt-it">Adapt it</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#what-it-creates-en">What it creates</a></li><li><a href="#setup-en">Setup</a></li><li><a href="#try-it-en">Try it</a></li><li><a href="#adapt-it-en">Adapt it</a></li></ul></details>
+<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html" aria-current="page"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#what-it-creates">What it creates</a></li><li><a href="#setup">Setup</a></li><li><a href="#try-it">Try it</a></li><li><a href="#adapt-it">Adapt it</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#what-it-creates-en">What it creates</a></li><li><a href="#setup-en">Setup</a></li><li><a href="#try-it-en">Try it</a></li><li><a href="#adapt-it-en">Adapt it</a></li></ul></aside>
 
       <div class="docs-content">
           <article class="prose" data-lang-block="de" lang="de">
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
-          <h1>Microsoft Teams</h1>
-          <p class="docs-lead">Schickt eine Nachricht als Karte in einen Teams-Kanal – über einen Workflow-Webhook. Der Workflow <code>notify</code> dient als Connector: Andere Workflows rufen ihn auf, z. B. auf einem Fehler-Link.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd>Microsoft Teams, Workflows-App: Vorlage „Post to a channel when a webhook request is received“</dd><dt>Anmeldung</dt><dd>Signatur <code>sig</code> in der Adresse, als <code>apiKey</code> in der Query</dd><dt>Stand</dt><dd>Runnel-seitig geprüft: <code>runnel validate</code> und Ausführung gegen einen Testserver, der die API nachbildet. Gegen die echte API noch nicht ausgeführt – Endpunkte und Felder nach der Dokumentation des Anbieters (Stand 11/2026).</dd></dl>
-          <h2 id="prereq">Voraussetzungen</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Art</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>TEAMS_URL</code></td><td>Variable</td><td>Adresse des Webhooks aus Teams <strong>ohne</strong> den Teil <code>&amp;sig=…</code></td></tr><tr><td><code>TEAMS_SIG</code></td><td>Secret</td><td>Wert von <code>sig</code> aus der Adresse – als Umgebungsvariable</td></tr></tbody></table></div>
-          <p>Secrets kommen hier aus Umgebungsvariablen (<code>secretStore: env</code> in <code>project.yaml</code>); für den Dienst die Variable beim Dienstkonto setzen. Ohne diese Zeile liest Runnel sie aus dem <a href="projekt.html#secret-store">lokalen Secret-Store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files">Dateien</h2>
+          <h1 lang="en">Microsoft Teams</h1>
+          <p class="docs-lead" lang="en">Posts a message as a card to a Teams channel – through a workflow webhook of the Teams <em>Workflows</em> app (template “Post to a channel when a webhook request is received”). The workflow <code>teams</code> acts as a connector: other workflows call it, e.g. on a failure link.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/teams"><code>runnelhq/templates/teams</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>teams</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>connections/teams.connection.yaml</code> – an <code>http</code> connection that adds the signature <code>sig</code> of the webhook address as a secret.</li><li><code>workflows/teams.workflow.yaml</code> – posts a card with the parameters <code>TITLE</code> and <code>TEXT</code>.</li><li><code>workflows/teams-on-failure.workflow.yaml</code> – an example of a caller: when its step <code>work</code> fails, the channel gets a message and the run still ends as failed.</li></ul>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-321"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-321"><code class="lang-yaml"><span class="tok-c"># Recipe: post a message to a Microsoft Teams channel through a workflow webhook.</span>
-<span class="tok-c"># TEAMS_URL is the webhook address from Teams without the part "&amp;sig=…";</span>
-<span class="tok-c"># the signature is a secret and comes from the environment variable TEAMS_SIG.</span>
-<span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>connections/teams.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-323"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-323"><code class="lang-yaml"><span class="tok-c"># The webhook address of a Teams channel; the signature sig is a secret.</span>
+<span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: teams
-<span class="tok-t">description</span>: Messages to a Teams channel
-<span class="tok-t">secretStore</span>: env
-<span class="tok-t">variables</span>:
-  <span class="tok-t">TEAMS_URL</span>: https://example.westeurope.logic.azure.com/workflows/0000/triggers/manual/paths/invoke?api-version=2016-06-01&amp;sp=%2Ftriggers%2Fmanual%2Frun&amp;sv=1.0</code></pre>
-</div>
-          <div class="code">
-  <div class="code-head"><span>connections/teams.yaml</span><button class="copy-btn" type="button" data-copy-from="code-322"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-322"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
-<span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: teams
 <span class="tok-t">description</span>: Workflow webhook of a Teams channel
 <span class="tok-t">type</span>: http
 <span class="tok-t">with</span>:
@@ -128,13 +116,12 @@
   <span class="tok-t">apiKey</span>: ${secret:TEAMS_SIG}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/notify.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-323"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-323"><code class="lang-yaml"><span class="tok-c"># Posts a card with a title and a text to the channel. Other workflows call it with</span>
-<span class="tok-c"># core.run-workflow, e.g. on a failure link (see notify-on-failure.workflow.yaml).</span>
-<span class="tok-c">#   runnel run --param TITLE="Import done" --param TEXT="1.234 rows" workflows/notify.workflow.yaml</span>
+  <div class="code-head"><span>workflows/teams.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-324"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-324"><code class="lang-yaml"><span class="tok-c"># Posts a card with a title and a text to the channel. Other workflows call it with</span>
+<span class="tok-c"># core.run-workflow, e.g. on a failure link (see teams-on-failure.workflow.yaml).</span>
+<span class="tok-c">#   runnel run --param TITLE="Import done" --param TEXT="1.234 rows" workflows/teams.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: notify
 <span class="tok-t">parameters</span>:
   - <span class="tok-t">name</span>: TITLE
     <span class="tok-t">required</span>: true
@@ -146,7 +133,7 @@
   - <span class="tok-t">id</span>: post
     <span class="tok-t">type</span>: http.request
     <span class="tok-t">with</span>:
-      <span class="tok-t">connection</span>: teams
+      <span class="tok-t">connection</span>: <span class="tok-s">"teams"</span>
       <span class="tok-t">method</span>: POST
       <span class="tok-t">url</span>: ${TEAMS_URL}          <span class="tok-c"># the full address; the connection adds the signature</span>
       <span class="tok-t">body</span>:
@@ -165,12 +152,11 @@
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: post }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/notify-on-failure.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-324"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-324"><code class="lang-yaml"><span class="tok-c"># Example of a caller: if "work" fails, the channel gets a message, and the run still</span>
-<span class="tok-c"># ends as failed.</span>
+  <div class="code-head"><span>workflows/teams-on-failure.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-325"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-325"><code class="lang-yaml"><span class="tok-c"># Example of a caller: if "work" fails, the channel gets a message, and the run still</span>
+<span class="tok-c"># ends as failed. Replace "work" with your own actions.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: notify-on-failure
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
     <span class="tok-t">type</span>: core.start
@@ -182,7 +168,7 @@
   - <span class="tok-t">id</span>: tell-teams
     <span class="tok-t">type</span>: core.run-workflow
     <span class="tok-t">with</span>:
-      <span class="tok-t">workflow</span>: workflows/notify.workflow.yaml
+      <span class="tok-t">workflow</span>: <span class="tok-s">"teams"</span>
       <span class="tok-t">params</span>:
         <span class="tok-t">TITLE</span>: <span class="tok-s">"Run {{ run.id }} failed"</span>
         <span class="tok-t">TEXT</span>: <span class="tok-s">"{{ results.work.error }}"</span>
@@ -193,44 +179,37 @@
   - { <span class="tok-t">from</span>: work, <span class="tok-t">to</span>: tell-teams, <span class="tok-t">when</span>: failure }
   - { <span class="tok-t">from</span>: tell-teams, <span class="tok-t">to</span>: failed, <span class="tok-t">when</span>: always }</code></pre>
 </div>
-          <p>Die Action nennt die vollständige Adresse (<code>url: ${TEAMS_URL}</code>), weil die Query der Webhook-Adresse erhalten bleiben muss; die Connection hängt die Signatur an. Ein Aufruf aus einem anderen Workflow steht in <code>notify-on-failure.workflow.yaml</code>.</p>
-          <h2 id="run">Ausführen</h2><p>Im Ordner des Rezepts (PowerShell):</p>
+          <p>The action names the full address (<code>url: ${TEAMS_URL}</code>) because the query of the webhook address must be kept; the connection adds the signature.</p>
+          <h2 id="setup">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>TEAMS_URL</code></td><td>Variable</td><td>Webhook address from Teams <strong>without</strong> the part <code>&amp;sig=…</code>; added to <code>project.yaml</code> with an example address to replace</td></tr><tr><td><code>TEAMS_SIG</code></td><td>Secret</td><td>Value of <code>sig</code> from the address</td></tr></tbody></table></div>
+          <ol><li>In Teams, choose <em>Workflows</em> on the channel, create the webhook template and copy the address shown. Everything up to <code>&amp;sig=</code> becomes <code>TEAMS_URL</code>, the value after it <code>TEAMS_SIG</code>.</li><li>Set <code>TEAMS_URL</code> in <code>project.yaml</code>.</li><li>Set the secret: in the editor on the connection <code>teams</code>, or with <code>runnel secret set TEAMS_SIG</code>.</li></ol>
+          <p>The signature is a credential: anyone with the full address can post to the channel. That is why it is a secret in the connection, not in the workflow.</p>
+          <h2 id="try-it">Try it</h2>
+          <p>Run the workflow in the editor with the parameter <code>TITLE</code>, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-329"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-329"><code class="lang-bash">$env:TEAMS_SIG = <span class="tok-s">"…"</span>
-runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<span class="tok-s">"1.234 rows"</span> workflows/notify.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-326"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-326"><code class="lang-bash">runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<span class="tok-s">"1.234 rows"</span> workflows/teams.workflow.yaml</code></pre>
 </div>
-          <h2 id="adapt">Anpassen</h2><ul><li>In Teams am Kanal „Workflows“ wählen, die Vorlage für Webhooks anlegen und die angezeigte Adresse kopieren. Alles bis vor <code>&amp;sig=</code> wird <code>TEAMS_URL</code>, der Wert danach <code>TEAMS_SIG</code>.</li><li>Die Karte ist eine <a href="https://adaptivecards.io/designer/">Adaptive Card</a>; weitere Elemente unter <code>content.body</code> ergänzen. Eine Nachricht darf höchstens 28 KB groß sein.</li><li>Die Signatur ist ein Zugangsdatum: Wer die vollständige Adresse kennt, kann in den Kanal schreiben. Deshalb steht sie als Secret in der Connection und nicht im Workflow.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/teams">Quellen auf GitHub: <code>_src/kochbuch/teams</code></a></p>
+          <p>The card appears in the channel. <code>workflows/teams-on-failure.workflow.yaml</code> sends “Run … failed” and ends as failed.</p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li>The card is an <a href="https://adaptivecards.io/designer/">Adaptive Card</a>; add elements under <code>content.body</code>. A message may be at most 28 KB.</li><li>To report failed runs of the whole project, call <code>workflows/teams.workflow.yaml</code> from the error workflow in <code>settings.onError</code> (see the template “Error handling”).</li></ul>
+          </div>
           </article>
 
           <article class="prose" data-lang-block="en" hidden lang="en">
           <p class="docs-eyebrow">User guide · Cookbook</p>
-          <h1>Microsoft Teams</h1>
-          <p class="docs-lead">Posts a message as a card to a Teams channel – through a workflow webhook. The <code>notify</code> workflow acts as a connector: other workflows call it, e.g. on a failure link.</p>
-          <dl class="recipe-meta"><dt>API</dt><dd>Microsoft Teams, Workflows app: template “Post to a channel when a webhook request is received”</dd><dt>Sign-in</dt><dd>Signature <code>sig</code> in the address, as <code>apiKey</code> in the query</dd><dt>Status</dt><dd>Checked on the Runnel side: <code>runnel validate</code> and runs against a test server that mimics the API. Not yet run against the real API – endpoints and fields per the provider's documentation (as of 11/2026).</dd></dl>
-          <h2 id="prereq-en">Prerequisites</h2>
-          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>TEAMS_URL</code></td><td>Variable</td><td>Webhook address from Teams <strong>without</strong> the part <code>&amp;sig=…</code></td></tr><tr><td><code>TEAMS_SIG</code></td><td>Secret</td><td>Value of <code>sig</code> from the address – as an environment variable</td></tr></tbody></table></div>
-          <p>Secrets come from environment variables here (<code>secretStore: env</code> in <code>project.yaml</code>); for the service, set the variable for the service account. Without this line Runnel reads them from the <a href="projekt.html#secret-store-en">local secret store</a>: <code>runnel secret set NAME</code>.</p>
-          <h2 id="files-en">Files</h2>
+          <h1 lang="en">Microsoft Teams</h1>
+          <p class="docs-lead" lang="en">Posts a message as a card to a Teams channel – through a workflow webhook of the Teams <em>Workflows</em> app (template “Post to a channel when a webhook request is received”). The workflow <code>teams</code> acts as a connector: other workflows call it, e.g. on a failure link.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/teams"><code>runnelhq/templates/teams</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>teams</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>connections/teams.connection.yaml</code> – an <code>http</code> connection that adds the signature <code>sig</code> of the webhook address as a secret.</li><li><code>workflows/teams.workflow.yaml</code> – posts a card with the parameters <code>TITLE</code> and <code>TEXT</code>.</li><li><code>workflows/teams-on-failure.workflow.yaml</code> – an example of a caller: when its step <code>work</code> fails, the channel gets a message and the run still ends as failed.</li></ul>
           <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-325"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-325"><code class="lang-yaml"><span class="tok-c"># Recipe: post a message to a Microsoft Teams channel through a workflow webhook.</span>
-<span class="tok-c"># TEAMS_URL is the webhook address from Teams without the part "&amp;sig=…";</span>
-<span class="tok-c"># the signature is a secret and comes from the environment variable TEAMS_SIG.</span>
-<span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>connections/teams.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-327"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-327"><code class="lang-yaml"><span class="tok-c"># The webhook address of a Teams channel; the signature sig is a secret.</span>
+<span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: teams
-<span class="tok-t">description</span>: Messages to a Teams channel
-<span class="tok-t">secretStore</span>: env
-<span class="tok-t">variables</span>:
-  <span class="tok-t">TEAMS_URL</span>: https://example.westeurope.logic.azure.com/workflows/0000/triggers/manual/paths/invoke?api-version=2016-06-01&amp;sp=%2Ftriggers%2Fmanual%2Frun&amp;sv=1.0</code></pre>
-</div>
-          <div class="code">
-  <div class="code-head"><span>connections/teams.yaml</span><button class="copy-btn" type="button" data-copy-from="code-326"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-326"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
-<span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: teams
 <span class="tok-t">description</span>: Workflow webhook of a Teams channel
 <span class="tok-t">type</span>: http
 <span class="tok-t">with</span>:
@@ -241,13 +220,12 @@ runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<
   <span class="tok-t">apiKey</span>: ${secret:TEAMS_SIG}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/notify.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-327"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-327"><code class="lang-yaml"><span class="tok-c"># Posts a card with a title and a text to the channel. Other workflows call it with</span>
-<span class="tok-c"># core.run-workflow, e.g. on a failure link (see notify-on-failure.workflow.yaml).</span>
-<span class="tok-c">#   runnel run --param TITLE="Import done" --param TEXT="1.234 rows" workflows/notify.workflow.yaml</span>
+  <div class="code-head"><span>workflows/teams.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-328"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-328"><code class="lang-yaml"><span class="tok-c"># Posts a card with a title and a text to the channel. Other workflows call it with</span>
+<span class="tok-c"># core.run-workflow, e.g. on a failure link (see teams-on-failure.workflow.yaml).</span>
+<span class="tok-c">#   runnel run --param TITLE="Import done" --param TEXT="1.234 rows" workflows/teams.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: notify
 <span class="tok-t">parameters</span>:
   - <span class="tok-t">name</span>: TITLE
     <span class="tok-t">required</span>: true
@@ -259,7 +237,7 @@ runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<
   - <span class="tok-t">id</span>: post
     <span class="tok-t">type</span>: http.request
     <span class="tok-t">with</span>:
-      <span class="tok-t">connection</span>: teams
+      <span class="tok-t">connection</span>: <span class="tok-s">"teams"</span>
       <span class="tok-t">method</span>: POST
       <span class="tok-t">url</span>: ${TEAMS_URL}          <span class="tok-c"># the full address; the connection adds the signature</span>
       <span class="tok-t">body</span>:
@@ -278,12 +256,11 @@ runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: post }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/notify-on-failure.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-328"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-328"><code class="lang-yaml"><span class="tok-c"># Example of a caller: if "work" fails, the channel gets a message, and the run still</span>
-<span class="tok-c"># ends as failed.</span>
+  <div class="code-head"><span>workflows/teams-on-failure.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-329"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-329"><code class="lang-yaml"><span class="tok-c"># Example of a caller: if "work" fails, the channel gets a message, and the run still</span>
+<span class="tok-c"># ends as failed. Replace "work" with your own actions.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
-<span class="tok-t">name</span>: notify-on-failure
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
     <span class="tok-t">type</span>: core.start
@@ -295,7 +272,7 @@ runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<
   - <span class="tok-t">id</span>: tell-teams
     <span class="tok-t">type</span>: core.run-workflow
     <span class="tok-t">with</span>:
-      <span class="tok-t">workflow</span>: workflows/notify.workflow.yaml
+      <span class="tok-t">workflow</span>: <span class="tok-s">"teams"</span>
       <span class="tok-t">params</span>:
         <span class="tok-t">TITLE</span>: <span class="tok-s">"Run {{ run.id }} failed"</span>
         <span class="tok-t">TEXT</span>: <span class="tok-s">"{{ results.work.error }}"</span>
@@ -306,15 +283,21 @@ runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<
   - { <span class="tok-t">from</span>: work, <span class="tok-t">to</span>: tell-teams, <span class="tok-t">when</span>: failure }
   - { <span class="tok-t">from</span>: tell-teams, <span class="tok-t">to</span>: failed, <span class="tok-t">when</span>: always }</code></pre>
 </div>
-          <p>The action names the full address (<code>url: ${TEAMS_URL}</code>) because the query of the webhook address must be kept; the connection adds the signature. A call from another workflow is in <code>notify-on-failure.workflow.yaml</code>.</p>
-          <h2 id="run-en">Running</h2><p>In the recipe folder (PowerShell):</p>
+          <p>The action names the full address (<code>url: ${TEAMS_URL}</code>) because the query of the webhook address must be kept; the connection adds the signature.</p>
+          <h2 id="setup-en">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>TEAMS_URL</code></td><td>Variable</td><td>Webhook address from Teams <strong>without</strong> the part <code>&amp;sig=…</code>; added to <code>project.yaml</code> with an example address to replace</td></tr><tr><td><code>TEAMS_SIG</code></td><td>Secret</td><td>Value of <code>sig</code> from the address</td></tr></tbody></table></div>
+          <ol><li>In Teams, choose <em>Workflows</em> on the channel, create the webhook template and copy the address shown. Everything up to <code>&amp;sig=</code> becomes <code>TEAMS_URL</code>, the value after it <code>TEAMS_SIG</code>.</li><li>Set <code>TEAMS_URL</code> in <code>project.yaml</code>.</li><li>Set the secret: in the editor on the connection <code>teams</code>, or with <code>runnel secret set TEAMS_SIG</code>.</li></ol>
+          <p>The signature is a credential: anyone with the full address can post to the channel. That is why it is a secret in the connection, not in the workflow.</p>
+          <h2 id="try-it-en">Try it</h2>
+          <p>Run the workflow in the editor with the parameter <code>TITLE</code>, or in the project folder:</p>
           <div class="code">
   <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-330"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-330"><code class="lang-bash">$env:TEAMS_SIG = <span class="tok-s">"…"</span>
-runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<span class="tok-s">"1.234 rows"</span> workflows/notify.workflow.yaml</code></pre>
+<pre id="code-330"><code class="lang-bash">runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<span class="tok-s">"1.234 rows"</span> workflows/teams.workflow.yaml</code></pre>
 </div>
-          <h2 id="adapt-en">Adapting</h2><ul><li>In Teams, choose “Workflows” on the channel, create the webhook template and copy the address shown. Everything up to <code>&amp;sig=</code> becomes <code>TEAMS_URL</code>, the value after it <code>TEAMS_SIG</code>.</li><li>The card is an <a href="https://adaptivecards.io/designer/">Adaptive Card</a>; add elements under <code>content.body</code>. A message may be at most 28 KB.</li><li>The signature is a credential: anyone with the full address can post to the channel. That is why it is a secret in the connection, not in the workflow.</li></ul>
-          <p class="docs-source"><a href="https://github.com/runnelhq/runnelhq.github.io/tree/main/_src/kochbuch/teams">Sources on GitHub: <code>_src/kochbuch/teams</code></a></p>
+          <p>The card appears in the channel. <code>workflows/teams-on-failure.workflow.yaml</code> sends “Run … failed” and ends as failed.</p>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li>The card is an <a href="https://adaptivecards.io/designer/">Adaptive Card</a>; add elements under <code>content.body</code>. A message may be at most 28 KB.</li><li>To report failed runs of the whole project, call <code>workflows/teams.workflow.yaml</code> from the error workflow in <code>settings.onError</code> (see the template “Error handling”).</li></ul>
+          </div>
           </article>
       </div>
     </div>

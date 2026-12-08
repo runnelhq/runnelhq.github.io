@@ -21,11 +21,12 @@ _src/                   # Quellen der Unterseiten (von GitHub Pages nicht veröf
 ├─ *.html               # Inhalt von <main> mit JSON-Kopf (Ausgabepfad, Titel, Beschreibung)
 ├─ catalog.json         # runnel-catalog.json eines Releases: Bausteine der Startseite und Referenz im Handbuch
 ├─ expressions.json     # runnel-expressions.json eines Releases: Ausdrucks-Referenz im Handbuch
-├─ kochbuch/            # Rezepte des Kochbuchs als lauffähige Mini-Projekte (je Ordner ein Rezept)
+├─ templates/           # Katalog der Vorlagen (runnelhq/templates), geholt mit tools/fetch-templates.py
 └─ snippets/            # Codebeispiele, z. B. Kopien aus runnel/internal/actions
 tools/build.py          # erzeugt die Unterseiten (Python 3.9+, keine Abhängigkeiten)
 tools/fetch-reference.py  # holt catalog.json und expressions.json aus einem Runnel-Release
-tools/kochbuch.py       # erzeugt die Rezeptseiten des Kochbuchs
+tools/fetch-templates.py  # holt den Katalog der Vorlagen für das Kochbuch
+tools/kochbuch.py       # erzeugt die Rezeptseiten des Kochbuchs aus dem Katalog
 favicon.svg, favicon.ico
 assets/
 ├─ css/runnel.css       # Design Tokens – Kopie aus runnel/design/tokens/runnel.css (nicht hier ändern)
@@ -108,20 +109,24 @@ Bausteine und Ausdrücke sind aus dem Programm erzeugt. Neue Seiten in `GUIDE_NA
 
 ## Kochbuch
 
-Die Rezepte unter `handbuch/kochbuch-*.html` zeigen Dateien aus `_src/kochbuch/<rezept>/`. Jeder Ordner ist ein
-vollständiges kleines Projekt. Vor dem Commit prüfen (Secrets mit Platzhalterwerten):
+Das Kochbuch entsteht aus dem Katalog der Vorlagen [`runnelhq/templates`](https://github.com/runnelhq/templates)
+(ADR 0030): Jede Vorlage ist ein Rezept, ihr `recipe.md` die Seite `handbuch/kochbuch-<id>.html`. Rezepte gibt es nur
+auf Englisch; der Rahmen der Seite ist zweisprachig. Neue oder geänderte Rezepte entstehen als PR im Katalog, nicht
+hier. Die Website liest vorerst `main` des Katalogs, später den Tag `v1` (ADR 0030). Nach einem neuen Stand:
 
 ```bash
-for r in _src/kochbuch/*; do GITHUB_TOKEN=x HUBSPOT_TOKEN=x LEXWARE_API_KEY=x TEAMS_SIG=x GRAPH_CLIENT_SECRET=x runnel validate "$r"; done
+python3 tools/fetch-templates.py      # main; oder ein anderer Tag, Zweig oder Commit, z. B. v1
+python3 tools/kochbuch.py             # Seiten _src/guide-kochbuch-<id>.html, entfernt Seiten nicht mehr vorhandener Rezepte
+python3 tools/build.py                # Navigation und Liste der Rezepte aus _src/templates/index.json
 ```
 
-Die Rezeptseiten erzeugt `tools/kochbuch.py` aus einer Liste (Titel, Texte DE/EN, Dateien, Voraussetzungen). Ein neues
-Rezept: Ordner unter `_src/kochbuch/` anlegen, Eintrag in `tools/kochbuch.py` ergänzen, in `GUIDE_NAV` (Gruppe
-„Kochbuch“) und in die Tabelle auf `_src/guide-kochbuch.html` eintragen, dann `python3 tools/kochbuch.py` und
-`python3 tools/build.py`. Jede Seite nennt unter „Stand“, wie das Rezept geprüft ist – ohne Datum und Version;
-geprüft wird mit dem jeweils neuesten Release (Satz in den Grundlagen von `_src/guide-kochbuch.html`). Die Website
-nennt keine Versionen von Runnel, Plugins und SDKs im Text; nur die Referenz zeigt, aus welchem Release sie stammt.
+`fetch-templates.py` legt den Tag über `git ls-remote` auf einen Commit fest, lädt `index.json` und alle Dateien von
+`raw.githubusercontent.com`, prüft Größe, SHA-256, Grenzen und Pfade wie Runnel und ersetzt `_src/templates/` erst
+danach als Ganzes (Commit in `_src/templates/SOURCE.json`). `--local <ordner>` nimmt einen ausgecheckten Katalog.
+Geprüft werden die Rezepte in der CI des Katalogs (`runnel validate --strict`, YAML im Rezept gleich den Dateien).
 
+`{name}` ersetzt `kochbuch.py` durch die `id` der Vorlage als Beispielnamen. `EDITOR = True` in `tools/kochbuch.py`
+schaltet den Hinweis „New → From template“ ein, sobald ein Release von Runnel Vorlagen im Editor anbietet (E32).
 
 ## Entwicklerdoku
 

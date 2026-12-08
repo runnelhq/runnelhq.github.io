@@ -13,7 +13,7 @@ type greetConfig struct {
 }
 
 func main() {
-	p := runnel.New("hello", "1.0.0") // name and version as in plugin.yaml
+	p := runnel.New("hello", "1.0.0") // name as in hello.plugin.yaml, version as in the file
 	runnel.AddAction(p, runnel.Action[greetConfig]{
 		Type:        "hello.greet",
 		Label:       "Greet",

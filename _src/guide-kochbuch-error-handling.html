@@ -1,0 +1,210 @@
+<!-- {
+  "out": "handbuch/kochbuch-error-handling.html",
+  "section": "guide",
+  "title": {
+    "de": "Kochbuch: Error handling",
+    "en": "Cookbook: Error handling"
+  },
+  "description": {
+    "de": "Shows the two ways to handle errors in Runnel: a failure link handles an error inside the run, e.g. to clean up, and an error workflow (settings.onError) reports a failed run afterwards – with what failed, where and why.",
+    "en": "Shows the two ways to handle errors in Runnel: a failure link handles an error inside the run, e.g. to clean up, and an error workflow (settings.onError) reports a failed run afterwards – with what failed, where and why."
+  },
+  "nav": "handbuch/",
+  "main_class": "docs-page"
+} -->
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/error-handling/recipe.md – nicht von Hand bearbeiten. -->
+    <div class="wrap docs-layout">
+      {{sidebar}}
+
+      <div class="docs-content">
+          <article class="prose" data-lang-block="de" lang="de">
+          <p class="docs-eyebrow">Handbuch · Kochbuch</p>
+          <h1 lang="en">Error handling</h1>
+          <p class="docs-lead" lang="en">Shows the two ways to handle errors in Runnel: a <strong>failure link</strong> handles an error inside the run, e.g. to clean up, and an <strong>error workflow</strong> (<code>settings.onError</code>) reports a failed run afterwards – with what failed, where and why.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/error-handling"><code>runnelhq/templates/error-handling</code></a></dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>error-handling</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>workflows/error-handling.workflow.yaml</code> – does its work in the step <code>work</code>; when it fails, the link <code>when: failure</code> leads to <code>clean-up</code>, and <code>failed</code> ends the run as failed. <code>settings.onError</code> names the error workflow. The parameter <code>FAIL</code> lets <code>work</code> fail.</li><li><code>workflows/error-handling-on-error.workflow.yaml</code> – the error workflow: it gets the <code>FAILED_…</code> parameters and logs them as an error.</li></ul>
+          <pre><code class="lang-yaml" data-caption="workflows/error-handling.workflow.yaml"># Two ways to handle errors:
+# - The failure link from "work" to "clean-up" handles the error inside the run, e.g. to
+#   remove half-written files; "failed" then ends the run as failed anyway.
+# - settings.onError names a workflow that Runnel starts after a failed run of this
+#   workflow (from a trigger, the Windows service or runnel run; not from the editor).
+#   runnel run workflows/error-handling.workflow.yaml
+#   runnel run --param FAIL=true workflows/error-handling.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: FAIL
+    type: bool
+    description: true lets the step "work" fail, to try the error handling
+    default: "false"
+settings:
+  onError: "error-handling-on-error"
+actions:
+  - id: start
+    type: core.start
+  - id: work
+    type: core.check
+    with:
+      condition: "{{ !params.FAIL }}"
+      message: The work failed
+  - id: done
+    type: core.log
+    with:
+      message: The work is done
+  - id: clean-up
+    type: core.log
+    with:
+      level: warning
+      message: "Cleaning up after: {{ results.work.error }}"
+  - id: failed
+    type: core.abort
+    with:
+      message: "{{ results.work.error }}"
+links:
+  - { from: start, to: work }
+  - { from: work, to: done }
+  - { from: work, to: clean-up, when: failure }
+  - { from: clean-up, to: failed, when: always }</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/error-handling-on-error.workflow.yaml"># Error workflow: Runnel starts it after a run of workflows/error-handling.workflow.yaml failed
+# (settings.onError there) and passes the FAILED_… parameters declared here, as text.
+# To use it for all workflows of the project, name it in project.yaml:
+#   settings:
+#     onError: "error-handling-on-error"
+# Try it by hand:
+#   runnel run --param FAILED_ERROR=boom workflows/error-handling-on-error.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+description: Reports a failed run
+parameters:
+  - name: FAILED_PATH
+    description: The workflow or pipeline that failed, relative to the project
+  - name: FAILED_ACTION
+    description: The action that failed
+  - name: FAILED_ERROR
+    description: The error of the failed run
+  - name: FAILED_RUN
+    description: ID of the failed run; empty if it failed before it started
+  - name: FAILED_TRIGGER
+    description: What started the failed run
+actions:
+  - id: start
+    type: core.start
+  - id: report
+    type: core.log
+    with:
+      level: error
+      message: "${FAILED_PATH} failed in ${FAILED_ACTION} (run ${FAILED_RUN}, ${FAILED_TRIGGER}): ${FAILED_ERROR}"
+links:
+  - { from: start, to: report }</code></pre>
+          <p>Runnel starts the error workflow after a failed run from a trigger, the Windows service or <code>runnel run</code> – not after runs started in the editor. It passes only the <code>FAILED_…</code> parameters the error workflow declares: <code>FAILED_RUN</code>, <code>FAILED_PATH</code>, <code>FAILED_NAME</code>, <code>FAILED_ACTION</code>, <code>FAILED_ERROR</code>, <code>FAILED_TRIGGER</code>, <code>FAILED_STARTED</code> and <code>FAILED_FINISHED</code>.</p>
+          <h2 id="setup">Setup</h2>
+          <p>Nothing is needed. Replace <code>work</code> with your own steps and keep the failure link on the step whose errors you want to handle.</p>
+          <h2 id="try-it">Try it</h2>
+          <p>In the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/error-handling.workflow.yaml
+runnel run --param FAIL=true workflows/error-handling.workflow.yaml</code></pre>
+          <p>The first run succeeds. The second logs <code>Cleaning up after: The work failed</code>, fails, and then starts the error workflow, which logs <code>workflows/error-handling.workflow.yaml failed in work (run …, cli): The work failed</code>.</p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li><strong>For the whole project:</strong> name the error workflow in <code>project.yaml</code> under <code>settings: onError:</code> instead; a workflow can name another one or turn it off with <code>onError: none</code>.</li><li><strong>Be told:</strong> add a <code>mail.send</code> step to the error workflow (template “Mail with attachment”) or call a Teams workflow (template “Microsoft Teams”).</li><li><strong>Go on despite an error:</strong> <code>continueOnError: true</code> on a step lets the run continue without a failure link.</li></ul>
+          </div>
+          </article>
+
+          <article class="prose" data-lang-block="en" lang="en">
+          <p class="docs-eyebrow">User guide · Cookbook</p>
+          <h1 lang="en">Error handling</h1>
+          <p class="docs-lead" lang="en">Shows the two ways to handle errors in Runnel: a <strong>failure link</strong> handles an error inside the run, e.g. to clean up, and an <strong>error workflow</strong> (<code>settings.onError</code>) reports a failed run afterwards – with what failed, where and why.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/error-handling"><code>runnelhq/templates/error-handling</code></a></dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>error-handling</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>workflows/error-handling.workflow.yaml</code> – does its work in the step <code>work</code>; when it fails, the link <code>when: failure</code> leads to <code>clean-up</code>, and <code>failed</code> ends the run as failed. <code>settings.onError</code> names the error workflow. The parameter <code>FAIL</code> lets <code>work</code> fail.</li><li><code>workflows/error-handling-on-error.workflow.yaml</code> – the error workflow: it gets the <code>FAILED_…</code> parameters and logs them as an error.</li></ul>
+          <pre><code class="lang-yaml" data-caption="workflows/error-handling.workflow.yaml"># Two ways to handle errors:
+# - The failure link from "work" to "clean-up" handles the error inside the run, e.g. to
+#   remove half-written files; "failed" then ends the run as failed anyway.
+# - settings.onError names a workflow that Runnel starts after a failed run of this
+#   workflow (from a trigger, the Windows service or runnel run; not from the editor).
+#   runnel run workflows/error-handling.workflow.yaml
+#   runnel run --param FAIL=true workflows/error-handling.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: FAIL
+    type: bool
+    description: true lets the step "work" fail, to try the error handling
+    default: "false"
+settings:
+  onError: "error-handling-on-error"
+actions:
+  - id: start
+    type: core.start
+  - id: work
+    type: core.check
+    with:
+      condition: "{{ !params.FAIL }}"
+      message: The work failed
+  - id: done
+    type: core.log
+    with:
+      message: The work is done
+  - id: clean-up
+    type: core.log
+    with:
+      level: warning
+      message: "Cleaning up after: {{ results.work.error }}"
+  - id: failed
+    type: core.abort
+    with:
+      message: "{{ results.work.error }}"
+links:
+  - { from: start, to: work }
+  - { from: work, to: done }
+  - { from: work, to: clean-up, when: failure }
+  - { from: clean-up, to: failed, when: always }</code></pre>
+          <pre><code class="lang-yaml" data-caption="workflows/error-handling-on-error.workflow.yaml"># Error workflow: Runnel starts it after a run of workflows/error-handling.workflow.yaml failed
+# (settings.onError there) and passes the FAILED_… parameters declared here, as text.
+# To use it for all workflows of the project, name it in project.yaml:
+#   settings:
+#     onError: "error-handling-on-error"
+# Try it by hand:
+#   runnel run --param FAILED_ERROR=boom workflows/error-handling-on-error.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+description: Reports a failed run
+parameters:
+  - name: FAILED_PATH
+    description: The workflow or pipeline that failed, relative to the project
+  - name: FAILED_ACTION
+    description: The action that failed
+  - name: FAILED_ERROR
+    description: The error of the failed run
+  - name: FAILED_RUN
+    description: ID of the failed run; empty if it failed before it started
+  - name: FAILED_TRIGGER
+    description: What started the failed run
+actions:
+  - id: start
+    type: core.start
+  - id: report
+    type: core.log
+    with:
+      level: error
+      message: "${FAILED_PATH} failed in ${FAILED_ACTION} (run ${FAILED_RUN}, ${FAILED_TRIGGER}): ${FAILED_ERROR}"
+links:
+  - { from: start, to: report }</code></pre>
+          <p>Runnel starts the error workflow after a failed run from a trigger, the Windows service or <code>runnel run</code> – not after runs started in the editor. It passes only the <code>FAILED_…</code> parameters the error workflow declares: <code>FAILED_RUN</code>, <code>FAILED_PATH</code>, <code>FAILED_NAME</code>, <code>FAILED_ACTION</code>, <code>FAILED_ERROR</code>, <code>FAILED_TRIGGER</code>, <code>FAILED_STARTED</code> and <code>FAILED_FINISHED</code>.</p>
+          <h2 id="setup-en">Setup</h2>
+          <p>Nothing is needed. Replace <code>work</code> with your own steps and keep the failure link on the step whose errors you want to handle.</p>
+          <h2 id="try-it-en">Try it</h2>
+          <p>In the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/error-handling.workflow.yaml
+runnel run --param FAIL=true workflows/error-handling.workflow.yaml</code></pre>
+          <p>The first run succeeds. The second logs <code>Cleaning up after: The work failed</code>, fails, and then starts the error workflow, which logs <code>workflows/error-handling.workflow.yaml failed in work (run …, cli): The work failed</code>.</p>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li><strong>For the whole project:</strong> name the error workflow in <code>project.yaml</code> under <code>settings: onError:</code> instead; a workflow can name another one or turn it off with <code>onError: none</code>.</li><li><strong>Be told:</strong> add a <code>mail.send</code> step to the error workflow (template “Mail with attachment”) or call a Teams workflow (template “Microsoft Teams”).</li><li><strong>Go on despite an error:</strong> <code>continueOnError: true</code> on a step lets the run continue without a failure link.</li></ul>
+          </div>
+          </article>
+      </div>
+    </div>
