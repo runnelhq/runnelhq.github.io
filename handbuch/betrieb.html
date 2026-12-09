@@ -205,6 +205,7 @@ runnel service uninstall</code></pre>
             <li><strong>Stoppen:</strong> Keine neuen Läufe mehr; laufende bekommen <code>--stop-timeout</code>, danach werden sie abgebrochen.</li>
             <li><strong>Log:</strong> vollständig in <code>%ProgramData%\runnel\logs\&lt;name&gt;.log</code> (mit Rotation), Start, Stopp, Warnungen und Fehler zusätzlich in der Ereignisanzeige.</li>
             <li><strong>Secrets</strong> aus dem lokalen Store liest der Dienst aus seinem eigenen Store: <code>runnel secret set NAME D:\flows --service</code> als Administrator (siehe <a href="projekt.html#secret-store">Secret-Store</a>).</li>
+            <li><strong>Läufe</strong> schreibt der Dienst in seine eigene Run-Historie – siehe <a href="#dienst-laeufe">Läufe des Dienstes ansehen</a>.</li>
             <li><strong>Plugins</strong> braucht der Dienst eigens freigegeben: <code>runnel plugins trust --service</code> als Administrator (siehe <a href="plugins.html#freigabe">Plugins</a>).</li>
             <li>Der Dienst startet die <code>runnel.exe</code>, mit der er eingerichtet wurde. Nach dem Verschieben der exe neu einrichten.</li>
           </ul>
@@ -263,11 +264,26 @@ runnel runs D:\flows 01M8A0J23JPQ51SMYGQSCD41PR</code></pre>
           <ul>
             <li><strong>Anzeigen:</strong> <code>runnel runs</code> listet die neuesten Läufe zuerst; Filter <code>--status</code>, <code>--path</code>, <code>--trigger</code> (z. B. <code>cron:nightly</code>, <code>http:orders</code>, <code>cli</code>, <code>editor</code>), <code>--limit</code>, nächste Seite mit <code>--before &lt;lauf-id&gt;</code>. Mit einer Lauf-ID zeigt es den Lauf mit Status je Schritt und Log; <code>--json</code> gibt dasselbe aus wie die API.</li>
             <li><strong>Ort:</strong> eine Datei <code>runs.db</code> je Projekt im Datenordner, nicht im Projektordner (gehört nicht in Git; SQLite ist auf Netzlaufwerken nicht sicher). Benutzer: <code>%LOCALAPPDATA%\runnel\history\…</code>, Dienst: <code>%ProgramData%\runnel\history\…</code> (nur für Dienstkonto und Administratoren lesbar). <code>--history-dir</code> wählt einen anderen Ordner.</li>
-            <li><strong>Dienst und Benutzer</strong> haben getrennte Historien. Die des Dienstes liest man als Administrator mit <code>runnel runs --history-dir %ProgramData%\runnel\history D:\flows</code>; wer Läufe von <code>runnel run</code> im Editor des Dienstes sehen will, setzt bei beiden denselben <code>--history-dir</code>.</li>
+            <li><strong>Dienst und Benutzer</strong> haben getrennte Historien – siehe <a href="#dienst-laeufe">Läufe des Dienstes ansehen</a>.</li>
             <li><strong>Inhalt:</strong> Lauf, Status je Action bzw. Transform und Log (höchstens 5.000 Zeilen je Lauf); keine Datensätze, Secrets bereits maskiert. Ein Fehler der Historie hält keinen Lauf auf.</li>
             <li><strong>Abgebrochen:</strong> Endet Runnel während eines Laufs (Absturz, Stromausfall), steht der Lauf als <code>failed</code> mit „runnel stopped while the run was running“ in der Historie, sobald er 2 Minuten kein Lebenszeichen mehr gegeben hat. Läufe, die beim Stoppen des Dienstes abgebrochen werden, stehen dort als <code>cancelled</code>.</li>
             <li><strong>Aufbewahrung</strong> in <code>project.yaml</code> unter <code>settings.history</code>: <code>keepDays</code> (Standard 30), <code>maxRuns</code> (Standard 10.000), <code>cli</code> für <code>runnel run</code> (<code>all</code>, <code>errors</code>, <code>none</code>). An Triggern legt <code>history:</code> fest, welche Läufe bleiben (siehe <a href="trigger.html">Trigger</a>). Ältere Läufe entfernen Server und <code>runnel run</code> selbst.</li>
           </ul>
+          <h3 id="dienst-laeufe">Läufe des Dienstes ansehen</h3>
+          <p>Dienst und Benutzer schreiben ihre Läufe in getrennte Historien. <code>runnel serve</code> und <code>runnel runs</code> ohne weitere Angabe lesen die des angemeldeten Benutzers – die Läufe des Dienstes erscheinen dort nicht.</p>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Wer</th><th>Ordner der Historie</th></tr></thead>
+            <tbody>
+              <tr><td>Windows-Dienst</td><td><code>%ProgramData%\runnel\history\&lt;projekt&gt;-&lt;hash&gt;\runs.db</code></td></tr>
+              <tr><td><code>runnel serve</code>, <code>runnel run</code>, <code>runnel runs</code></td><td><code>%LOCALAPPDATA%\runnel\history\…</code></td></tr>
+            </tbody>
+          </table></div>
+          <p>Den Ordner des Dienstes legt <code>runnel service install</code> so an, dass nur das Dienstkonto, die Administratoren und SYSTEM ihn lesen dürfen – die Historie enthält Ausgaben und Fehler der Läufe. So sieht man die Läufe des Dienstes:</p>
+          <ol>
+            <li><strong>Nachsehen</strong> in einer Konsole als Administrator: <code>runnel runs --history-dir "$env:ProgramData\runnel\history" D:\flows</code>. Ebenso lässt sich der Editor als Administrator mit <code>--history-dir</code> starten; dann landen aber auch dessen Läufe in der Historie des Dienstes.</li>
+            <li><strong>Editor des Dienstes:</strong> den Dienst mit <code>--editor</code> einrichten; sein Editor zeigt die Läufe direkt. Er hat keine Anmeldung – jeder auf diesem Rechner kann ihn benutzen.</li>
+            <li><strong>Gemeinsame Historie:</strong> bei der Einrichtung einen eigenen Ordner angeben, z. B. <code>runnel service install --history-dir C:\runnel\history D:\flows</code>. Runnel macht diesen Ordner für das Dienstkonto beschreibbar, statt ihn abzuschotten. Editor und <code>runnel runs</code> dann mit demselben Ordner starten: <code>runnel serve --no-triggers --port 7310 --history-dir C:\runnel\history D:\flows</code>. Mehrere Prozesse dürfen dieselbe Historie gleichzeitig nutzen. Jeder mit Zugriff auf den Ordner kann Ausgaben und Fehler der Läufe lesen – die Rechte des Ordners passend setzen.</li>
+          </ol>
         </article>
 
         <!-- ===================== ENGLISH ===================== -->
@@ -384,6 +400,7 @@ runnel service uninstall</code></pre>
             <li><strong>Stopping:</strong> no new runs; running ones get <code>--stop-timeout</code>, then they are cancelled.</li>
             <li><strong>Log:</strong> in full in <code>%ProgramData%\runnel\logs\&lt;name&gt;.log</code> (rotated); start, stop, warnings and errors also in the Event Log.</li>
             <li><strong>Secrets</strong> from the local store are read by the service from its own store: <code>runnel secret set NAME D:\flows --service</code> as administrator (see <a href="projekt.html#secret-store-en">secret store</a>).</li>
+            <li><strong>Runs</strong> go into the service's own run history – see <a href="#service-runs">Viewing the service's runs</a>.</li>
             <li><strong>Plugins</strong> must be trusted for the service separately: <code>runnel plugins trust --service</code> as administrator (see <a href="plugins.html#trust">Plugins</a>).</li>
             <li>The service starts the <code>runnel.exe</code> it was set up with. After moving the executable, set it up again.</li>
           </ul>
@@ -442,11 +459,26 @@ runnel runs D:\flows 01M8A0J23JPQ51SMYGQSCD41PR</code></pre>
           <ul>
             <li><strong>Viewing:</strong> <code>runnel runs</code> lists the newest runs first; filters <code>--status</code>, <code>--path</code>, <code>--trigger</code> (e.g. <code>cron:nightly</code>, <code>http:orders</code>, <code>cli</code>, <code>editor</code>), <code>--limit</code>, next page with <code>--before &lt;run id&gt;</code>. With a run id it shows the run with the status of each step and its log; <code>--json</code> prints the same as the API.</li>
             <li><strong>Location:</strong> one file <code>runs.db</code> per project in the data folder, not in the project folder (it does not belong in Git; SQLite is not safe on network drives). User: <code>%LOCALAPPDATA%\runnel\history\…</code>, service: <code>%ProgramData%\runnel\history\…</code> (readable only by the service account and administrators). <code>--history-dir</code> chooses another folder.</li>
-            <li><strong>Service and user</strong> have separate histories. Read the service's as administrator with <code>runnel runs --history-dir %ProgramData%\runnel\history D:\flows</code>; to see runs of <code>runnel run</code> in the service's editor, give both the same <code>--history-dir</code>.</li>
+            <li><strong>Service and user</strong> have separate histories – see <a href="#service-runs">Viewing the service's runs</a>.</li>
             <li><strong>Content:</strong> run, status per action or transform and log (at most 5,000 lines per run); no records, secrets already masked. A history error never holds up a run.</li>
             <li><strong>Interrupted:</strong> if Runnel ends during a run (crash, power loss), the run shows up as <code>failed</code> with “runnel stopped while the run was running” once it has given no sign of life for 2 minutes. Runs cancelled when the service stops show up as <code>cancelled</code>.</li>
             <li><strong>Retention</strong> in <code>project.yaml</code> under <code>settings.history</code>: <code>keepDays</code> (default 30), <code>maxRuns</code> (default 10,000), <code>cli</code> for <code>runnel run</code> (<code>all</code>, <code>errors</code>, <code>none</code>). On triggers, <code>history:</code> decides which runs are kept (see <a href="trigger.html">Triggers</a>). Server and <code>runnel run</code> remove older runs themselves.</li>
           </ul>
+          <h3 id="service-runs">Viewing the service's runs</h3>
+          <p>The service and users write their runs to separate histories. <code>runnel serve</code> and <code>runnel runs</code> without further options read the logged-on user's – the service's runs do not appear there.</p>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Who</th><th>History folder</th></tr></thead>
+            <tbody>
+              <tr><td>Windows service</td><td><code>%ProgramData%\runnel\history\&lt;project&gt;-&lt;hash&gt;\runs.db</code></td></tr>
+              <tr><td><code>runnel serve</code>, <code>runnel run</code>, <code>runnel runs</code></td><td><code>%LOCALAPPDATA%\runnel\history\…</code></td></tr>
+            </tbody>
+          </table></div>
+          <p><code>runnel service install</code> creates the service's folder so that only the service account, administrators and SYSTEM may read it – the history contains the runs' output and errors. To see the service's runs:</p>
+          <ol>
+            <li><strong>Look them up</strong> in a console as administrator: <code>runnel runs --history-dir "$env:ProgramData\runnel\history" D:\flows</code>. The editor can be started the same way as administrator with <code>--history-dir</code>; but then its runs also go into the service's history.</li>
+            <li><strong>The service's editor:</strong> install the service with <code>--editor</code>; its editor shows the runs directly. It has no login – anyone on this computer can use it.</li>
+            <li><strong>Shared history:</strong> give a folder of your own when installing, e.g. <code>runnel service install --history-dir C:\runnel\history D:\flows</code>. Runnel makes this folder writable for the service account instead of locking it down. Then start the editor and <code>runnel runs</code> with the same folder: <code>runnel serve --no-triggers --port 7310 --history-dir C:\runnel\history D:\flows</code>. Several processes may use the same history at once. Anyone with access to the folder can read the runs' output and errors – set the folder's permissions accordingly.</li>
+          </ol>
         </article>
       </div>
     </div>
