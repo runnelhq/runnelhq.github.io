@@ -21,7 +21,7 @@
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
           <h1 lang="en">Webhook: Stripe</h1>
           <p class="docs-lead" lang="en">Receive payment events from Stripe, e.g. a successful payment – only with a valid and recent signature. The trigger refuses other calls with <code>401</code> before a run starts. Runnel has no Stripe provider built in: <code>auth.hmac</code> is a generic method, and this recipe shows the settings that match Stripe's <a href="https://docs.stripe.com/webhooks#verify-events">webhook documentation</a> (<code>Stripe-Signature: t=…,v1=…</code>, HMAC-SHA256 over <code>&lt;t&gt;.&lt;body&gt;</code>, hexadecimal).</p>
-          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/webhook-stripe"><code>runnelhq/templates/webhook-stripe</code></a></dd></dl>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/v1/webhook-stripe"><code>runnelhq/templates/webhook-stripe</code></a></dd></dl>
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>webhook-stripe</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
@@ -82,7 +82,7 @@ curl -X POST -H "Content-Type: application/json" \
           <p class="docs-eyebrow">User guide · Cookbook</p>
           <h1 lang="en">Webhook: Stripe</h1>
           <p class="docs-lead" lang="en">Receive payment events from Stripe, e.g. a successful payment – only with a valid and recent signature. The trigger refuses other calls with <code>401</code> before a run starts. Runnel has no Stripe provider built in: <code>auth.hmac</code> is a generic method, and this recipe shows the settings that match Stripe's <a href="https://docs.stripe.com/webhooks#verify-events">webhook documentation</a> (<code>Stripe-Signature: t=…,v1=…</code>, HMAC-SHA256 over <code>&lt;t&gt;.&lt;body&gt;</code>, hexadecimal).</p>
-          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/webhook-stripe"><code>runnelhq/templates/webhook-stripe</code></a></dd></dl>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/v1/webhook-stripe"><code>runnelhq/templates/webhook-stripe</code></a></dd></dl>
           <div class="callout"><p>The files are shown with the example name <code>webhook-stripe</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>

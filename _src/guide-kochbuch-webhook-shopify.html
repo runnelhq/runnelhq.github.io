@@ -21,7 +21,7 @@
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
           <h1 lang="en">Webhook: Shopify</h1>
           <p class="docs-lead" lang="en">Receive orders from a Shopify store as soon as they are created – only with a valid signature. The trigger refuses other calls with <code>401</code> before a run starts. Runnel has no Shopify provider built in: <code>auth.hmac</code> is a generic method, and this recipe shows the settings that match Shopify's <a href="https://shopify.dev/docs/apps/build/webhooks/subscribe/https">webhook documentation</a> (HMAC-SHA256 over the raw body, base64 in <code>X-Shopify-Hmac-Sha256</code>).</p>
-          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/webhook-shopify"><code>runnelhq/templates/webhook-shopify</code></a></dd></dl>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/v1/webhook-shopify"><code>runnelhq/templates/webhook-shopify</code></a></dd></dl>
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>webhook-shopify</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
@@ -77,7 +77,7 @@ curl -X POST -H "Content-Type: application/json" -H "X-Shopify-Topic: orders/cre
           <p class="docs-eyebrow">User guide · Cookbook</p>
           <h1 lang="en">Webhook: Shopify</h1>
           <p class="docs-lead" lang="en">Receive orders from a Shopify store as soon as they are created – only with a valid signature. The trigger refuses other calls with <code>401</code> before a run starts. Runnel has no Shopify provider built in: <code>auth.hmac</code> is a generic method, and this recipe shows the settings that match Shopify's <a href="https://shopify.dev/docs/apps/build/webhooks/subscribe/https">webhook documentation</a> (HMAC-SHA256 over the raw body, base64 in <code>X-Shopify-Hmac-Sha256</code>).</p>
-          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/webhook-shopify"><code>runnelhq/templates/webhook-shopify</code></a></dd></dl>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/v1/webhook-shopify"><code>runnelhq/templates/webhook-shopify</code></a></dd></dl>
           <div class="callout"><p>The files are shown with the example name <code>webhook-shopify</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>

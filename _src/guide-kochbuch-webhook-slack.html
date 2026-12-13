@@ -21,7 +21,7 @@
           <p class="docs-eyebrow">Handbuch · Kochbuch</p>
           <h1 lang="en">Webhook: Slack</h1>
           <p class="docs-lead" lang="en">Receive events of a Slack app, e.g. when someone mentions the app in a channel – only with a valid and recent signature. When the address is set up in Slack, the workflow answers Slack's check request. Runnel has no Slack provider built in: <code>auth.hmac</code> is a generic method, and this recipe shows the settings that match Slack's <a href="https://api.slack.com/authentication/verifying-requests-from-slack">documentation on verifying requests</a> (HMAC-SHA256 over <code>v0:&lt;timestamp&gt;:&lt;body&gt;</code>, hexadecimal in <code>X-Slack-Signature</code> with <code>v0=</code> in front, time in <code>X-Slack-Request-Timestamp</code>).</p>
-          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/webhook-slack"><code>runnelhq/templates/webhook-slack</code></a></dd></dl>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/v1/webhook-slack"><code>runnelhq/templates/webhook-slack</code></a></dd></dl>
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>webhook-slack</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
@@ -97,7 +97,7 @@ curl -X POST -H "Content-Type: application/json" -H "X-Slack-Request-Timestamp: 
           <p class="docs-eyebrow">User guide · Cookbook</p>
           <h1 lang="en">Webhook: Slack</h1>
           <p class="docs-lead" lang="en">Receive events of a Slack app, e.g. when someone mentions the app in a channel – only with a valid and recent signature. When the address is set up in Slack, the workflow answers Slack's check request. Runnel has no Slack provider built in: <code>auth.hmac</code> is a generic method, and this recipe shows the settings that match Slack's <a href="https://api.slack.com/authentication/verifying-requests-from-slack">documentation on verifying requests</a> (HMAC-SHA256 over <code>v0:&lt;timestamp&gt;:&lt;body&gt;</code>, hexadecimal in <code>X-Slack-Signature</code> with <code>v0=</code> in front, time in <code>X-Slack-Request-Timestamp</code>).</p>
-          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/main/webhook-slack"><code>runnelhq/templates/webhook-slack</code></a></dd></dl>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/v1/webhook-slack"><code>runnelhq/templates/webhook-slack</code></a></dd></dl>
           <div class="callout"><p>The files are shown with the example name <code>webhook-slack</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>
