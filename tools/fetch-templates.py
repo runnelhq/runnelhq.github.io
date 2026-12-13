@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "_src"
 TARGET = SRC / "templates"
 REPO = "runnelhq/templates"
-REF = "main"  # vorerst main; mit 1.0 der Tag v1 (ADR 0030)
+REF = "v1"  # Runnel 1.x liest den Tag v1 (ADR 0030)
 TIMEOUT = 30
 
 # Grenzen wie in ADR 0030 und der README des Katalogs
