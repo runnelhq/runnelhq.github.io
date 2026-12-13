@@ -27,7 +27,7 @@
           </ul>
 
           <h2 id="download">Herunterladen</h2>
-          <p>Alle Versionen stehen unter <a href="https://github.com/runnelhq/runnel/releases">github.com/runnelhq/runnel/releases</a>. Bis Version 1.0 sind es Vorabversionen. In den Befehlen unten steht <code>&lt;version&gt;</code> für die Version im Dateinamen, ohne das <code>v</code> des Tags.</p>
+          <p>Alle Versionen stehen unter <a href="https://github.com/runnelhq/runnel/releases">github.com/runnelhq/runnel/releases</a>. Ab Version 1.0 sind die Versionen stabil; Vorabversionen sind auf GitHub als solche markiert. In den Befehlen unten steht <code>&lt;version&gt;</code> für die Version im Dateinamen, ohne das <code>v</code> des Tags.</p>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Datei</th><th>Inhalt</th></tr></thead>
             <tbody>
@@ -76,7 +76,7 @@ gh attestation verify runnel_&lt;version&gt;_windows_amd64.zip --repo runnelhq/r
           <p>Ein Update tauscht nur die <code>runnel.exe</code>; der Editor steckt in ihr. Projektordner, Run-Historie, Logs und Zertifikate bleiben, wo sie sind. Ein Befehl <code>runnel update</code> ist geplant, bis dahin geht es so:</p>
           <ol class="steps">
             <li><strong>Laden und prüfen:</strong> ZIP der neuen Version und <code>SHA256SUMS</code> laden, Prüfsumme und Herkunft prüfen (siehe oben).</li>
-            <li><strong>Vorher testen:</strong> das ZIP in einen eigenen Ordner entpacken und das Projekt mit der neuen Version prüfen, während die alte noch läuft. Neue Meldungen zeigen, was vor dem Wechsel anzupassen ist. Vor Version 1.0 ändern sich Namen noch ohne Übergang – was sich geändert hat, steht im <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a>. Ab 1.0 nimmt Runnel umbenannte Felder weiter an und warnt mit dem neuen Namen (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0029-stabilitaet-versionen.md">ADR 0029</a>).</li>
+            <li><strong>Vorher testen:</strong> das ZIP in einen eigenen Ordner entpacken und das Projekt mit der neuen Version prüfen, während die alte noch läuft. Neue Meldungen zeigen, was vor dem Wechsel anzupassen ist. Innerhalb von 1.x nimmt Runnel umbenannte Felder weiter an und warnt mit dem neuen Namen (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0029-stabilitaet-versionen.md">ADR 0029</a>); was sich geändert hat, steht im <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a>.</li>
             <li><strong>Tauschen</strong> (Konsole als Administrator): Dienst stoppen, die alte Datei als <code>runnel-old.exe</code> behalten, die neue an dieselbe Stelle kopieren, Dienst starten. Welche Datei der Dienst startet, zeigt <code>runnel service status</code> unter <code>Command</code>.</li>
             <li><strong>Kontrollieren:</strong> <code>runnel version</code> zeigt die neue Version, <code>runnel service status</code> den Zustand <code>running</code>; im Log beginnt der Start mit <code>Starting runnel v…</code>. Den Editor im Browser mit Strg+F5 neu laden.</li>
           </ol>
@@ -93,8 +93,17 @@ C:\Tools\Runnel\runnel.exe version</code></pre>
             <li><strong>Mehrere Dienste</strong>, die dieselbe <code>runnel.exe</code> starten, vorher alle stoppen – Windows sperrt die Datei, solange einer läuft.</li>
             <li><strong>Ohne Dienst:</strong> <code>runnel serve</code> mit Strg+C beenden, Datei ersetzen, neu starten.</li>
             <li><strong>Zurück:</strong> Dienst stoppen, <code>runnel-old.exe</code> wieder in <code>runnel.exe</code> umbenennen, Dienst starten.</li>
-            <li><strong>Anderer Ordner:</strong> Liegt die neue Version woanders, den Dienst mit ihr neu einrichten (<code>service uninstall</code>, dann <code>service install</code> mit denselben Optionen).</li>
+            <li><strong>Anderer Ordner:</strong> Liegt die neue Version woanders, den Dienst mit ihr erneut einrichten: <code>service install</code> mit denselben Optionen, aufgerufen mit der neuen <code>runnel.exe</code>, passt den vorhandenen Dienst an.</li>
           </ul>
+
+          <h2 id="umstieg">Umstieg von einer Vorabversion</h2>
+          <p>Vor 1.0 haben sich Dateiformate und Namen noch ohne Übergang geändert. Ein Projekt aus einer Vorabversion stellt man einmal von Hand um; <code>runnel validate</code> zeigt die Stellen mit Datei und Zeile. Die wichtigsten Änderungen:</p>
+          <ul>
+            <li><strong>Dateinamen:</strong> Bausteine heißen <code>&lt;name&gt;.&lt;art&gt;.yaml</code> (z. B. <code>prod.environment.yaml</code>, <code>erp.connection.yaml</code>) und dürfen in jedem Ordner liegen; der Name kommt aus dem Dateinamen, Verweise nennen Namen statt Pfade (<code>workflow: import</code>) – seit <code>v1.0.0-rc.2</code>.</li>
+            <li><strong>Windows-Dienst</strong> ohne Editor: Bearbeitet wird daneben mit <code>runnel serve --no-triggers --port 7310</code>; wer den Editor im Dienst braucht, installiert ihn mit <code>runnel service install --editor</code> erneut – seit <code>v1.0.0-rc.2</code>.</li>
+            <li><strong>Umbenannte Felder, Typen und Optionen</strong>, z. B. <code>--env</code> → <code>--environment</code>, <code>integer</code> → <code>int</code> – seit <code>v0.1.0-alpha.13</code>.</li>
+          </ul>
+          <p>Die Einzelheiten stehen im <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a> unter „Bruch“ in den Abschnitten der Vorabversionen.</p>
 
           <h2 id="entfernen">Entfernen</h2>
           <ul>
@@ -118,7 +127,7 @@ C:\Tools\Runnel\runnel.exe version</code></pre>
           </ul>
 
           <h2 id="download-en">Download</h2>
-          <p>All versions are at <a href="https://github.com/runnelhq/runnel/releases">github.com/runnelhq/runnel/releases</a>. Until version 1.0 these are pre-releases. In the commands below, <code>&lt;version&gt;</code> stands for the version in the file name, without the <code>v</code> of the tag.</p>
+          <p>All versions are at <a href="https://github.com/runnelhq/runnel/releases">github.com/runnelhq/runnel/releases</a>. From version 1.0 on, releases are stable; pre-releases are marked as such on GitHub. In the commands below, <code>&lt;version&gt;</code> stands for the version in the file name, without the <code>v</code> of the tag.</p>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>File</th><th>Contents</th></tr></thead>
             <tbody>
@@ -167,7 +176,7 @@ gh attestation verify runnel_&lt;version&gt;_windows_amd64.zip --repo runnelhq/r
           <p>An update only replaces <code>runnel.exe</code>; the editor is inside it. Project folders, run history, logs and certificates stay where they are. A <code>runnel update</code> command is planned; until then:</p>
           <ol class="steps">
             <li><strong>Download and verify:</strong> get the new version's ZIP and <code>SHA256SUMS</code>, check checksum and origin (see above).</li>
-            <li><strong>Test first:</strong> unpack the ZIP into its own folder and validate the project with the new version while the old one keeps running. New messages show what to adapt before switching. Before version 1.0, names still change without a transition – what changed is in the <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a>. From 1.0, Runnel keeps accepting renamed fields and warns with the new name (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0029-stabilitaet-versionen.md">ADR 0029</a>, German).</li>
+            <li><strong>Test first:</strong> unpack the ZIP into its own folder and validate the project with the new version while the old one keeps running. New messages show what to adapt before switching. Within 1.x, Runnel keeps accepting renamed fields and warns with the new name (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0029-stabilitaet-versionen.md">ADR 0029</a>, German); what changed is in the <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a>.</li>
             <li><strong>Swap</strong> (console as administrator): stop the service, keep the old file as <code>runnel-old.exe</code>, copy the new one to the same place, start the service. <code>runnel service status</code> shows which file the service starts under <code>Command</code>.</li>
             <li><strong>Check:</strong> <code>runnel version</code> shows the new version, <code>runnel service status</code> the state <code>running</code>; in the log the start begins with <code>Starting runnel v…</code>. Reload the editor in the browser with Ctrl+F5.</li>
           </ol>
@@ -184,8 +193,17 @@ C:\Tools\Runnel\runnel.exe version</code></pre>
             <li><strong>Several services</strong> starting the same <code>runnel.exe</code>: stop them all first – Windows locks the file while one runs.</li>
             <li><strong>Without a service:</strong> end <code>runnel serve</code> with Ctrl+C, replace the file, start again.</li>
             <li><strong>Going back:</strong> stop the service, rename <code>runnel-old.exe</code> back to <code>runnel.exe</code>, start the service.</li>
-            <li><strong>Other folder:</strong> if the new version lives elsewhere, set up the service again with it (<code>service uninstall</code>, then <code>service install</code> with the same options).</li>
+            <li><strong>Other folder:</strong> if the new version lives elsewhere, set up the service again with it: <code>service install</code> with the same options, run with the new <code>runnel.exe</code>, adapts the existing service.</li>
           </ul>
+
+          <h2 id="upgrade">Upgrading from a pre-release</h2>
+          <p>Before 1.0, file formats and names still changed without a transition. A project from a pre-release is converted once by hand; <code>runnel validate</code> shows the places with file and line. The main changes:</p>
+          <ul>
+            <li><strong>File names:</strong> building blocks are named <code>&lt;name&gt;.&lt;kind&gt;.yaml</code> (e.g. <code>prod.environment.yaml</code>, <code>erp.connection.yaml</code>) and may live in any folder; the name comes from the file name, references use names instead of paths (<code>workflow: import</code>) – since <code>v1.0.0-rc.2</code>.</li>
+            <li><strong>Windows service</strong> without editor: edit alongside it with <code>runnel serve --no-triggers --port 7310</code>; if you need the editor in the service, install it again with <code>runnel service install --editor</code> – since <code>v1.0.0-rc.2</code>.</li>
+            <li><strong>Renamed fields, types and options</strong>, e.g. <code>--env</code> → <code>--environment</code>, <code>integer</code> → <code>int</code> – since <code>v0.1.0-alpha.13</code>.</li>
+          </ul>
+          <p>The details are in the <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a> (German) under “Bruch” (breaking) in the sections of the pre-releases.</p>
 
           <h2 id="removing">Removing</h2>
           <ul>

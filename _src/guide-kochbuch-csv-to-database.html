@@ -25,8 +25,8 @@
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>csv-to-database</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
-          <ul><li><code>connections/csv-to-database.connection.yaml</code> – the database, an SQLite file <code>data/csv-to-database.db</code> that is created on first use.</li><li><code>workflows/csv-to-database.workflow.yaml</code> – creates the table <code>customers</code> if it is missing and runs the pipeline for the file in the parameter <code>INPUT</code>; the outputs <code>WRITTEN</code> and <code>REJECTED</code> count the rows.</li><li><code>pipelines/csv-to-database.pipeline.yaml</code> – reads the CSV file, converts <code>id</code>, <code>revenue</code> and <code>since</code>, and writes the rows with <code>db.upsert</code> by the key <code>id</code>. Rows with errors go to <code>out/csv-to-database-rejected.csv</code> with the reason in <code>_error</code>.</li></ul>
-          <pre><code class="lang-yaml" data-caption="connections/csv-to-database.connection.yaml"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
+          <ul><li><code>csv-to-database/csv-to-database.connection.yaml</code> – the database, an SQLite file <code>data/csv-to-database.db</code> that is created on first use.</li><li><code>csv-to-database/csv-to-database.workflow.yaml</code> – creates the table <code>customers</code> if it is missing and runs the pipeline for the file in the parameter <code>INPUT</code>; the outputs <code>WRITTEN</code> and <code>REJECTED</code> count the rows.</li><li><code>csv-to-database/csv-to-database.pipeline.yaml</code> – reads the CSV file, converts <code>id</code>, <code>revenue</code> and <code>since</code>, and writes the rows with <code>db.upsert</code> by the key <code>id</code>. Rows with errors go to <code>out/csv-to-database-rejected.csv</code> with the reason in <code>_error</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="csv-to-database/csv-to-database.connection.yaml"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
 # change type and with (host, database, user, password: ${secret:NAME}).
 kind: Connection
 apiVersion: runnel/v1
@@ -34,9 +34,9 @@ description: Database the CSV rows are written to
 type: sqlite
 with:
   path: data/csv-to-database.db</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/csv-to-database.workflow.yaml"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.
-#   runnel run workflows/csv-to-database.workflow.yaml
-#   runnel run --param INPUT=data/other.csv workflows/csv-to-database.workflow.yaml
+          <pre><code class="lang-yaml" data-caption="csv-to-database/csv-to-database.workflow.yaml"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.
+#   runnel run csv-to-database/csv-to-database.workflow.yaml
+#   runnel run --param INPUT=data/other.csv csv-to-database/csv-to-database.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -84,7 +84,7 @@ links:
   - { from: out, to: table }
   - { from: table, to: import }
   - { from: import, to: report }</code></pre>
-          <pre><code class="lang-yaml" data-caption="pipelines/csv-to-database.pipeline.yaml"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and
+          <pre><code class="lang-yaml" data-caption="csv-to-database/csv-to-database.pipeline.yaml"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and
 # dates and writes each row into the table customers: a row with the same id is
 # updated, otherwise inserted. A row whose values cannot be converted goes over the
 # error link to out/csv-to-database-rejected.csv instead of stopping the pipeline.
@@ -133,7 +133,7 @@ links:
 2;Huber KG;office@huber.example;980,50;15.03.2025
 3;Weber AG;kontakt@weber.example;k. A.;01.07.2025</code></pre>
           <p>Then run the workflow in the editor, or in the project folder:</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/csv-to-database.workflow.yaml</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run csv-to-database/csv-to-database.workflow.yaml</code></pre>
           <p>The log shows <code>2 rows written, 1 rejected</code>; the row of Weber AG is in <code>out/csv-to-database-rejected.csv</code> because <code>k. A.</code> is not a number. Running it again updates the two rows instead of adding them twice.</p>
           <h2 id="adapt-it">Adapt it</h2>
           <ul><li>To import every file of a folder as it arrives, combine it with the template “Watch a folder”.</li><li><code>commitSize</code> on <code>write</code> sets the rows per transaction; <code>update</code> limits the columns changed in existing rows.</li></ul>
@@ -148,8 +148,8 @@ links:
           <div class="callout"><p>The files are shown with the example name <code>csv-to-database</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>
-          <ul><li><code>connections/csv-to-database.connection.yaml</code> – the database, an SQLite file <code>data/csv-to-database.db</code> that is created on first use.</li><li><code>workflows/csv-to-database.workflow.yaml</code> – creates the table <code>customers</code> if it is missing and runs the pipeline for the file in the parameter <code>INPUT</code>; the outputs <code>WRITTEN</code> and <code>REJECTED</code> count the rows.</li><li><code>pipelines/csv-to-database.pipeline.yaml</code> – reads the CSV file, converts <code>id</code>, <code>revenue</code> and <code>since</code>, and writes the rows with <code>db.upsert</code> by the key <code>id</code>. Rows with errors go to <code>out/csv-to-database-rejected.csv</code> with the reason in <code>_error</code>.</li></ul>
-          <pre><code class="lang-yaml" data-caption="connections/csv-to-database.connection.yaml"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
+          <ul><li><code>csv-to-database/csv-to-database.connection.yaml</code> – the database, an SQLite file <code>data/csv-to-database.db</code> that is created on first use.</li><li><code>csv-to-database/csv-to-database.workflow.yaml</code> – creates the table <code>customers</code> if it is missing and runs the pipeline for the file in the parameter <code>INPUT</code>; the outputs <code>WRITTEN</code> and <code>REJECTED</code> count the rows.</li><li><code>csv-to-database/csv-to-database.pipeline.yaml</code> – reads the CSV file, converts <code>id</code>, <code>revenue</code> and <code>since</code>, and writes the rows with <code>db.upsert</code> by the key <code>id</code>. Rows with errors go to <code>out/csv-to-database-rejected.csv</code> with the reason in <code>_error</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="csv-to-database/csv-to-database.connection.yaml"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
 # change type and with (host, database, user, password: ${secret:NAME}).
 kind: Connection
 apiVersion: runnel/v1
@@ -157,9 +157,9 @@ description: Database the CSV rows are written to
 type: sqlite
 with:
   path: data/csv-to-database.db</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/csv-to-database.workflow.yaml"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.
-#   runnel run workflows/csv-to-database.workflow.yaml
-#   runnel run --param INPUT=data/other.csv workflows/csv-to-database.workflow.yaml
+          <pre><code class="lang-yaml" data-caption="csv-to-database/csv-to-database.workflow.yaml"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.
+#   runnel run csv-to-database/csv-to-database.workflow.yaml
+#   runnel run --param INPUT=data/other.csv csv-to-database/csv-to-database.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -207,7 +207,7 @@ links:
   - { from: out, to: table }
   - { from: table, to: import }
   - { from: import, to: report }</code></pre>
-          <pre><code class="lang-yaml" data-caption="pipelines/csv-to-database.pipeline.yaml"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and
+          <pre><code class="lang-yaml" data-caption="csv-to-database/csv-to-database.pipeline.yaml"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and
 # dates and writes each row into the table customers: a row with the same id is
 # updated, otherwise inserted. A row whose values cannot be converted goes over the
 # error link to out/csv-to-database-rejected.csv instead of stopping the pipeline.
@@ -256,7 +256,7 @@ links:
 2;Huber KG;office@huber.example;980,50;15.03.2025
 3;Weber AG;kontakt@weber.example;k. A.;01.07.2025</code></pre>
           <p>Then run the workflow in the editor, or in the project folder:</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/csv-to-database.workflow.yaml</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run csv-to-database/csv-to-database.workflow.yaml</code></pre>
           <p>The log shows <code>2 rows written, 1 rejected</code>; the row of Weber AG is in <code>out/csv-to-database-rejected.csv</code> because <code>k. A.</code> is not a number. Running it again updates the two rows instead of adding them twice.</p>
           <h2 id="adapt-it-en">Adapt it</h2>
           <ul><li>To import every file of a folder as it arrives, combine it with the template “Watch a folder”.</li><li><code>commitSize</code> on <code>write</code> sets the rows per transaction; <code>update</code> limits the columns changed in existing rows.</li></ul>

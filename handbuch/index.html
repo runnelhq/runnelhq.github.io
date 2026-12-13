@@ -95,12 +95,12 @@
         <article class="prose" data-lang-block="de" lang="de">
           <p class="docs-eyebrow">Handbuch</p>
           <h1>Runnel benutzen</h1>
-          <p class="docs-lead">Dieses Handbuch richtet sich an alle, die Runnel installieren, Workflows und Pipelines bauen und betreiben. Es beschreibt den Stand der Vorabversion – einige Funktionen kommen erst noch, sie sind entsprechend markiert.</p>
+          <p class="docs-lead">Dieses Handbuch richtet sich an alle, die Runnel installieren, Workflows und Pipelines bauen und betreiben. Es beschreibt Runnel ab Version 1.0.</p>
           <p class="docs-source">Das Handbuch beschreibt das jeweils neueste <a href="https://github.com/runnelhq/runnel/releases">Release</a>; Plugins und SDKs haben eigene Releases in ihren Repositorys. Grundlage sind <a href="https://github.com/runnelhq/runnel#verwendung">README</a>, <a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md">Konzept</a> und die Beispiele unter <a href="https://github.com/runnelhq/runnel/tree/main/examples"><code>examples/</code></a>. Die Referenzen zu Bausteinen und Ausdrücken sind direkt aus dem Programm erzeugt.</p>
 
           <div class="callout">
-            <strong>Vorabversion</strong>
-            <p>Runnel ist ein Vibe-Coding-Projekt in Entwicklung. Formate und Befehle können sich bis Version 1.0 noch ändern. Vor produktivem Einsatz bitte selbst prüfen.</p>
+            <strong>Stabil ab 1.0</strong>
+            <p>Dateien des Projekts, Ausdrücke, Befehle mit Exit-Codes und <code>--json</code>, das Plugin-Protokoll, HTTP-Trigger und die öffentlichen Endpunkte der API funktionieren mit allen Versionen 1.x weiter. Neue Versionen fügen nur hinzu; was entfallen soll, wird vorher abgekündigt und entfällt frühestens mit 2.0 (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0029-stabilitaet-versionen.md">ADR 0029</a>). Wer von einer Vorabversion kommt, liest <a href="installation.html#umstieg">Umstieg von einer Vorabversion</a>.</p>
           </div>
 
           <h2 id="begriffe">Begriffe</h2>
@@ -176,12 +176,12 @@ runnel run D:\flows\workflows\hello.workflow.yaml
         <article class="prose" data-lang-block="en" hidden lang="en">
           <p class="docs-eyebrow">User guide</p>
           <h1>Using Runnel</h1>
-          <p class="docs-lead">This guide is for everyone who installs Runnel, builds workflows and pipelines and runs them. It describes the pre-release – some features are still to come and are marked as such.</p>
+          <p class="docs-lead">This guide is for everyone who installs Runnel, builds workflows and pipelines and runs them. It describes Runnel from version 1.0.</p>
           <p class="docs-source">This guide describes the latest <a href="https://github.com/runnelhq/runnel/releases">release</a>; plugins and SDKs have releases of their own in their repositories. Based on the <a href="https://github.com/runnelhq/runnel#verwendung">README</a>, the <a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md">concept</a> (German) and the examples under <a href="https://github.com/runnelhq/runnel/tree/main/examples"><code>examples/</code></a>. The component and expression references are generated directly from the program.</p>
 
           <div class="callout">
-            <strong>Pre-release</strong>
-            <p>Runnel is a vibe coding project under development. Formats and commands may still change before version 1.0. Please check it yourself before using it in production.</p>
+            <strong>Stable from 1.0</strong>
+            <p>Project files, expressions, commands with exit codes and <code>--json</code>, the plugin protocol, HTTP triggers and the public API endpoints keep working with all 1.x versions. New versions only add; anything to be removed is deprecated first and goes away no earlier than 2.0 (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0029-stabilitaet-versionen.md">ADR 0029</a>, German). Coming from a pre-release? See <a href="installation.html#upgrade">Upgrading from a pre-release</a>.</p>
           </div>
 
           <h2 id="concepts">Concepts</h2>

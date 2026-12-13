@@ -104,7 +104,7 @@
               <tr><td><code>kind</code>, <code>apiVersion</code></td><td><code>Trigger</code>, <code>runnel/v1</code>; der Name ist der Dateiname ohne Endung</td></tr>
               <tr><td><code>type</code></td><td><code>cron</code>, <code>interval</code>, <code>file</code> oder <code>http</code></td></tr>
               <tr><td><code>workflow</code> oder <code>pipeline</code></td><td>Name des Workflows bzw. der Pipeline, die startet (genau eines)</td></tr>
-              <tr><td><code>environment</code></td><td>Environment des Laufs; leer: Standard-Environment</td></tr>
+              <tr><td><code>environment</code></td><td>Environment des Laufs; leer: das Environment des Servers (<code>--environment</code>), sonst das Standard-Environment. Läuft der Server mit einem anderen Environment, ist der Trigger geladen, aber nicht aktiv</td></tr>
               <tr><td><code>params</code></td><td>feste Werte für Parameter des Ziels</td></tr>
               <tr><td><code>enabled</code></td><td><code>false</code>: bleibt im Projekt, startet aber nichts</td></tr>
               <tr><td><code>with</code></td><td>Einstellungen des Typs (unten); unbekannte Felder sind ein Fehler</td></tr>
@@ -116,7 +116,7 @@
             <li><code>overlap: skip</code> (Standard) startet keinen Lauf, solange der vorige dieses Triggers noch läuft; <code>allow</code> erlaubt parallele Läufe.</li>
             <li><code>history</code> unter <code>with:</code> legt bei allen Trigger-Arten fest, welche beendeten Läufe in der <a href="betrieb.html#historie">Run-Historie</a> bleiben: <code>all</code> (Standard), <code>errors</code> oder <code>none</code> – z. B. <code>errors</code> für ein Intervall, das alle paar Sekunden läuft.</li>
             <li>Im Editor öffnen Trigger als Formular mit Schalter für <code>enabled</code>, nächstem und letztem Lauf; „Run target now“ startet das Ziel sofort mit Environment und Parametern des Triggers.</li>
-            <li><code>runnel triggers D:\flows</code> listet alle Trigger mit ihrem nächsten Zeitpunkt; <code>runnel validate</code> prüft Zeitplan, Ziel, Environment und Parameter.</li>
+            <li><code>runnel triggers D:\flows</code> listet alle Trigger mit ihrem nächsten Zeitpunkt, mit <code>--environment prod</code> so wie auf einem Server mit diesem Environment; <code>runnel validate</code> prüft Zeitplan, Ziel, Environment und Parameter.</li>
           </ul>
 <div class="code">
   <div class="code-head"><span>runnel triggers</span><button class="copy-btn" type="button" data-copy-from="code-405"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
@@ -227,6 +227,7 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             <li><strong>Antwort aus dem Workflow</strong> (<code>response: run</code>): Die erste Action <code>http.response</code> antwortet mit Status, Headern und Body; ohne sie sind die <code>outputs</code> die Antwort (<code>200</code>), ein gescheiterter Lauf gibt <code>500</code>.</li>
             <li><strong>Antwort aus einer Pipeline:</strong> Der Transform <code>http.response</code> antwortet mit den Datensätzen als JSON. Ist das Ziel eine Pipeline, darf der Body eine JSON-Liste von Objekten sein; sie kommt über <code>core.from-result</code> als Datensätze an.</li>
             <li>In Ausdrücken steht die Anfrage als <code>request</code> bereit: <code>request.method</code>, <code>.path</code>, <code>.headers</code>, <code>.query</code>, <code>.body</code>, <code>.client</code>.</li>
+            <li><strong>Token:</strong> ein zufälliger Wert mit mindestens 32 Zeichen. Bei kürzeren warnen <code>runnel validate</code> und der Editor, im Netz auch das Server-Log; der Trigger bleibt nutzbar, <code>validate --strict</code> endet dann mit Exit-Code 1.</li>
             <li>HTTP-Trigger laufen auf einem eigenen Listener, Standard <code>127.0.0.1:7301</code>. Im Netz nur mit HTTPS – siehe <a href="betrieb.html#netz">Betrieb</a>.</li>
           </ul>
         </article>
@@ -244,7 +245,7 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
               <tr><td><code>kind</code>, <code>apiVersion</code>, <code>name</code></td><td><code>Trigger</code>, <code>runnel/v1</code> and a name unique in the project</td></tr>
               <tr><td><code>type</code></td><td><code>cron</code>, <code>interval</code>, <code>file</code> or <code>http</code></td></tr>
               <tr><td><code>workflow</code> or <code>pipeline</code></td><td>Name of the workflow or pipeline to start (exactly one)</td></tr>
-              <tr><td><code>environment</code></td><td>Environment of the run; empty: default environment</td></tr>
+              <tr><td><code>environment</code></td><td>Environment of the run; empty: the server's environment (<code>--environment</code>), otherwise the default environment. If the server runs with another environment, the trigger is loaded but inactive</td></tr>
               <tr><td><code>params</code></td><td>Fixed values for the target's parameters</td></tr>
               <tr><td><code>enabled</code></td><td><code>false</code>: stays in the project but starts nothing</td></tr>
               <tr><td><code>with</code></td><td>Settings of the type (below); unknown fields are an error</td></tr>
@@ -256,7 +257,7 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             <li><code>overlap: skip</code> (default) starts no run while the trigger's previous run is still going; <code>allow</code> allows parallel runs.</li>
             <li><code>history</code> under <code>with:</code> decides for every trigger kind which finished runs stay in the <a href="betrieb.html#history-en">run history</a>: <code>all</code> (default), <code>errors</code> or <code>none</code> – e.g. <code>errors</code> for an interval that runs every few seconds.</li>
             <li>In the editor, triggers open as a form with a switch for <code>enabled</code>, next and last run; “Run target now” starts the target immediately with the trigger's environment and parameters.</li>
-            <li><code>runnel triggers D:\flows</code> lists all triggers with their next time; <code>runnel validate</code> checks schedule, target, environment and parameters.</li>
+            <li><code>runnel triggers D:\flows</code> lists all triggers with their next time, with <code>--environment prod</code> as on a server with that environment; <code>runnel validate</code> checks schedule, target, environment and parameters.</li>
           </ul>
 <div class="code">
   <div class="code-head"><span>runnel triggers</span><button class="copy-btn" type="button" data-copy-from="code-407"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
@@ -367,6 +368,7 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             <li><strong>Response from the workflow</strong> (<code>response: run</code>): the first action <code>http.response</code> answers with status, headers and body; without it the <code>outputs</code> are the response (<code>200</code>), a failed run returns <code>500</code>.</li>
             <li><strong>Response from a pipeline:</strong> the <code>http.response</code> transform answers with the records as JSON. If the target is a pipeline, the body may be a JSON list of objects; it arrives as records via <code>core.from-result</code>.</li>
             <li>In expressions the request is available as <code>request</code>: <code>request.method</code>, <code>.path</code>, <code>.headers</code>, <code>.query</code>, <code>.body</code>, <code>.client</code>.</li>
+            <li><strong>Token:</strong> a random value of at least 32 characters. For shorter ones, <code>runnel validate</code> and the editor warn, on the network also the server log; the trigger stays usable, <code>validate --strict</code> then ends with exit code 1.</li>
             <li>HTTP triggers run on their own listener, default <code>127.0.0.1:7301</code>. On the network only with HTTPS – see <a href="betrieb.html#network">Operation</a>.</li>
           </ul>
         </article>

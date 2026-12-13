@@ -3,7 +3,7 @@
    (Workflow, Pipeline, Action, Transform, Link, Runner, Editor …) bleiben unübersetzt. */
 window.RUNNEL_I18N = {
   en: {
-    "hero.pill": "Pre-release · Open source (MIT)",
+    "hero.pill": "Version 1.0 · Open source (MIT)",
     "f5.text": "Design visually in the browser-based editor, run headless in CI and Task Scheduler – with the same YAML files.",
     "f6.title": "Schedules and HTTP",
     "f6.text": "Triggers start workflows on a schedule, at intervals, for new files in a folder or via HTTP – over HTTPS on the network, webhooks with signature (HMAC), response from the workflow.",
@@ -51,7 +51,7 @@ window.RUNNEL_I18N = {
     "plugins.dev": "Develop your own plugins",
     "nav.plugins": "Plugins",
     "ai.title": "A vibe coding project",
-    "ai.text": "Runnel is built mostly with AI: code, tests and documentation are written by AI agents such as Claude Code – following fixed rules in <a href=\"https://github.com/runnelhq/runnel/blob/main/AGENTS.md\">AGENTS.md</a>, with automated tests on Linux and Windows and approval by the maintainer. Pre-release: please check it yourself before using it in production.",
+    "ai.text": "Runnel is built mostly with AI: code, tests and documentation are written by AI agents such as Claude Code – following fixed rules in <a href=\"https://github.com/runnelhq/runnel/blob/main/AGENTS.md\">AGENTS.md</a>, with automated tests on Linux and Windows and approval by the maintainer. Since version 1.0, fixed stability commitments apply.",
     "blocks.dual": "Exists as an action and as a transform – with its own fields for each kind:",
     "blocks.dualLabel": "Action and transform",
     "meta.title": "Runnel – Lightweight. Local. Flowing.",

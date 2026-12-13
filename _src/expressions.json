@@ -1,5 +1,5 @@
 {
- "version": "v0.1.0-alpha.22",
+ "version": "v1.0.0",
  "roots": [
   {
    "name": "params",

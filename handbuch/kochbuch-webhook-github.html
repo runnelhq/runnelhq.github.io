@@ -100,9 +100,9 @@
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>webhook-github</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
-          <ul><li><code>triggers/webhook-github.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-github</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/webhook-github.workflow.yaml</code> – the workflow the trigger starts; it logs the event, the repository and the branch.</li></ul>
+          <ul><li><code>webhook-github/webhook-github.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-github</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-github/webhook-github.workflow.yaml</code> – the workflow the trigger starts; it logs the event, the repository and the branch.</li></ul>
           <div class="code">
-  <div class="code-head"><span>triggers/webhook-github.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-341"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>webhook-github/webhook-github.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-341"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-341"><code class="lang-yaml"><span class="tok-c"># GitHub signs the raw body with HMAC-SHA256 and the secret of the webhook and sends</span>
 <span class="tok-c"># X-Hub-Signature-256: sha256=&lt;hex&gt;. Without a valid signature the answer is 401.</span>
 <span class="tok-c"># Created switched off: set enabled: true once the secret is set.</span>
@@ -122,8 +122,8 @@
       <span class="tok-t">prefix</span>: <span class="tok-s">"sha256="</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/webhook-github.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-342"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-342"><code class="lang-yaml"><span class="tok-c"># Started by triggers/webhook-github.trigger.yaml: request.body is the JSON of the event,</span>
+  <div class="code-head"><span>webhook-github/webhook-github.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-342"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-342"><code class="lang-yaml"><span class="tok-c"># Started by webhook-github/webhook-github.trigger.yaml: request.body is the JSON of the event,</span>
 <span class="tok-c"># request.headers its headers (X-Github-Event: push, ping, …).</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -140,7 +140,7 @@
           <p>The trigger answers <code>202</code> at once (<code>response: accepted</code>, the default); GitHub expects an answer within 10 seconds. The secret appears only as <code>${secret:…}</code> and never in the log.</p>
           <h2 id="setup">Setup</h2>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>GITHUB_WEBHOOK_SECRET</code></td><td>Secret</td><td>You choose it yourself and enter the same value in GitHub: in the repository under <em>Settings → Webhooks → Add webhook</em>, field <em>Secret</em>.</td></tr></tbody></table></div>
-          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set GITHUB_WEBHOOK_SECRET</code>.</li><li>In GitHub, add the webhook with <em>Content type</em> <code>application/json</code> and the trigger's address as <em>Payload URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-github</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/webhook-github.trigger.yaml</code> (or the switch in the editor).</li></ol>
+          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set GITHUB_WEBHOOK_SECRET</code>.</li><li>In GitHub, add the webhook with <em>Content type</em> <code>application/json</code> and the trigger's address as <em>Payload URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-github</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>webhook-github/webhook-github.trigger.yaml</code> (or the switch in the editor).</li></ol>
           <h2 id="try-it">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">
@@ -166,9 +166,9 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <div class="callout"><p>The files are shown with the example name <code>webhook-github</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>
-          <ul><li><code>triggers/webhook-github.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-github</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/webhook-github.workflow.yaml</code> – the workflow the trigger starts; it logs the event, the repository and the branch.</li></ul>
+          <ul><li><code>webhook-github/webhook-github.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-github</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-github/webhook-github.workflow.yaml</code> – the workflow the trigger starts; it logs the event, the repository and the branch.</li></ul>
           <div class="code">
-  <div class="code-head"><span>triggers/webhook-github.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-344"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>webhook-github/webhook-github.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-344"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-344"><code class="lang-yaml"><span class="tok-c"># GitHub signs the raw body with HMAC-SHA256 and the secret of the webhook and sends</span>
 <span class="tok-c"># X-Hub-Signature-256: sha256=&lt;hex&gt;. Without a valid signature the answer is 401.</span>
 <span class="tok-c"># Created switched off: set enabled: true once the secret is set.</span>
@@ -188,8 +188,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
       <span class="tok-t">prefix</span>: <span class="tok-s">"sha256="</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/webhook-github.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-345"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-345"><code class="lang-yaml"><span class="tok-c"># Started by triggers/webhook-github.trigger.yaml: request.body is the JSON of the event,</span>
+  <div class="code-head"><span>webhook-github/webhook-github.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-345"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-345"><code class="lang-yaml"><span class="tok-c"># Started by webhook-github/webhook-github.trigger.yaml: request.body is the JSON of the event,</span>
 <span class="tok-c"># request.headers its headers (X-Github-Event: push, ping, …).</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -206,7 +206,7 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <p>The trigger answers <code>202</code> at once (<code>response: accepted</code>, the default); GitHub expects an answer within 10 seconds. The secret appears only as <code>${secret:…}</code> and never in the log.</p>
           <h2 id="setup-en">Setup</h2>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>GITHUB_WEBHOOK_SECRET</code></td><td>Secret</td><td>You choose it yourself and enter the same value in GitHub: in the repository under <em>Settings → Webhooks → Add webhook</em>, field <em>Secret</em>.</td></tr></tbody></table></div>
-          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set GITHUB_WEBHOOK_SECRET</code>.</li><li>In GitHub, add the webhook with <em>Content type</em> <code>application/json</code> and the trigger's address as <em>Payload URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-github</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/webhook-github.trigger.yaml</code> (or the switch in the editor).</li></ol>
+          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set GITHUB_WEBHOOK_SECRET</code>.</li><li>In GitHub, add the webhook with <em>Content type</em> <code>application/json</code> and the trigger's address as <em>Payload URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-github</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>webhook-github/webhook-github.trigger.yaml</code> (or the switch in the editor).</li></ol>
           <h2 id="try-it-en">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">

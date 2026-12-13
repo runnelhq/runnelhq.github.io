@@ -25,8 +25,8 @@
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>sharepoint</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
-          <ul><li><code>connections/sharepoint.connection.yaml</code> – an <code>http</code> connection to Microsoft Graph with OAuth2 client credentials; Runnel fetches the token and keeps it until shortly before it expires.</li><li><code>workflows/sharepoint.workflow.yaml</code> – runs <code>sharepoint-file</code> for each path in the parameter <code>PATHS</code> (a JSON list), one after the other, and logs the rows written.</li><li><code>workflows/sharepoint-file.workflow.yaml</code> – downloads one ZIP file to <code>inbox/sharepoint/</code>, unpacks its CSV files and reads each of them with the pipeline.</li><li><code>pipelines/sharepoint.pipeline.yaml</code> – appends the rows of one CSV file to <code>out/sharepoint.csv</code> and returns them to the workflow.</li></ul>
-          <pre><code class="lang-yaml" data-caption="connections/sharepoint.connection.yaml"># Needs an application registered in Microsoft Entra with the application permission
+          <ul><li><code>sharepoint/sharepoint.connection.yaml</code> – an <code>http</code> connection to Microsoft Graph with OAuth2 client credentials; Runnel fetches the token and keeps it until shortly before it expires.</li><li><code>sharepoint/sharepoint.workflow.yaml</code> – runs <code>sharepoint-file</code> for each path in the parameter <code>PATHS</code> (a JSON list), one after the other, and logs the rows written.</li><li><code>sharepoint/sharepoint-file.workflow.yaml</code> – downloads one ZIP file to <code>inbox/sharepoint/</code>, unpacks its CSV files and reads each of them with the pipeline.</li><li><code>sharepoint/sharepoint.pipeline.yaml</code> – appends the rows of one CSV file to <code>out/sharepoint.csv</code> and returns them to the workflow.</li></ul>
+          <pre><code class="lang-yaml" data-caption="sharepoint/sharepoint.connection.yaml"># Needs an application registered in Microsoft Entra with the application permission
 # Sites.Selected (access granted per site, recommended) or Files.Read.All.
 kind: Connection
 apiVersion: runnel/v1
@@ -39,11 +39,11 @@ with:
   clientId: ${GRAPH_CLIENT_ID}
   clientSecret: ${secret:GRAPH_CLIENT_SECRET}
   scope: https://graph.microsoft.com/.default</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/sharepoint.workflow.yaml"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the
+          <pre><code class="lang-yaml" data-caption="sharepoint/sharepoint.workflow.yaml"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the
 # CSV files they hold: one run of sharepoint-file.workflow.yaml per path (forEach),
 # one after the other, since all of them append to out/sharepoint.csv.
-#   runnel run -v workflows/sharepoint.workflow.yaml
-#   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/sharepoint.workflow.yaml
+#   runnel run -v sharepoint/sharepoint.workflow.yaml
+#   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' sharepoint/sharepoint.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -82,10 +82,10 @@ links:
   - { from: prepare, to: clear }
   - { from: clear, to: files }
   - { from: files, to: report }</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/sharepoint-file.workflow.yaml"># One ZIP file from SharePoint Online, called by sharepoint.workflow.yaml:
+          <pre><code class="lang-yaml" data-caption="sharepoint/sharepoint-file.workflow.yaml"># One ZIP file from SharePoint Online, called by sharepoint.workflow.yaml:
 # download it with http.request and saveTo (Graph answers /content with a redirect to the
 # download; the token does not go along), unpack the CSV files, read each of them.
-#   runnel run -v --param PATH=Exports/orders-north.zip workflows/sharepoint-file.workflow.yaml
+#   runnel run -v --param PATH=Exports/orders-north.zip sharepoint/sharepoint-file.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -124,7 +124,7 @@ links:
   - { from: start, to: download }
   - { from: download, to: unpack }
   - { from: unpack, to: read }</code></pre>
-          <pre><code class="lang-yaml" data-caption="pipelines/sharepoint.pipeline.yaml"># Reads one CSV file of a ZIP from SharePoint and appends its rows to out/sharepoint.csv;
+          <pre><code class="lang-yaml" data-caption="sharepoint/sharepoint.pipeline.yaml"># Reads one CSV file of a ZIP from SharePoint and appends its rows to out/sharepoint.csv;
 # the rows also go back to the workflow (core.to-result).
 kind: Pipeline
 apiVersion: runnel/v1
@@ -155,7 +155,7 @@ links:
           <ol><li>Register an application in Microsoft Entra and give it the application permission <code>Sites.Selected</code> (access granted per site, recommended) or <code>Files.Read.All</code>; create a client secret.</li><li>Replace the example values of <code>GRAPH_TENANT</code>, <code>GRAPH_CLIENT_ID</code> and <code>SHAREPOINT_SITE</code> in <code>project.yaml</code>.</li><li>Set the secret in the editor on the connection <code>sharepoint</code>, or with <code>runnel secret set GRAPH_CLIENT_SECRET</code>.</li></ol>
           <h2 id="try-it">Try it</h2>
           <p>Run the workflow in the editor with your paths in <code>PATHS</code>, or in the project folder:</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/sharepoint.workflow.yaml</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' sharepoint/sharepoint.workflow.yaml</code></pre>
           <p>The rows of all CSV files are in <code>out/sharepoint.csv</code>; the output <code>ROWS</code> counts them.</p>
           <h2 id="adapt-it">Adapt it</h2>
           <ul><li>The file paths are in the parameter <code>PATHS</code> (JSON list), relative to the site's document library.</li><li>For other file types, drop the unpack step and call the pipeline directly with <code>results.download.output.path</code>.</li><li>Other Graph endpoints (mail, Teams, users) use the same connection; lists with <code>paginate: { style: url, next: "@odata.nextLink", items: value }</code>.</li></ul>
@@ -170,8 +170,8 @@ links:
           <div class="callout"><p>The files are shown with the example name <code>sharepoint</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>
-          <ul><li><code>connections/sharepoint.connection.yaml</code> – an <code>http</code> connection to Microsoft Graph with OAuth2 client credentials; Runnel fetches the token and keeps it until shortly before it expires.</li><li><code>workflows/sharepoint.workflow.yaml</code> – runs <code>sharepoint-file</code> for each path in the parameter <code>PATHS</code> (a JSON list), one after the other, and logs the rows written.</li><li><code>workflows/sharepoint-file.workflow.yaml</code> – downloads one ZIP file to <code>inbox/sharepoint/</code>, unpacks its CSV files and reads each of them with the pipeline.</li><li><code>pipelines/sharepoint.pipeline.yaml</code> – appends the rows of one CSV file to <code>out/sharepoint.csv</code> and returns them to the workflow.</li></ul>
-          <pre><code class="lang-yaml" data-caption="connections/sharepoint.connection.yaml"># Needs an application registered in Microsoft Entra with the application permission
+          <ul><li><code>sharepoint/sharepoint.connection.yaml</code> – an <code>http</code> connection to Microsoft Graph with OAuth2 client credentials; Runnel fetches the token and keeps it until shortly before it expires.</li><li><code>sharepoint/sharepoint.workflow.yaml</code> – runs <code>sharepoint-file</code> for each path in the parameter <code>PATHS</code> (a JSON list), one after the other, and logs the rows written.</li><li><code>sharepoint/sharepoint-file.workflow.yaml</code> – downloads one ZIP file to <code>inbox/sharepoint/</code>, unpacks its CSV files and reads each of them with the pipeline.</li><li><code>sharepoint/sharepoint.pipeline.yaml</code> – appends the rows of one CSV file to <code>out/sharepoint.csv</code> and returns them to the workflow.</li></ul>
+          <pre><code class="lang-yaml" data-caption="sharepoint/sharepoint.connection.yaml"># Needs an application registered in Microsoft Entra with the application permission
 # Sites.Selected (access granted per site, recommended) or Files.Read.All.
 kind: Connection
 apiVersion: runnel/v1
@@ -184,11 +184,11 @@ with:
   clientId: ${GRAPH_CLIENT_ID}
   clientSecret: ${secret:GRAPH_CLIENT_SECRET}
   scope: https://graph.microsoft.com/.default</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/sharepoint.workflow.yaml"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the
+          <pre><code class="lang-yaml" data-caption="sharepoint/sharepoint.workflow.yaml"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the
 # CSV files they hold: one run of sharepoint-file.workflow.yaml per path (forEach),
 # one after the other, since all of them append to out/sharepoint.csv.
-#   runnel run -v workflows/sharepoint.workflow.yaml
-#   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/sharepoint.workflow.yaml
+#   runnel run -v sharepoint/sharepoint.workflow.yaml
+#   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' sharepoint/sharepoint.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -227,10 +227,10 @@ links:
   - { from: prepare, to: clear }
   - { from: clear, to: files }
   - { from: files, to: report }</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/sharepoint-file.workflow.yaml"># One ZIP file from SharePoint Online, called by sharepoint.workflow.yaml:
+          <pre><code class="lang-yaml" data-caption="sharepoint/sharepoint-file.workflow.yaml"># One ZIP file from SharePoint Online, called by sharepoint.workflow.yaml:
 # download it with http.request and saveTo (Graph answers /content with a redirect to the
 # download; the token does not go along), unpack the CSV files, read each of them.
-#   runnel run -v --param PATH=Exports/orders-north.zip workflows/sharepoint-file.workflow.yaml
+#   runnel run -v --param PATH=Exports/orders-north.zip sharepoint/sharepoint-file.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -269,7 +269,7 @@ links:
   - { from: start, to: download }
   - { from: download, to: unpack }
   - { from: unpack, to: read }</code></pre>
-          <pre><code class="lang-yaml" data-caption="pipelines/sharepoint.pipeline.yaml"># Reads one CSV file of a ZIP from SharePoint and appends its rows to out/sharepoint.csv;
+          <pre><code class="lang-yaml" data-caption="sharepoint/sharepoint.pipeline.yaml"># Reads one CSV file of a ZIP from SharePoint and appends its rows to out/sharepoint.csv;
 # the rows also go back to the workflow (core.to-result).
 kind: Pipeline
 apiVersion: runnel/v1
@@ -300,7 +300,7 @@ links:
           <ol><li>Register an application in Microsoft Entra and give it the application permission <code>Sites.Selected</code> (access granted per site, recommended) or <code>Files.Read.All</code>; create a client secret.</li><li>Replace the example values of <code>GRAPH_TENANT</code>, <code>GRAPH_CLIENT_ID</code> and <code>SHAREPOINT_SITE</code> in <code>project.yaml</code>.</li><li>Set the secret in the editor on the connection <code>sharepoint</code>, or with <code>runnel secret set GRAPH_CLIENT_SECRET</code>.</li></ol>
           <h2 id="try-it-en">Try it</h2>
           <p>Run the workflow in the editor with your paths in <code>PATHS</code>, or in the project folder:</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/sharepoint.workflow.yaml</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' sharepoint/sharepoint.workflow.yaml</code></pre>
           <p>The rows of all CSV files are in <code>out/sharepoint.csv</code>; the output <code>ROWS</code> counts them.</p>
           <h2 id="adapt-it-en">Adapt it</h2>
           <ul><li>The file paths are in the parameter <code>PATHS</code> (JSON list), relative to the site's document library.</li><li>For other file types, drop the unpack step and call the pipeline directly with <code>results.download.output.path</code>.</li><li>Other Graph endpoints (mail, Teams, users) use the same connection; lists with <code>paginate: { style: url, next: "@odata.nextLink", items: value }</code>.</li></ul>

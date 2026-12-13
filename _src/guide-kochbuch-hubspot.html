@@ -25,8 +25,8 @@
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>hubspot</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
-          <ul><li><code>connections/hubspot.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>workflows/hubspot-contacts.workflow.yaml</code> – reads all contacts page by page and logs their e-mail addresses; their number is the output <code>COUNT</code>.</li><li><code>workflows/hubspot-create-contact.workflow.yaml</code> – creates a contact from <code>EMAIL</code>, <code>FIRSTNAME</code> and <code>LASTNAME</code>; a connector for other workflows with the ID as output.</li></ul>
-          <pre><code class="lang-yaml" data-caption="connections/hubspot.connection.yaml">kind: Connection
+          <ul><li><code>hubspot/hubspot.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>hubspot/hubspot-contacts.workflow.yaml</code> – reads all contacts page by page and logs their e-mail addresses; their number is the output <code>COUNT</code>.</li><li><code>hubspot/hubspot-create-contact.workflow.yaml</code> – creates a contact from <code>EMAIL</code>, <code>FIRSTNAME</code> and <code>LASTNAME</code>; a connector for other workflows with the ID as output.</li></ul>
+          <pre><code class="lang-yaml" data-caption="hubspot/hubspot.connection.yaml">kind: Connection
 apiVersion: runnel/v1
 description: HubSpot CRM API with a private app token
 type: http
@@ -34,8 +34,8 @@ with:
   baseUrl: ${HUBSPOT_URL}
   auth: bearer
   token: ${secret:HUBSPOT_TOKEN}</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/hubspot-contacts.workflow.yaml"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.
-#   runnel run workflows/hubspot-contacts.workflow.yaml
+          <pre><code class="lang-yaml" data-caption="hubspot/hubspot-contacts.workflow.yaml"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.
+#   runnel run hubspot/hubspot-contacts.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 outputs:
@@ -67,8 +67,8 @@ actions:
 links:
   - { from: start, to: fetch }
   - { from: fetch, to: report }</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/hubspot-create-contact.workflow.yaml"># Creates a contact and returns its id; a connector for other workflows.
-#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml
+          <pre><code class="lang-yaml" data-caption="hubspot/hubspot-create-contact.workflow.yaml"># Creates a contact and returns its id; a connector for other workflows.
+#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-create-contact.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -103,8 +103,8 @@ links:
           <p>Set the secret in the editor on the connection <code>hubspot</code>, or with <code>runnel secret set HUBSPOT_TOKEN</code>.</p>
           <h2 id="try-it">Try it</h2>
           <p>Run the workflows in the editor, or in the project folder:</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/hubspot-contacts.workflow.yaml
-runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run hubspot/hubspot-contacts.workflow.yaml
+runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-create-contact.workflow.yaml</code></pre>
           <h2 id="adapt-it">Adapt it</h2>
           <ul><li>Read more properties via <code>query.properties</code> or write them under <code>body.properties</code>.</li><li>Companies and deals work the same: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.</li><li>If an e-mail already exists, HubSpot answers <code>409</code>. With <code>failOnError: false</code> and a link conditioned on <code>result.output.status</code> this can be handled.</li></ul>
           </div>
@@ -118,8 +118,8 @@ runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot
           <div class="callout"><p>The files are shown with the example name <code>hubspot</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>
-          <ul><li><code>connections/hubspot.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>workflows/hubspot-contacts.workflow.yaml</code> – reads all contacts page by page and logs their e-mail addresses; their number is the output <code>COUNT</code>.</li><li><code>workflows/hubspot-create-contact.workflow.yaml</code> – creates a contact from <code>EMAIL</code>, <code>FIRSTNAME</code> and <code>LASTNAME</code>; a connector for other workflows with the ID as output.</li></ul>
-          <pre><code class="lang-yaml" data-caption="connections/hubspot.connection.yaml">kind: Connection
+          <ul><li><code>hubspot/hubspot.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>hubspot/hubspot-contacts.workflow.yaml</code> – reads all contacts page by page and logs their e-mail addresses; their number is the output <code>COUNT</code>.</li><li><code>hubspot/hubspot-create-contact.workflow.yaml</code> – creates a contact from <code>EMAIL</code>, <code>FIRSTNAME</code> and <code>LASTNAME</code>; a connector for other workflows with the ID as output.</li></ul>
+          <pre><code class="lang-yaml" data-caption="hubspot/hubspot.connection.yaml">kind: Connection
 apiVersion: runnel/v1
 description: HubSpot CRM API with a private app token
 type: http
@@ -127,8 +127,8 @@ with:
   baseUrl: ${HUBSPOT_URL}
   auth: bearer
   token: ${secret:HUBSPOT_TOKEN}</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/hubspot-contacts.workflow.yaml"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.
-#   runnel run workflows/hubspot-contacts.workflow.yaml
+          <pre><code class="lang-yaml" data-caption="hubspot/hubspot-contacts.workflow.yaml"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.
+#   runnel run hubspot/hubspot-contacts.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 outputs:
@@ -160,8 +160,8 @@ actions:
 links:
   - { from: start, to: fetch }
   - { from: fetch, to: report }</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/hubspot-create-contact.workflow.yaml"># Creates a contact and returns its id; a connector for other workflows.
-#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml
+          <pre><code class="lang-yaml" data-caption="hubspot/hubspot-create-contact.workflow.yaml"># Creates a contact and returns its id; a connector for other workflows.
+#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-create-contact.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -196,8 +196,8 @@ links:
           <p>Set the secret in the editor on the connection <code>hubspot</code>, or with <code>runnel secret set HUBSPOT_TOKEN</code>.</p>
           <h2 id="try-it-en">Try it</h2>
           <p>Run the workflows in the editor, or in the project folder:</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/hubspot-contacts.workflow.yaml
-runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/hubspot-create-contact.workflow.yaml</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run hubspot/hubspot-contacts.workflow.yaml
+runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-create-contact.workflow.yaml</code></pre>
           <h2 id="adapt-it-en">Adapt it</h2>
           <ul><li>Read more properties via <code>query.properties</code> or write them under <code>body.properties</code>.</li><li>Companies and deals work the same: <code>crm/v3/objects/companies</code>, <code>crm/v3/objects/deals</code>.</li><li>If an e-mail already exists, HubSpot answers <code>409</code>. With <code>failOnError: false</code> and a link conditioned on <code>result.output.status</code> this can be handled.</li></ul>
           </div>
