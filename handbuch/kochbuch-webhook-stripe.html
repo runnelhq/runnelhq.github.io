@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>webhook-stripe/webhook-stripe.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-stripe</code> that checks the signature and its time. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-stripe/webhook-stripe.workflow.yaml</code> – the workflow the trigger starts; it logs the event and the object it is about.</li></ul>
           <div class="code">
-  <div class="code-head"><span>webhook-stripe/webhook-stripe.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-359"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-359"><code class="lang-yaml"><span class="tok-c"># Stripe sends Stripe-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;[,v1=…]. It signs</span>
+  <div class="code-head"><span>webhook-stripe/webhook-stripe.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-361"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-361"><code class="lang-yaml"><span class="tok-c"># Stripe sends Stripe-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;[,v1=…]. It signs</span>
 <span class="tok-c"># "&lt;t&gt;.&lt;body&gt;" with HMAC-SHA256 and the signing secret of the endpoint. Requests older</span>
 <span class="tok-c"># than maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
 <span class="tok-c"># Created switched off: set enabled: true once the secret is set.</span>
@@ -126,8 +126,8 @@
         <span class="tok-t">key</span>: t</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>webhook-stripe/webhook-stripe.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-360"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-360"><code class="lang-yaml"><span class="tok-c"># Started by webhook-stripe/webhook-stripe.trigger.yaml: request.body is the event; type names it</span>
+  <div class="code-head"><span>webhook-stripe/webhook-stripe.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-362"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-362"><code class="lang-yaml"><span class="tok-c"># Started by webhook-stripe/webhook-stripe.trigger.yaml: request.body is the event; type names it</span>
 <span class="tok-c"># (e.g. payment_intent.succeeded), data.object the object it is about.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -148,8 +148,8 @@
           <h2 id="try-it">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-361"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-361"><code class="lang-bash">export STRIPE_WEBHOOK_SECRET=whsec_example   <span class="tok-c"># the value you set as secret</span>
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-363"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-363"><code class="lang-bash">export STRIPE_WEBHOOK_SECRET=whsec_example   <span class="tok-c"># the value you set as secret</span>
 body='{<span class="tok-s">"id"</span>: <span class="tok-s">"evt_test"</span>, <span class="tok-s">"type"</span>: <span class="tok-s">"payment_intent.succeeded"</span>, <span class="tok-s">"data"</span>: {<span class="tok-s">"object"</span>: {<span class="tok-s">"id"</span>: <span class="tok-s">"pi_test"</span>, <span class="tok-s">"amount"</span>: 4990, <span class="tok-s">"currency"</span>: <span class="tok-s">"eur"</span>}}}'
 t=$(date +%s)
 sig=$(printf '%s' <span class="tok-s">"$t.$body"</span> | openssl dgst -sha256 -hmac <span class="tok-s">"$STRIPE_WEBHOOK_SECRET"</span> | sed 's/^.* //')
@@ -172,8 +172,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> \
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>webhook-stripe/webhook-stripe.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-stripe</code> that checks the signature and its time. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-stripe/webhook-stripe.workflow.yaml</code> – the workflow the trigger starts; it logs the event and the object it is about.</li></ul>
           <div class="code">
-  <div class="code-head"><span>webhook-stripe/webhook-stripe.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-362"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-362"><code class="lang-yaml"><span class="tok-c"># Stripe sends Stripe-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;[,v1=…]. It signs</span>
+  <div class="code-head"><span>webhook-stripe/webhook-stripe.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-364"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-364"><code class="lang-yaml"><span class="tok-c"># Stripe sends Stripe-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex&gt;[,v1=…]. It signs</span>
 <span class="tok-c"># "&lt;t&gt;.&lt;body&gt;" with HMAC-SHA256 and the signing secret of the endpoint. Requests older</span>
 <span class="tok-c"># than maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
 <span class="tok-c"># Created switched off: set enabled: true once the secret is set.</span>
@@ -196,8 +196,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> \
         <span class="tok-t">key</span>: t</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>webhook-stripe/webhook-stripe.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-363"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-363"><code class="lang-yaml"><span class="tok-c"># Started by webhook-stripe/webhook-stripe.trigger.yaml: request.body is the event; type names it</span>
+  <div class="code-head"><span>webhook-stripe/webhook-stripe.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-365"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-365"><code class="lang-yaml"><span class="tok-c"># Started by webhook-stripe/webhook-stripe.trigger.yaml: request.body is the event; type names it</span>
 <span class="tok-c"># (e.g. payment_intent.succeeded), data.object the object it is about.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -218,8 +218,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> \
           <h2 id="try-it-en">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-364"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-364"><code class="lang-bash">export STRIPE_WEBHOOK_SECRET=whsec_example   <span class="tok-c"># the value you set as secret</span>
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-366"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-366"><code class="lang-bash">export STRIPE_WEBHOOK_SECRET=whsec_example   <span class="tok-c"># the value you set as secret</span>
 body='{<span class="tok-s">"id"</span>: <span class="tok-s">"evt_test"</span>, <span class="tok-s">"type"</span>: <span class="tok-s">"payment_intent.succeeded"</span>, <span class="tok-s">"data"</span>: {<span class="tok-s">"object"</span>: {<span class="tok-s">"id"</span>: <span class="tok-s">"pi_test"</span>, <span class="tok-s">"amount"</span>: 4990, <span class="tok-s">"currency"</span>: <span class="tok-s">"eur"</span>}}}'
 t=$(date +%s)
 sig=$(printf '%s' <span class="tok-s">"$t.$body"</span> | openssl dgst -sha256 -hmac <span class="tok-s">"$STRIPE_WEBHOOK_SECRET"</span> | sed 's/^.* //')

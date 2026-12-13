@@ -1,17 +1,26 @@
 web/
   index.html            # Einstieg
+  service.html          # Seite des Windows-Dienstes ohne Editor (src/service.ts, ohne React)
   src/
     main.tsx            # React-Start
+    Root.tsx            # Startseite ohne Projekt oder der Editor
     App.tsx             # Gerüst: Kopfzeile, Explorer und Palette bzw. Reference, Tabs, Datei, Statusleiste
     api.ts              # API-Zugriff, Verbindung (Server-Sent Events)
-    files.ts            # Projektbaum, Dateien laden, Kodierung erkennen
-    workflow.ts         # /validate, Workflow- und Pipeline-Modell (graphOf), Link-Arten, Zuordnung der Meldungen, Anordnung (dagre)
+    runs.ts             # Liste der Läufe: GET /runs mit Filtern und Seiten, Details
+    files.ts            # Projektbaum, Dateien laden und speichern, Kodierung erkennen und erhalten
+    workflow.ts         # /validate, Workflow- und Pipeline-Modell (graphOf), Link-Arten, Zuordnung der Meldungen
+    layout.ts           # Anordnung der Schritte auf dem Canvas (dagre)
+    panels.ts           # Breiten der Panels, ausgeblendete Panels und maximierter Canvas (usePanels)
     catalog.ts          # Descriptors aus /catalog (Kategorie → Kachelfarbe, Namen der Kategorien)
     expressions.ts      # Ausdrücke: Referenz aus /expressions, Tokens, Vorschläge, Lage von Meldungen
     yaml.ts             # Hervorhebung für die Nur-lesen-Ansicht (zeilenweise, ohne Abhängigkeit)
+    search.ts           # Suche im Projekt (GET /search), zuletzt geöffnete Dateien, unscharfe Suche für Strg+P
+    shortcuts.ts        # alle Tastenkürzel in einer Liste: Übersicht, Tooltips (keyHint), Tasten (matches)
     theme.ts            # Farbschema (System/Light/Dark, gespeichert im Browser)
     index.css           # Tailwind + Design-Tokens + Schriften
-    components/         # eine Datei je Komponente
+    components/         # eine Datei je Komponente; lazy.tsx: Teile, die erst bei Bedarf geladen werden
+      fileview/         # Teile der Dateiansicht (Text, Speichern, Canvas, Läufe, Vorschau); FileView.tsx setzt sie zusammen
+      properties/       # Teile des Eigenschaften-Panels; PropertiesPanel.tsx setzt sie zusammen
   e2e/                  # Playwright-Tests
 internal/webui/         # go:embed des Builds (dist/ ist nicht im Repository, nur .gitkeep)
 design/fonts/           # Inter, JetBrains Mono (woff2, OFL) – lokal, kein Schrift-CDN

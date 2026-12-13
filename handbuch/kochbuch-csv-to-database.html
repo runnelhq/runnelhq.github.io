@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>csv-to-database/csv-to-database.connection.yaml</code> – the database, an SQLite file <code>data/csv-to-database.db</code> that is created on first use.</li><li><code>csv-to-database/csv-to-database.workflow.yaml</code> – creates the table <code>customers</code> if it is missing and runs the pipeline for the file in the parameter <code>INPUT</code>; the outputs <code>WRITTEN</code> and <code>REJECTED</code> count the rows.</li><li><code>csv-to-database/csv-to-database.pipeline.yaml</code> – reads the CSV file, converts <code>id</code>, <code>revenue</code> and <code>since</code>, and writes the rows with <code>db.upsert</code> by the key <code>id</code>. Rows with errors go to <code>out/csv-to-database-rejected.csv</code> with the reason in <code>_error</code>.</li></ul>
           <div class="code">
-  <div class="code-head"><span>csv-to-database/csv-to-database.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-253"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-253"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
+  <div class="code-head"><span>csv-to-database/csv-to-database.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-255"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-255"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
 <span class="tok-c"># change type and with (host, database, user, password: ${secret:NAME}).</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -113,8 +113,8 @@
   <span class="tok-t">path</span>: data/csv-to-database.db</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database/csv-to-database.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-254"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-254"><code class="lang-yaml"><span class="tok-c"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.</span>
+  <div class="code-head"><span>csv-to-database/csv-to-database.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-256"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-256"><code class="lang-yaml"><span class="tok-c"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.</span>
 <span class="tok-c">#   runnel run csv-to-database/csv-to-database.workflow.yaml</span>
 <span class="tok-c">#   runnel run --param INPUT=data/other.csv csv-to-database/csv-to-database.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -166,8 +166,8 @@
   - { <span class="tok-t">from</span>: import, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database/csv-to-database.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-255"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-255"><code class="lang-yaml"><span class="tok-c"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and</span>
+  <div class="code-head"><span>csv-to-database/csv-to-database.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-257"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-257"><code class="lang-yaml"><span class="tok-c"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and</span>
 <span class="tok-c"># dates and writes each row into the table customers: a row with the same id is</span>
 <span class="tok-c"># updated, otherwise inserted. A row whose values cannot be converted goes over the</span>
 <span class="tok-c"># error link to out/csv-to-database-rejected.csv instead of stopping the pipeline.</span>
@@ -213,16 +213,16 @@
           <h2 id="try-it">Try it</h2>
           <p>Save this as <code>data/csv-to-database.csv</code> in the project (UTF-8, separated by <code>;</code>):</p>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-256"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-256"><code class="lang-text">id;name;email;revenue;since
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-258"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-258"><code class="lang-text">id;name;email;revenue;since
 1;Müller GmbH;info@mueller.example;1.250,00;02.01.2024
 2;Huber KG;office@huber.example;980,50;15.03.2025
 3;Weber AG;kontakt@weber.example;k. A.;01.07.2025</code></pre>
 </div>
           <p>Then run the workflow in the editor, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-257"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-257"><code class="lang-bash">runnel run csv-to-database/csv-to-database.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-259"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-259"><code class="lang-bash">runnel run csv-to-database/csv-to-database.workflow.yaml</code></pre>
 </div>
           <p>The log shows <code>2 rows written, 1 rejected</code>; the row of Weber AG is in <code>out/csv-to-database-rejected.csv</code> because <code>k. A.</code> is not a number. Running it again updates the two rows instead of adding them twice.</p>
           <h2 id="adapt-it">Adapt it</h2>
@@ -240,8 +240,8 @@
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>csv-to-database/csv-to-database.connection.yaml</code> – the database, an SQLite file <code>data/csv-to-database.db</code> that is created on first use.</li><li><code>csv-to-database/csv-to-database.workflow.yaml</code> – creates the table <code>customers</code> if it is missing and runs the pipeline for the file in the parameter <code>INPUT</code>; the outputs <code>WRITTEN</code> and <code>REJECTED</code> count the rows.</li><li><code>csv-to-database/csv-to-database.pipeline.yaml</code> – reads the CSV file, converts <code>id</code>, <code>revenue</code> and <code>since</code>, and writes the rows with <code>db.upsert</code> by the key <code>id</code>. Rows with errors go to <code>out/csv-to-database-rejected.csv</code> with the reason in <code>_error</code>.</li></ul>
           <div class="code">
-  <div class="code-head"><span>csv-to-database/csv-to-database.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-258"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-258"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
+  <div class="code-head"><span>csv-to-database/csv-to-database.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-260"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-260"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
 <span class="tok-c"># change type and with (host, database, user, password: ${secret:NAME}).</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -251,8 +251,8 @@
   <span class="tok-t">path</span>: data/csv-to-database.db</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database/csv-to-database.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-259"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-259"><code class="lang-yaml"><span class="tok-c"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.</span>
+  <div class="code-head"><span>csv-to-database/csv-to-database.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-261"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-261"><code class="lang-yaml"><span class="tok-c"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.</span>
 <span class="tok-c">#   runnel run csv-to-database/csv-to-database.workflow.yaml</span>
 <span class="tok-c">#   runnel run --param INPUT=data/other.csv csv-to-database/csv-to-database.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -304,8 +304,8 @@
   - { <span class="tok-t">from</span>: import, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database/csv-to-database.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-260"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-260"><code class="lang-yaml"><span class="tok-c"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and</span>
+  <div class="code-head"><span>csv-to-database/csv-to-database.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-262"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-262"><code class="lang-yaml"><span class="tok-c"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and</span>
 <span class="tok-c"># dates and writes each row into the table customers: a row with the same id is</span>
 <span class="tok-c"># updated, otherwise inserted. A row whose values cannot be converted goes over the</span>
 <span class="tok-c"># error link to out/csv-to-database-rejected.csv instead of stopping the pipeline.</span>
@@ -351,16 +351,16 @@
           <h2 id="try-it-en">Try it</h2>
           <p>Save this as <code>data/csv-to-database.csv</code> in the project (UTF-8, separated by <code>;</code>):</p>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-261"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-261"><code class="lang-text">id;name;email;revenue;since
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-263"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-263"><code class="lang-text">id;name;email;revenue;since
 1;Müller GmbH;info@mueller.example;1.250,00;02.01.2024
 2;Huber KG;office@huber.example;980,50;15.03.2025
 3;Weber AG;kontakt@weber.example;k. A.;01.07.2025</code></pre>
 </div>
           <p>Then run the workflow in the editor, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-262"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-262"><code class="lang-bash">runnel run csv-to-database/csv-to-database.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-264"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-264"><code class="lang-bash">runnel run csv-to-database/csv-to-database.workflow.yaml</code></pre>
 </div>
           <p>The log shows <code>2 rows written, 1 rejected</code>; the row of Weber AG is in <code>out/csv-to-database-rejected.csv</code> because <code>k. A.</code> is not a number. Running it again updates the two rows instead of adding them twice.</p>
           <h2 id="adapt-it-en">Adapt it</h2>

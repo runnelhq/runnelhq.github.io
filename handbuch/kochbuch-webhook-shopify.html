@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>webhook-shopify/webhook-shopify.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-shopify</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-shopify/webhook-shopify.workflow.yaml</code> – the workflow the trigger starts; it logs the topic and the order.</li></ul>
           <div class="code">
-  <div class="code-head"><span>webhook-shopify/webhook-shopify.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-347"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-347"><code class="lang-yaml"><span class="tok-c"># Shopify signs the raw body with HMAC-SHA256 and sends the signature in base64</span>
+  <div class="code-head"><span>webhook-shopify/webhook-shopify.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-349"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-349"><code class="lang-yaml"><span class="tok-c"># Shopify signs the raw body with HMAC-SHA256 and sends the signature in base64</span>
 <span class="tok-c"># in X-Shopify-Hmac-Sha256. Without a valid signature the answer is 401.</span>
 <span class="tok-c"># Created switched off: set enabled: true once the secret is set.</span>
 <span class="tok-t">kind</span>: Trigger
@@ -122,8 +122,8 @@
       <span class="tok-t">encoding</span>: base64</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>webhook-shopify/webhook-shopify.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-348"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-348"><code class="lang-yaml"><span class="tok-c"># Started by webhook-shopify/webhook-shopify.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
+  <div class="code-head"><span>webhook-shopify/webhook-shopify.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-350"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-350"><code class="lang-yaml"><span class="tok-c"># Started by webhook-shopify/webhook-shopify.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
 <span class="tok-c"># request.body is the order.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -144,8 +144,8 @@
           <h2 id="try-it">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-349"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-349"><code class="lang-bash">export SHOPIFY_WEBHOOK_SECRET=example-webhook-secret   <span class="tok-c"># the value you set as secret</span>
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-351"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-351"><code class="lang-bash">export SHOPIFY_WEBHOOK_SECRET=example-webhook-secret   <span class="tok-c"># the value you set as secret</span>
 body='{<span class="tok-s">"id"</span>: 820982911946154508, <span class="tok-s">"name"</span>: <span class="tok-s">"#1001"</span>, <span class="tok-s">"total_price"</span>: <span class="tok-s">"49.90"</span>, <span class="tok-s">"currency"</span>: <span class="tok-s">"EUR"</span>}'
 sig=$(printf '%s' <span class="tok-s">"$body"</span> | openssl dgst -sha256 -hmac <span class="tok-s">"$SHOPIFY_WEBHOOK_SECRET"</span> -binary | base64)
 curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <span class="tok-s">"X-Shopify-Topic: orders/create"</span> \
@@ -167,8 +167,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>webhook-shopify/webhook-shopify.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-shopify</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-shopify/webhook-shopify.workflow.yaml</code> – the workflow the trigger starts; it logs the topic and the order.</li></ul>
           <div class="code">
-  <div class="code-head"><span>webhook-shopify/webhook-shopify.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-350"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-350"><code class="lang-yaml"><span class="tok-c"># Shopify signs the raw body with HMAC-SHA256 and sends the signature in base64</span>
+  <div class="code-head"><span>webhook-shopify/webhook-shopify.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-352"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-352"><code class="lang-yaml"><span class="tok-c"># Shopify signs the raw body with HMAC-SHA256 and sends the signature in base64</span>
 <span class="tok-c"># in X-Shopify-Hmac-Sha256. Without a valid signature the answer is 401.</span>
 <span class="tok-c"># Created switched off: set enabled: true once the secret is set.</span>
 <span class="tok-t">kind</span>: Trigger
@@ -187,8 +187,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
       <span class="tok-t">encoding</span>: base64</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>webhook-shopify/webhook-shopify.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-351"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-351"><code class="lang-yaml"><span class="tok-c"># Started by webhook-shopify/webhook-shopify.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
+  <div class="code-head"><span>webhook-shopify/webhook-shopify.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-353"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-353"><code class="lang-yaml"><span class="tok-c"># Started by webhook-shopify/webhook-shopify.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
 <span class="tok-c"># request.body is the order.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -209,8 +209,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <h2 id="try-it-en">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-352"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-352"><code class="lang-bash">export SHOPIFY_WEBHOOK_SECRET=example-webhook-secret   <span class="tok-c"># the value you set as secret</span>
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-354"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-354"><code class="lang-bash">export SHOPIFY_WEBHOOK_SECRET=example-webhook-secret   <span class="tok-c"># the value you set as secret</span>
 body='{<span class="tok-s">"id"</span>: 820982911946154508, <span class="tok-s">"name"</span>: <span class="tok-s">"#1001"</span>, <span class="tok-s">"total_price"</span>: <span class="tok-s">"49.90"</span>, <span class="tok-s">"currency"</span>: <span class="tok-s">"EUR"</span>}'
 sig=$(printf '%s' <span class="tok-s">"$body"</span> | openssl dgst -sha256 -hmac <span class="tok-s">"$SHOPIFY_WEBHOOK_SECRET"</span> -binary | base64)
 curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <span class="tok-s">"X-Shopify-Topic: orders/create"</span> \

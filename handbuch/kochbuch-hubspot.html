@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>hubspot/hubspot.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>hubspot/hubspot-contacts.workflow.yaml</code> – reads all contacts page by page and logs their e-mail addresses; their number is the output <code>COUNT</code>.</li><li><code>hubspot/hubspot-create-contact.workflow.yaml</code> – creates a contact from <code>EMAIL</code>, <code>FIRSTNAME</code> and <code>LASTNAME</code>; a connector for other workflows with the ID as output.</li></ul>
           <div class="code">
-  <div class="code-head"><span>hubspot/hubspot.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-287"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-287"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>hubspot/hubspot.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-289"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-289"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: HubSpot CRM API with a private app token
 <span class="tok-t">type</span>: http
@@ -113,8 +113,8 @@
   <span class="tok-t">token</span>: ${secret:HUBSPOT_TOKEN}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>hubspot/hubspot-contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-288"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-288"><code class="lang-yaml"><span class="tok-c"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.</span>
+  <div class="code-head"><span>hubspot/hubspot-contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-290"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-290"><code class="lang-yaml"><span class="tok-c"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.</span>
 <span class="tok-c">#   runnel run hubspot/hubspot-contacts.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -149,8 +149,8 @@
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>hubspot/hubspot-create-contact.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-289"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-289"><code class="lang-yaml"><span class="tok-c"># Creates a contact and returns its id; a connector for other workflows.</span>
+  <div class="code-head"><span>hubspot/hubspot-create-contact.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-291"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-291"><code class="lang-yaml"><span class="tok-c"># Creates a contact and returns its id; a connector for other workflows.</span>
 <span class="tok-c">#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-create-contact.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -188,8 +188,8 @@
           <h2 id="try-it">Try it</h2>
           <p>Run the workflows in the editor, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-290"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-290"><code class="lang-bash">runnel run hubspot/hubspot-contacts.workflow.yaml
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-292"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-292"><code class="lang-bash">runnel run hubspot/hubspot-contacts.workflow.yaml
 runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-create-contact.workflow.yaml</code></pre>
 </div>
           <h2 id="adapt-it">Adapt it</h2>
@@ -207,8 +207,8 @@ runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-c
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>hubspot/hubspot.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>hubspot/hubspot-contacts.workflow.yaml</code> – reads all contacts page by page and logs their e-mail addresses; their number is the output <code>COUNT</code>.</li><li><code>hubspot/hubspot-create-contact.workflow.yaml</code> – creates a contact from <code>EMAIL</code>, <code>FIRSTNAME</code> and <code>LASTNAME</code>; a connector for other workflows with the ID as output.</li></ul>
           <div class="code">
-  <div class="code-head"><span>hubspot/hubspot.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-291"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-291"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>hubspot/hubspot.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-293"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-293"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: HubSpot CRM API with a private app token
 <span class="tok-t">type</span>: http
@@ -218,8 +218,8 @@ runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-c
   <span class="tok-t">token</span>: ${secret:HUBSPOT_TOKEN}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>hubspot/hubspot-contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-292"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-292"><code class="lang-yaml"><span class="tok-c"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.</span>
+  <div class="code-head"><span>hubspot/hubspot-contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-294"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-294"><code class="lang-yaml"><span class="tok-c"># Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.</span>
 <span class="tok-c">#   runnel run hubspot/hubspot-contacts.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -254,8 +254,8 @@ runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-c
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>hubspot/hubspot-create-contact.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-293"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-293"><code class="lang-yaml"><span class="tok-c"># Creates a contact and returns its id; a connector for other workflows.</span>
+  <div class="code-head"><span>hubspot/hubspot-create-contact.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-295"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-295"><code class="lang-yaml"><span class="tok-c"># Creates a contact and returns its id; a connector for other workflows.</span>
 <span class="tok-c">#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-create-contact.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -293,8 +293,8 @@ runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-c
           <h2 id="try-it-en">Try it</h2>
           <p>Run the workflows in the editor, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-294"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-294"><code class="lang-bash">runnel run hubspot/hubspot-contacts.workflow.yaml
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-296"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-296"><code class="lang-bash">runnel run hubspot/hubspot-contacts.workflow.yaml
 runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada hubspot/hubspot-create-contact.workflow.yaml</code></pre>
 </div>
           <h2 id="adapt-it-en">Adapt it</h2>

@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>mail-attachment/mail-attachment.connection.yaml</code> – the mail server: host, encryption, sign-in and sender; the password is a secret.</li><li><code>mail-attachment/mail-attachment.workflow.yaml</code> – checks that the file <code>FILE</code> exists and sends it to <code>TO</code> with the subject <code>SUBJECT</code>, as text and HTML.</li></ul>
           <div class="code">
-  <div class="code-head"><span>mail-attachment/mail-attachment.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-301"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-301"><code class="lang-yaml"><span class="tok-c"># The mail server: replace host, user and from with your own. For Office 365 use</span>
+  <div class="code-head"><span>mail-attachment/mail-attachment.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-303"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-303"><code class="lang-yaml"><span class="tok-c"># The mail server: replace host, user and from with your own. For Office 365 use</span>
 <span class="tok-c"># host: smtp.office365.com with auth: oauth2, tenant, clientId and</span>
 <span class="tok-c"># clientSecret: ${secret:NAME}; for a test server on this computer (e.g. Mailpit)</span>
 <span class="tok-c"># host: localhost, port: "1025", tls: none, auth: none.</span>
@@ -121,8 +121,8 @@
   <span class="tok-t">timeout</span>: 30s</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>mail-attachment/mail-attachment.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-302"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-302"><code class="lang-yaml"><span class="tok-c"># Sends the file FILE as an attachment to TO. If the file is missing (file.exists fails),</span>
+  <div class="code-head"><span>mail-attachment/mail-attachment.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-304"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-304"><code class="lang-yaml"><span class="tok-c"># Sends the file FILE as an attachment to TO. If the file is missing (file.exists fails),</span>
 <span class="tok-c"># or the mail server refuses the mail, the run fails with the reason.</span>
 <span class="tok-c">#   runnel run --param TO=ops@example.com --param FILE=out/report.csv mail-attachment/mail-attachment.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -189,8 +189,8 @@
           <h2 id="try-it">Try it</h2>
           <p>With a test server on this computer, e.g. <a href="https://mailpit.axllent.org">Mailpit</a>, set <code>host: localhost</code>, <code>port: "1025"</code>, <code>tls: none</code> and <code>auth: none</code> in the connection (and remove <code>user</code> and <code>password</code>). Then send any file of the project:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-303"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-303"><code class="lang-bash">runnel run --param FILE=project.yaml mail-attachment/mail-attachment.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-305"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-305"><code class="lang-bash">runnel run --param FILE=project.yaml mail-attachment/mail-attachment.workflow.yaml</code></pre>
 </div>
           <p>The mail with <code>project.yaml</code> attached appears at <code>http://localhost:8025</code>. Without the file the run fails with <code>… does not exist; nothing was sent</code>.</p>
           <h2 id="adapt-it">Adapt it</h2>
@@ -208,8 +208,8 @@
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>mail-attachment/mail-attachment.connection.yaml</code> – the mail server: host, encryption, sign-in and sender; the password is a secret.</li><li><code>mail-attachment/mail-attachment.workflow.yaml</code> – checks that the file <code>FILE</code> exists and sends it to <code>TO</code> with the subject <code>SUBJECT</code>, as text and HTML.</li></ul>
           <div class="code">
-  <div class="code-head"><span>mail-attachment/mail-attachment.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-304"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-304"><code class="lang-yaml"><span class="tok-c"># The mail server: replace host, user and from with your own. For Office 365 use</span>
+  <div class="code-head"><span>mail-attachment/mail-attachment.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-306"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-306"><code class="lang-yaml"><span class="tok-c"># The mail server: replace host, user and from with your own. For Office 365 use</span>
 <span class="tok-c"># host: smtp.office365.com with auth: oauth2, tenant, clientId and</span>
 <span class="tok-c"># clientSecret: ${secret:NAME}; for a test server on this computer (e.g. Mailpit)</span>
 <span class="tok-c"># host: localhost, port: "1025", tls: none, auth: none.</span>
@@ -227,8 +227,8 @@
   <span class="tok-t">timeout</span>: 30s</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>mail-attachment/mail-attachment.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-305"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-305"><code class="lang-yaml"><span class="tok-c"># Sends the file FILE as an attachment to TO. If the file is missing (file.exists fails),</span>
+  <div class="code-head"><span>mail-attachment/mail-attachment.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-307"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-307"><code class="lang-yaml"><span class="tok-c"># Sends the file FILE as an attachment to TO. If the file is missing (file.exists fails),</span>
 <span class="tok-c"># or the mail server refuses the mail, the run fails with the reason.</span>
 <span class="tok-c">#   runnel run --param TO=ops@example.com --param FILE=out/report.csv mail-attachment/mail-attachment.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -295,8 +295,8 @@
           <h2 id="try-it-en">Try it</h2>
           <p>With a test server on this computer, e.g. <a href="https://mailpit.axllent.org">Mailpit</a>, set <code>host: localhost</code>, <code>port: "1025"</code>, <code>tls: none</code> and <code>auth: none</code> in the connection (and remove <code>user</code> and <code>password</code>). Then send any file of the project:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-306"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-306"><code class="lang-bash">runnel run --param FILE=project.yaml mail-attachment/mail-attachment.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-308"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-308"><code class="lang-bash">runnel run --param FILE=project.yaml mail-attachment/mail-attachment.workflow.yaml</code></pre>
 </div>
           <p>The mail with <code>project.yaml</code> attached appears at <code>http://localhost:8025</code>. Without the file the run fails with <code>… does not exist; nothing was sent</code>.</p>
           <h2 id="adapt-it-en">Adapt it</h2>

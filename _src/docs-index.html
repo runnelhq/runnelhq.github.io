@@ -90,10 +90,14 @@ bin/runnel serve examples/hello   # Editor unter http://127.0.0.1:7300</code></p
               <tr><td><code>internal/triggers/</code></td><td>Scheduler, Ordner-Überwachung, HTTP-Trigger mit eigenem Listener</td></tr>
               <tr><td><code>internal/winsvc/</code></td><td>Windows-Dienst und Ereignisanzeige</td></tr>
               <tr><td><code>internal/history/</code></td><td>Run-Historie: SQLite-Datei je Projekt im Datenordner, Läufe, Status je Knoten, Log (ADR 0026)</td></tr>
+              <tr><td><code>internal/runs/</code></td><td>Läufe im Speicher für Server und <code>runnel run</code>: Starten mit Grenzen, Ereignisse, Historie schreiben, Fehler-Workflows; <code>runs/prepare</code> bereitet Läufe vor (Prüfung, Parameter, Connections, Secrets, Plugins)</td></tr>
+              <tr><td><code>internal/secretstore/</code></td><td>Lokaler Secret-Store: eine Datei je Projekt, Werte mit AES-256-GCM, Schlüssel aus <code>RUNNEL_MASTER_KEY</code> oder per DPAPI; eigener Store für den Windows-Dienst</td></tr>
+              <tr><td><code>internal/proc/</code>, <code>internal/script/</code></td><td>Programme ohne Shell für <code>shell.*</code> (Timeout mit Prozessbaum, ADR 0023); JavaScript für <code>core.script</code> mit goja, ohne Zugriff auf den Rechner (ADR 0028)</td></tr>
+              <tr><td><code>internal/search/</code></td><td>Suche im Projekt für den Editor: Text oder regulärer Ausdruck, Filter, Grenzen für Größe, Treffer und Zeit</td></tr>
               <tr><td><code>internal/jsonrpc/</code>, <code>internal/plugin/</code>, <code>internal/plugintrust/</code></td><td>Plugins: JSON-RPC je Zeile, Prozesse, Handshake, Transforms als Strom; Freigabe mit Hash (ADR 0019, <a href="plugins.html">Plugins entwickeln</a>)</td></tr>
               <tr><td><code>web/</code></td><td>Editor (React, Vite, TypeScript, Tailwind) – <a href="editor.html">Editor entwickeln</a></td></tr>
               <tr><td><code>examples/</code></td><td>Beispiele, in den Tests mitgeprüft</td></tr>
-              <tr><td><code>docs/</code></td><td>Konzept, Roadmap, ADRs, Testplan, Entwickleranleitungen (<code>docs/dev/</code>)</td></tr>
+              <tr><td><code>docs/</code></td><td>Konzept, Roadmap (Archiv bis 1.0), ADRs, Testplan, Entwickleranleitungen (<code>docs/dev/</code>)</td></tr>
             </tbody>
           </table></div>
 
@@ -107,7 +111,7 @@ bin/runnel serve examples/hello   # Editor unter http://127.0.0.1:7300</code></p
               <tr><th scope="row">Fuzzing</th><td>Ein neuer Parser für Dateien oder Netzwerkeingaben bekommt im selben PR ein <code>Fuzz…</code>-Ziel in <code>make fuzz</code>.</td></tr>
               <tr><th scope="row">Leistung</th><td>Für Pfade mit Last je Datensatz oder Anfrage ein Benchmark (<code>-benchmem</code>) im selben PR, Werte vorher/nachher im PR-Text.</td></tr>
               <tr><th scope="row">Windows-first</th><td>Pfade über <code>path/filepath</code>, UNC-Pfade, Kodierungen (BOM, UTF-16) und CRLF berücksichtigen.</td></tr>
-              <tr><th scope="row">Kein Vorgriff</th><td>Nur umsetzen, was der aktuelle Roadmap-Schritt verlangt. Nicht Unterstütztes klar melden statt still ignorieren.</td></tr>
+              <tr><th scope="row">Kein Vorgriff</th><td>Nur umsetzen, was der aktuelle Schritt (sein Issue) verlangt. Nicht Unterstütztes klar melden statt still ignorieren.</td></tr>
             </tbody>
           </table></div>
 
@@ -130,7 +134,7 @@ bin/runnel serve examples/hello   # Editor unter http://127.0.0.1:7300</code></p
 
           <h2 id="beitrag">Ablauf eines Beitrags</h2>
           <ol class="steps">
-            <li><strong>Thema wählen:</strong> einen offenen Schritt aus der <a href="https://github.com/runnelhq/runnel/blob/main/docs/ROADMAP.md">Roadmap</a> oder ein Issue. Größere Vorhaben vorher in einem Issue abstimmen.</li>
+            <li><strong>Thema wählen:</strong> ein offenes <a href="https://github.com/runnelhq/runnel/issues">Issue</a> – Issues sind die einzige Quelle für offene Schritte, nach Milestones (<code>1.1</code> …) geordnet; die Roadmap ist ein Archiv der Phasen bis 1.0. Größere Vorhaben vorher in einem Issue abstimmen.</li>
             <li><strong>Branch anlegen</strong> von <code>main</code>.</li>
             <li><strong>Umsetzen</strong> nach den Regeln in AGENTS.md: PR-Größe, Tests, Doku, Sicherheit, Mockup vor Oberfläche.</li>
             <li><strong>Prüfen:</strong> <code>make lint</code> und <code>make test</code>; beim Editor <code>npm run typecheck</code> und Playwright (<code>make e2e</code>); bei Parsern <code>make fuzz</code>, bei Pfaden unter Last <code>make bench</code>.</li>
@@ -140,10 +144,11 @@ bin/runnel serve examples/hello   # Editor unter http://127.0.0.1:7300</code></p
 
           <h2 id="pull-requests">Pull Requests</h2>
           <ul>
-            <li><strong>Genau eine Art je PR:</strong> Schritt, Mockup, ADR, Roadmap/Backlog, Fix oder Qualität.</li>
-            <li><strong>Ein Roadmap-Schritt = ein PR,</strong> Richtwert höchstens ca. 800 geänderte Zeilen Produktivcode (Go, TS/TSX); Tests, Golden-Dateien, Doku und Beispiele zählen nicht mit. Größere Schritte werden vorher geteilt (<code>S38b1</code>, <code>S38b2</code> …).</li>
+            <li><strong>Genau eine Art je PR:</strong> Schritt (ein Issue <code>&lt;Nr.&gt;: …</code>), Mockup, ADR, Roadmap, Fix oder Qualität.</li>
+            <li><strong>Ein Schritt = ein PR,</strong> der sein Issue mit <code>Closes #…</code> schließt; Richtwert höchstens ca. 800 geänderte Zeilen Produktivcode (Go, TS/TSX); Tests, Golden-Dateien, Doku und Beispiele zählen nicht mit. Größere Schritte werden vorher geteilt (<code>S38b1</code>, <code>S38b2</code> …).</li>
             <li><strong>Lauffähig nach jedem PR</strong> – nichts „halb fertig“ freigeschaltet; jeder Schritt nennt, wie man ihn ausprobiert.</li>
-            <li><strong>Doku im selben PR:</strong> Konzept, Roadmap (Schritt mit ✅), ADRs, README, <code>docs/dev/</code>.</li>
+            <li><strong>Doku im selben PR:</strong> Konzept, ADRs, README, <code>docs/dev/</code>; für Anwender sichtbare Änderungen ein Eintrag im <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a> unter „Unveröffentlicht“ (Neu, Behoben, Abgekündigt, Bruch).</li>
+            <li><strong>Stabilität (ADR 0029):</strong> Seit <code>v1.0.0</code> nur additive Änderungen an den Zusagen – Dateiformate, Ausdrücke, CLI mit Exit-Codes und <code>--json</code>, Plugin-Protokoll, HTTP-Trigger, öffentliche Endpunkte der API. Umbenennen oder Entfernen nur über Abkündigung bis zur nächsten Major-Version; die PR-Vorlage fragt danach.</li>
             <li><strong>ADR nötig</strong> bei neuem Dateityp, geänderter Ausführungssemantik, neuer Laufzeitabhängigkeit, neuer Netzwerk- oder Sicherheitsgrenze sowie Namens- oder Sprachregeln – vorher mit dem Maintainer abstimmen.</li>
             <li><strong>Commit-Nachrichten und PR-Titel deutsch</strong> im Format <code>&lt;Art oder Schritt&gt;: &lt;Inhalt&gt;</code>, z. B. <code>S38c: …</code> oder <code>Fix: …</code>.</li>
             <li><strong>Nicht tun:</strong> Tests überspringen oder abschwächen, Golden-Dateien ohne Prüfung überschreiben, Secrets in Code, Tests oder Logs, Release- und CI-Workflows ohne Auftrag ändern.</li>
@@ -155,7 +160,7 @@ bin/runnel serve examples/hello   # Editor unter http://127.0.0.1:7300</code></p
           <h2 id="weiter">Weiterführend</h2>
           <ul class="link-list">
             <li><a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md">Konzept und Architektur</a></li>
-            <li><a href="https://github.com/runnelhq/runnel/blob/main/docs/ROADMAP.md">Roadmap</a></li>
+            <li><a href="https://github.com/runnelhq/runnel/issues">Issues und Milestones</a> (offene Schritte) · <a href="https://github.com/runnelhq/runnel/blob/main/docs/ROADMAP.md">Roadmap</a> (Archiv bis 1.0)</li>
             <li><a href="https://github.com/runnelhq/runnel/blob/main/docs/TESTPLAN.md">Testplan und bekannte Einschränkungen</a></li>
             <li><a href="https://github.com/runnelhq/runnel/tree/main/docs/adr">Architekturentscheidungen (ADR)</a></li>
             <li><a href="https://github.com/runnelhq/runnel/issues">Fehler melden</a> – mit <code>runnel version</code>, Windows-Version, Workflow (ohne Secrets) und vollständiger Ausgabe. Sicherheitslücken bitte nicht als Issue, sondern nach <a href="https://github.com/runnelhq/runnel/blob/main/SECURITY.md">SECURITY.md</a>.</li>
@@ -240,10 +245,14 @@ bin/runnel serve examples/hello   # editor at http://127.0.0.1:7300</code></pre>
               <tr><td><code>internal/triggers/</code></td><td>Scheduler, folder watching, HTTP triggers with their own listener</td></tr>
               <tr><td><code>internal/winsvc/</code></td><td>Windows service and Event Log</td></tr>
               <tr><td><code>internal/history/</code></td><td>Run history: one SQLite file per project in the data folder, runs, status per node, log (ADR 0026)</td></tr>
+              <tr><td><code>internal/runs/</code></td><td>Runs in memory for the server and <code>runnel run</code>: starting with limits, events, writing the history, error workflows; <code>runs/prepare</code> prepares runs (checks, parameters, connections, secrets, plugins)</td></tr>
+              <tr><td><code>internal/secretstore/</code></td><td>Local secret store: one file per project, values with AES-256-GCM, key from <code>RUNNEL_MASTER_KEY</code> or via DPAPI; a store of its own for the Windows service</td></tr>
+              <tr><td><code>internal/proc/</code>, <code>internal/script/</code></td><td>Programs without a shell for <code>shell.*</code> (timeout with the process tree, ADR 0023); JavaScript for <code>core.script</code> with goja, without access to the machine (ADR 0028)</td></tr>
+              <tr><td><code>internal/search/</code></td><td>Project search for the editor: text or regular expression, filters, limits for size, matches and time</td></tr>
               <tr><td><code>internal/jsonrpc/</code>, <code>internal/plugin/</code>, <code>internal/plugintrust/</code></td><td>Plugins: JSON-RPC per line, processes, handshake, transforms as a stream; trust with a hash (ADR 0019, <a href="plugins.html">Developing plugins</a>)</td></tr>
               <tr><td><code>web/</code></td><td>Editor (React, Vite, TypeScript, Tailwind) – <a href="editor.html">developing the editor</a></td></tr>
               <tr><td><code>examples/</code></td><td>Examples, checked by the tests</td></tr>
-              <tr><td><code>docs/</code></td><td>Concept, roadmap, ADRs, test plan, developer guides (<code>docs/dev/</code>)</td></tr>
+              <tr><td><code>docs/</code></td><td>Concept, roadmap (archive up to 1.0), ADRs, test plan, developer guides (<code>docs/dev/</code>)</td></tr>
             </tbody>
           </table></div>
 
@@ -257,7 +266,7 @@ bin/runnel serve examples/hello   # editor at http://127.0.0.1:7300</code></pre>
               <tr><th scope="row">Fuzzing</th><td>A new parser for files or network input gets a <code>Fuzz…</code> target in <code>make fuzz</code> in the same PR.</td></tr>
               <tr><th scope="row">Performance</th><td>Paths with load per record or request get a benchmark (<code>-benchmem</code>) in the same PR, with before/after numbers in the PR text.</td></tr>
               <tr><th scope="row">Windows first</th><td>Use <code>path/filepath</code>; handle UNC paths, encodings (BOM, UTF-16) and CRLF.</td></tr>
-              <tr><th scope="row">No anticipation</th><td>Only implement what the current roadmap step requires. Report what is unsupported instead of silently ignoring it.</td></tr>
+              <tr><th scope="row">No anticipation</th><td>Only implement what the current step (its issue) requires. Report what is unsupported instead of silently ignoring it.</td></tr>
             </tbody>
           </table></div>
 
@@ -280,7 +289,7 @@ bin/runnel serve examples/hello   # editor at http://127.0.0.1:7300</code></pre>
 
           <h2 id="contributing">How to contribute</h2>
           <ol class="steps">
-            <li><strong>Pick a topic:</strong> an open step from the <a href="https://github.com/runnelhq/runnel/blob/main/docs/ROADMAP.md">roadmap</a> or an issue. Discuss larger changes in an issue first.</li>
+            <li><strong>Pick a topic:</strong> an open <a href="https://github.com/runnelhq/runnel/issues">issue</a> – issues are the only source of open steps, ordered by milestone (<code>1.1</code> …); the roadmap is an archive of the phases up to 1.0. Discuss larger changes in an issue first.</li>
             <li><strong>Create a branch</strong> from <code>main</code>.</li>
             <li><strong>Implement</strong> following the rules in AGENTS.md: PR size, tests, docs, security, mockup before UI.</li>
             <li><strong>Check:</strong> <code>make lint</code> and <code>make test</code>; for the editor <code>npm run typecheck</code> and Playwright (<code>make e2e</code>); for parsers <code>make fuzz</code>, for paths under load <code>make bench</code>.</li>
@@ -290,10 +299,11 @@ bin/runnel serve examples/hello   # editor at http://127.0.0.1:7300</code></pre>
 
           <h2 id="pull-requests-en">Pull requests</h2>
           <ul>
-            <li><strong>Exactly one kind per PR:</strong> step, mockup, ADR, roadmap/backlog, fix or quality.</li>
-            <li><strong>One roadmap step = one PR,</strong> roughly 800 changed lines of production code (Go, TS/TSX) at most; tests, golden files, docs and examples don't count. Larger steps are split beforehand (<code>S38b1</code>, <code>S38b2</code> …).</li>
+            <li><strong>Exactly one kind per PR:</strong> step (an issue <code>&lt;no.&gt;: …</code>), mockup, ADR, roadmap, fix or quality.</li>
+            <li><strong>One step = one PR,</strong> which closes its issue with <code>Closes #…</code>; roughly 800 changed lines of production code (Go, TS/TSX) at most; tests, golden files, docs and examples don't count. Larger steps are split beforehand (<code>S38b1</code>, <code>S38b2</code> …).</li>
             <li><strong>Runnable after every PR</strong> – nothing “half done” is enabled; every step says how to try it.</li>
-            <li><strong>Docs in the same PR:</strong> concept, roadmap (step marked ✅), ADRs, README, <code>docs/dev/</code>.</li>
+            <li><strong>Docs in the same PR:</strong> concept, ADRs, README, <code>docs/dev/</code>; for changes users can see, an entry in the <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a> under “Unveröffentlicht” (new, fixed, deprecated, breaking).</li>
+            <li><strong>Stability (ADR 0029):</strong> since <code>v1.0.0</code>, only additive changes to the commitments – file formats, expressions, CLI with exit codes and <code>--json</code>, plugin protocol, HTTP triggers, public API endpoints. Renaming or removing only via deprecation until the next major version; the PR template asks about it.</li>
             <li><strong>An ADR is needed</strong> for a new file type, changed execution semantics, a new runtime dependency, a new network or security boundary, and naming or language rules – agreed with the maintainer first.</li>
             <li><strong>Commit messages and PR titles in German</strong> in the format <code>&lt;kind or step&gt;: &lt;content&gt;</code>, e.g. <code>S38c: …</code> or <code>Fix: …</code>.</li>
             <li><strong>Don't:</strong> skip or weaken tests, overwrite golden files without review, put secrets in code, tests or logs, change release or CI workflows without being asked.</li>
@@ -305,7 +315,7 @@ bin/runnel serve examples/hello   # editor at http://127.0.0.1:7300</code></pre>
           <h2 id="further">Further reading</h2>
           <ul class="link-list">
             <li><a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md">Concept and architecture</a> (German)</li>
-            <li><a href="https://github.com/runnelhq/runnel/blob/main/docs/ROADMAP.md">Roadmap</a> (German)</li>
+            <li><a href="https://github.com/runnelhq/runnel/issues">Issues and milestones</a> (open steps) · <a href="https://github.com/runnelhq/runnel/blob/main/docs/ROADMAP.md">roadmap</a> (archive up to 1.0, German)</li>
             <li><a href="https://github.com/runnelhq/runnel/blob/main/docs/TESTPLAN.md">Test plan and known limitations</a> (German)</li>
             <li><a href="https://github.com/runnelhq/runnel/tree/main/docs/adr">Architecture decision records</a> (German)</li>
             <li><a href="https://github.com/runnelhq/runnel/issues">Report a bug</a> – with <code>runnel version</code>, Windows version, workflow (without secrets) and full output. Please report security vulnerabilities not as an issue but as described in <a href="https://github.com/runnelhq/runnel/blob/main/SECURITY.md">SECURITY.md</a>.</li>

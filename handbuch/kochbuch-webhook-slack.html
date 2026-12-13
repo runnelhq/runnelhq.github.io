@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>webhook-slack/webhook-slack.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-slack</code> that checks the signature and its time. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-slack/webhook-slack.workflow.yaml</code> – the workflow the trigger starts: it answers the check request with the challenge, otherwise <code>200</code> at once, and then logs the event.</li></ul>
           <div class="code">
-  <div class="code-head"><span>webhook-slack/webhook-slack.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-353"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-353"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
+  <div class="code-head"><span>webhook-slack/webhook-slack.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-355"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-355"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
 <span class="tok-c"># and sends X-Slack-Signature: v0=&lt;hex&gt; and X-Slack-Request-Timestamp. Requests older than</span>
 <span class="tok-c"># maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
 <span class="tok-c"># response: run, because Slack expects the challenge back when the URL is set up.</span>
@@ -129,8 +129,8 @@
         <span class="tok-t">header</span>: X-Slack-Request-Timestamp</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>webhook-slack/webhook-slack.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-354"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-354"><code class="lang-yaml"><span class="tok-c"># Started by webhook-slack/webhook-slack.trigger.yaml. When the Request URL is set up, Slack sends</span>
+  <div class="code-head"><span>webhook-slack/webhook-slack.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-356"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-356"><code class="lang-yaml"><span class="tok-c"># Started by webhook-slack/webhook-slack.trigger.yaml. When the Request URL is set up, Slack sends</span>
 <span class="tok-c"># type url_verification and expects the challenge back; otherwise it gets 200 at once</span>
 <span class="tok-c"># and the workflow goes on with the event (event.type, e.g. app_mention).</span>
 <span class="tok-t">kind</span>: Workflow
@@ -163,8 +163,8 @@
           <h2 id="try-it">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-355"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-355"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret   <span class="tok-c"># the value you set as secret</span>
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-357"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-357"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret   <span class="tok-c"># the value you set as secret</span>
 body='{<span class="tok-s">"type"</span>: <span class="tok-s">"event_callback"</span>, <span class="tok-s">"event"</span>: {<span class="tok-s">"type"</span>: <span class="tok-s">"app_mention"</span>, <span class="tok-s">"user"</span>: <span class="tok-s">"U123"</span>, <span class="tok-s">"channel"</span>: <span class="tok-s">"C456"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"import status?"</span>}}'
 t=$(date +%s)
 sig=$(printf '%s' <span class="tok-s">"v0:$t:$body"</span> | openssl dgst -sha256 -hmac <span class="tok-s">"$SLACK_SIGNING_SECRET"</span> | sed 's/^.* //')
@@ -187,8 +187,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>webhook-slack/webhook-slack.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-slack</code> that checks the signature and its time. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-slack/webhook-slack.workflow.yaml</code> – the workflow the trigger starts: it answers the check request with the challenge, otherwise <code>200</code> at once, and then logs the event.</li></ul>
           <div class="code">
-  <div class="code-head"><span>webhook-slack/webhook-slack.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-356"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-356"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
+  <div class="code-head"><span>webhook-slack/webhook-slack.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-358"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-358"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
 <span class="tok-c"># and sends X-Slack-Signature: v0=&lt;hex&gt; and X-Slack-Request-Timestamp. Requests older than</span>
 <span class="tok-c"># maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
 <span class="tok-c"># response: run, because Slack expects the challenge back when the URL is set up.</span>
@@ -214,8 +214,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
         <span class="tok-t">header</span>: X-Slack-Request-Timestamp</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>webhook-slack/webhook-slack.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-357"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-357"><code class="lang-yaml"><span class="tok-c"># Started by webhook-slack/webhook-slack.trigger.yaml. When the Request URL is set up, Slack sends</span>
+  <div class="code-head"><span>webhook-slack/webhook-slack.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-359"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-359"><code class="lang-yaml"><span class="tok-c"># Started by webhook-slack/webhook-slack.trigger.yaml. When the Request URL is set up, Slack sends</span>
 <span class="tok-c"># type url_verification and expects the challenge back; otherwise it gets 200 at once</span>
 <span class="tok-c"># and the workflow goes on with the event (event.type, e.g. app_mention).</span>
 <span class="tok-t">kind</span>: Workflow
@@ -248,8 +248,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <h2 id="try-it-en">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">
-  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-358"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-358"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret   <span class="tok-c"># the value you set as secret</span>
+  <div class="code-head"><span>Bash</span><button class="copy-btn" type="button" data-copy-from="code-360"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-360"><code class="lang-bash">export SLACK_SIGNING_SECRET=example-signing-secret   <span class="tok-c"># the value you set as secret</span>
 body='{<span class="tok-s">"type"</span>: <span class="tok-s">"event_callback"</span>, <span class="tok-s">"event"</span>: {<span class="tok-s">"type"</span>: <span class="tok-s">"app_mention"</span>, <span class="tok-s">"user"</span>: <span class="tok-s">"U123"</span>, <span class="tok-s">"channel"</span>: <span class="tok-s">"C456"</span>, <span class="tok-s">"text"</span>: <span class="tok-s">"import status?"</span>}}'
 t=$(date +%s)
 sig=$(printf '%s' <span class="tok-s">"v0:$t:$body"</span> | openssl dgst -sha256 -hmac <span class="tok-s">"$SLACK_SIGNING_SECRET"</span> | sed 's/^.* //')

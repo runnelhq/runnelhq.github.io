@@ -168,7 +168,7 @@
 
           <h2 id="doku">8. Dokumentation und Beispiel im selben PR</h2>
           <ul>
-            <li>Bausteinliste im <a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md#12-mitgelieferte-bausteine-zielumfang">Konzept, Kap. 12</a> bzw. den Roadmap-Schritt als erledigt markieren.</li>
+            <li>Bausteinliste im <a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md#12-mitgelieferte-bausteine-zielumfang">Konzept, Kap. 12</a> aktualisieren; der PR schließt das Issue des Schritts (<code>Closes #…</code>).</li>
             <li>Konfigurationsfelder über <code>doc</code>-Tags beschreiben – die Grundlage für Eigenschaftsdialog und Werkzeugbeschreibung; Besonderheiten zusätzlich im Kommentar der Definition.</li>
             <li>Bei Bedarf ein Beispiel-Workflow unter <code>examples/</code>, der in <code>internal/cli/validate_test.go</code> mitgeprüft wird. Ein neues Beispiel ändert die Anzahl geprüfter Dateien: Erwartung in <code>TestValidateExamples</code> anpassen, <code>go test ./internal/cli -update</code> ausführen und den Diff der Golden-Datei prüfen.</li>
           </ul>
@@ -350,7 +350,7 @@
 
           <h2 id="docs-en">8. Docs and example in the same PR</h2>
           <ul>
-            <li>Mark the component list in the <a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md#12-mitgelieferte-bausteine-zielumfang">concept, ch. 12</a> or the roadmap step as done.</li>
+            <li>Update the component list in the <a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md#12-mitgelieferte-bausteine-zielumfang">concept, ch. 12</a>; the PR closes the step's issue (<code>Closes #…</code>).</li>
             <li>Describe configuration fields with <code>doc</code> tags – the basis for the properties panel and tool descriptions; add special cases to the comment above the definition.</li>
             <li>If useful, add an example workflow under <code>examples/</code>; it is checked by <code>internal/cli/validate_test.go</code>. A new example changes the number of checked files: adjust the expectation in <code>TestValidateExamples</code>, run <code>go test ./internal/cli -update</code> and review the golden-file diff.</li>
           </ul>

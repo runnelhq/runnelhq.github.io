@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>error-handling/error-handling.workflow.yaml</code> – does its work in the step <code>work</code>; when it fails, the link <code>when: failure</code> leads to <code>clean-up</code>, and <code>failed</code> ends the run as failed. <code>settings.onError</code> names the error workflow. The parameter <code>FAIL</code> lets <code>work</code> fail.</li><li><code>error-handling/error-handling-on-error.workflow.yaml</code> – the error workflow: it gets the <code>FAILED_…</code> parameters and logs them as an error.</li></ul>
           <div class="code">
-  <div class="code-head"><span>error-handling/error-handling.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-273"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-273"><code class="lang-yaml"><span class="tok-c"># Two ways to handle errors:</span>
+  <div class="code-head"><span>error-handling/error-handling.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-275"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-275"><code class="lang-yaml"><span class="tok-c"># Two ways to handle errors:</span>
 <span class="tok-c"># - The failure link from "work" to "clean-up" handles the error inside the run, e.g. to</span>
 <span class="tok-c">#   remove half-written files; "failed" then ends the run as failed anyway.</span>
 <span class="tok-c"># - settings.onError names a workflow that Runnel starts after a failed run of this</span>
@@ -147,8 +147,8 @@
   - { <span class="tok-t">from</span>: clean-up, <span class="tok-t">to</span>: failed, <span class="tok-t">when</span>: always }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>error-handling/error-handling-on-error.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-274"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-274"><code class="lang-yaml"><span class="tok-c"># Error workflow: Runnel starts it after a run of error-handling/error-handling.workflow.yaml failed</span>
+  <div class="code-head"><span>error-handling/error-handling-on-error.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-276"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-276"><code class="lang-yaml"><span class="tok-c"># Error workflow: Runnel starts it after a run of error-handling/error-handling.workflow.yaml failed</span>
 <span class="tok-c"># (settings.onError there) and passes the FAILED_… parameters declared here, as text.</span>
 <span class="tok-c"># To use it for all workflows of the project, name it in project.yaml:</span>
 <span class="tok-c">#   settings:</span>
@@ -186,8 +186,8 @@
           <h2 id="try-it">Try it</h2>
           <p>In the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-275"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-275"><code class="lang-bash">runnel run error-handling/error-handling.workflow.yaml
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-277"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-277"><code class="lang-bash">runnel run error-handling/error-handling.workflow.yaml
 runnel run --param FAIL=true error-handling/error-handling.workflow.yaml</code></pre>
 </div>
           <p>The first run succeeds. The second logs <code>Cleaning up after: The work failed</code>, fails, and then starts the error workflow, which logs <code>error-handling/error-handling.workflow.yaml failed in work (run …, cli): The work failed</code>.</p>
@@ -206,8 +206,8 @@ runnel run --param FAIL=true error-handling/error-handling.workflow.yaml</code><
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>error-handling/error-handling.workflow.yaml</code> – does its work in the step <code>work</code>; when it fails, the link <code>when: failure</code> leads to <code>clean-up</code>, and <code>failed</code> ends the run as failed. <code>settings.onError</code> names the error workflow. The parameter <code>FAIL</code> lets <code>work</code> fail.</li><li><code>error-handling/error-handling-on-error.workflow.yaml</code> – the error workflow: it gets the <code>FAILED_…</code> parameters and logs them as an error.</li></ul>
           <div class="code">
-  <div class="code-head"><span>error-handling/error-handling.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-276"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-276"><code class="lang-yaml"><span class="tok-c"># Two ways to handle errors:</span>
+  <div class="code-head"><span>error-handling/error-handling.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-278"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-278"><code class="lang-yaml"><span class="tok-c"># Two ways to handle errors:</span>
 <span class="tok-c"># - The failure link from "work" to "clean-up" handles the error inside the run, e.g. to</span>
 <span class="tok-c">#   remove half-written files; "failed" then ends the run as failed anyway.</span>
 <span class="tok-c"># - settings.onError names a workflow that Runnel starts after a failed run of this</span>
@@ -251,8 +251,8 @@ runnel run --param FAIL=true error-handling/error-handling.workflow.yaml</code><
   - { <span class="tok-t">from</span>: clean-up, <span class="tok-t">to</span>: failed, <span class="tok-t">when</span>: always }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>error-handling/error-handling-on-error.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-277"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-277"><code class="lang-yaml"><span class="tok-c"># Error workflow: Runnel starts it after a run of error-handling/error-handling.workflow.yaml failed</span>
+  <div class="code-head"><span>error-handling/error-handling-on-error.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-279"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-279"><code class="lang-yaml"><span class="tok-c"># Error workflow: Runnel starts it after a run of error-handling/error-handling.workflow.yaml failed</span>
 <span class="tok-c"># (settings.onError there) and passes the FAILED_… parameters declared here, as text.</span>
 <span class="tok-c"># To use it for all workflows of the project, name it in project.yaml:</span>
 <span class="tok-c">#   settings:</span>
@@ -290,8 +290,8 @@ runnel run --param FAIL=true error-handling/error-handling.workflow.yaml</code><
           <h2 id="try-it-en">Try it</h2>
           <p>In the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-278"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-278"><code class="lang-bash">runnel run error-handling/error-handling.workflow.yaml
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-280"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-280"><code class="lang-bash">runnel run error-handling/error-handling.workflow.yaml
 runnel run --param FAIL=true error-handling/error-handling.workflow.yaml</code></pre>
 </div>
           <p>The first run succeeds. The second logs <code>Cleaning up after: The work failed</code>, fails, and then starts the error workflow, which logs <code>error-handling/error-handling.workflow.yaml failed in work (run …, cli): The work failed</code>.</p>

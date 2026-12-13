@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>lexware/lexware.connection.yaml</code> – an <code>http</code> connection to the API with the key as bearer.</li><li><code>lexware/lexware-contacts.workflow.yaml</code> – reads all contacts page by page and logs how many there are; their number is the output <code>COUNT</code>.</li></ul>
           <div class="code">
-  <div class="code-head"><span>lexware/lexware.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-295"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-295"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>lexware/lexware.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-297"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-297"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Lexware Office public API with an API key
 <span class="tok-t">type</span>: http
@@ -115,8 +115,8 @@
     <span class="tok-t">Accept</span>: application/json</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>lexware/lexware-contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-296"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-296"><code class="lang-yaml"><span class="tok-c"># Reads all contacts page by page (page from 0, up to 250 per page; the list is in</span>
+  <div class="code-head"><span>lexware/lexware-contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-298"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-298"><code class="lang-yaml"><span class="tok-c"># Reads all contacts page by page (page from 0, up to 250 per page; the list is in</span>
 <span class="tok-c"># "content"). The API allows about 2 requests per second: Runnel waits when it</span>
 <span class="tok-c"># answers 429 with Retry-After, retry repeats the whole request otherwise.</span>
 <span class="tok-c">#   runnel run lexware/lexware-contacts.workflow.yaml</span>
@@ -157,8 +157,8 @@
           <h2 id="try-it">Try it</h2>
           <p>Run the workflow in the editor, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-297"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-297"><code class="lang-bash">runnel run lexware/lexware-contacts.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-299"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-299"><code class="lang-bash">runnel run lexware/lexware-contacts.workflow.yaml</code></pre>
 </div>
           <h2 id="adapt-it">Adapt it</h2>
           <ul><li>Contacts are in <code>content</code> per page; pages count from <code>0</code>, up to 250 entries per page.</li><li>The API allows about 2 requests per second and answers <code>429</code> above that. If it sends <code>Retry-After</code>, Runnel waits; otherwise <code>retry</code> repeats the request with growing delays.</li><li>Other lists follow the same pattern, e.g. vouchers via <code>voucherlist</code>.</li><li>Host, paging and rate limit come from several matching sources; please check them in the official documentation (developers.lexware.io) before use.</li></ul>
@@ -175,8 +175,8 @@
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>lexware/lexware.connection.yaml</code> – an <code>http</code> connection to the API with the key as bearer.</li><li><code>lexware/lexware-contacts.workflow.yaml</code> – reads all contacts page by page and logs how many there are; their number is the output <code>COUNT</code>.</li></ul>
           <div class="code">
-  <div class="code-head"><span>lexware/lexware.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-298"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-298"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>lexware/lexware.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-300"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-300"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Lexware Office public API with an API key
 <span class="tok-t">type</span>: http
@@ -188,8 +188,8 @@
     <span class="tok-t">Accept</span>: application/json</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>lexware/lexware-contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-299"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-299"><code class="lang-yaml"><span class="tok-c"># Reads all contacts page by page (page from 0, up to 250 per page; the list is in</span>
+  <div class="code-head"><span>lexware/lexware-contacts.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-301"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-301"><code class="lang-yaml"><span class="tok-c"># Reads all contacts page by page (page from 0, up to 250 per page; the list is in</span>
 <span class="tok-c"># "content"). The API allows about 2 requests per second: Runnel waits when it</span>
 <span class="tok-c"># answers 429 with Retry-After, retry repeats the whole request otherwise.</span>
 <span class="tok-c">#   runnel run lexware/lexware-contacts.workflow.yaml</span>
@@ -230,8 +230,8 @@
           <h2 id="try-it-en">Try it</h2>
           <p>Run the workflow in the editor, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-300"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-300"><code class="lang-bash">runnel run lexware/lexware-contacts.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-302"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-302"><code class="lang-bash">runnel run lexware/lexware-contacts.workflow.yaml</code></pre>
 </div>
           <h2 id="adapt-it-en">Adapt it</h2>
           <ul><li>Contacts are in <code>content</code> per page; pages count from <code>0</code>, up to 250 entries per page.</li><li>The API allows about 2 requests per second and answers <code>429</code> above that. If it sends <code>Retry-After</code>, Runnel waits; otherwise <code>retry</code> repeats the request with growing delays.</li><li>Other lists follow the same pattern, e.g. vouchers via <code>voucherlist</code>.</li><li>Host, paging and rate limit come from several matching sources; please check them in the official documentation (developers.lexware.io) before use.</li></ul>

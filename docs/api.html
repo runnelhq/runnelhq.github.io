@@ -151,7 +151,7 @@ runnel serve --port 0 .          <span class="tok-c"># freier Port; die Ausgabe 
               <tr><td>GET</td><td><code>/runs/{id}/steps</code>, <code>/runs/{id}/steps/{action}</code></td><td>intern</td><td>Daten je Schritt des zuletzt im Editor gestarteten Workflow-Laufs: Input (Secrets nur als Referenz), aufgelöste Connection, Output oder Fehler, Versuche; <code>?run=</code> und <code>?entry=</code> für Wiederholungen und Einträge von <code>forEach</code>. Nur im Speicher, bis 1 MB je Schritt und 20 MB je Lauf (darüber gekürzt, mit <code>truncated</code>); <code>404</code> für andere Läufe; <code>startedBy</code> nennt den Link, der einen Join gestartet hat</td></tr>
               <tr><td>GET</td><td><code>/runs/{id}/links</code></td><td>intern</td><td>Ergebnis jedes Links im letzten Lauf aus dem Editor: gefolgt, nicht gefolgt oder nicht ausgewertet, bei <code>when</code> mit den Werten der Teile</td></tr>
               <tr><td>GET</td><td><code>/events</code></td><td>intern</td><td>Live-Ereignisse als Server-Sent Events</td></tr>
-              <tr><td>GET</td><td><code>/triggers</code></td><td>intern</td><td>Trigger des Projekts mit Name, Ziel (<code>workflow</code> bzw. <code>pipeline</code> als Name, <code>target</code> als aufgelöster Pfad), Zeitplan, nächstem Zeitpunkt und letztem Ergebnis</td></tr>
+              <tr><td>GET</td><td><code>/triggers</code></td><td>intern</td><td>Trigger des Projekts mit Name, Ziel (<code>workflow</code> bzw. <code>pipeline</code> als Name, <code>target</code> als aufgelöster Pfad), Zeitplan, nächstem Zeitpunkt und letztem Ergebnis; <code>"off": true</code> bei <code>--no-triggers</code>; mit <code>--environment</code> das <code>environment</code> des Servers und bei Triggern anderer Environments <code>inactive</code> mit Grund</td></tr>
               <tr><td>GET · POST</td><td><code>/plugins</code>, <code>/plugins/{name}/trust</code>, <code>…/untrust</code>, <code>…/reload</code></td><td>intern</td><td>Plugins mit Stand, Typen und Verwendung; freigeben, Freigabe zurücknehmen, neu starten</td></tr>
             </tbody>
           </table></div>
@@ -215,10 +215,27 @@ curl <span class="tok-s">"http://127.0.0.1:7300/api/v1/runs?status=failed&amp;pa
           <p><code>status</code> ist <code>running</code>, <code>succeeded</code>, <code>failed</code> oder <code>cancelled</code>; <code>trigger</code> nennt, was den Lauf gestartet hat (<code>cron:&lt;name&gt;</code>, <code>interval:…</code>, <code>file:…</code>, <code>http:…</code>). <code>trigger</code> ist zusätzlich <code>cli</code> für <code>runnel run</code> und <code>editor</code> für Läufe aus dem Editor oder mit <code>POST /runs</code>. <code>GET /runs/{id}</code> ergänzt den Status je Action und das Log (höchstens 5.000 Zeilen).</p>
           <p><strong>Run-Historie:</strong> <code>GET /runs</code> liefert laufende und kürzlich beendete Läufe aus dem Speicher und alle älteren aus der <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0026-run-historie.md">Run-Historie</a> (SQLite-Datei je Projekt im Datenordner), neueste zuerst. Filter: <code>status</code>, <code>path</code>, <code>trigger</code>; Seiten mit <code>before=&lt;lauf-id&gt;</code> und <code>limit</code> (Standard 200, höchstens 1.000, sonst <code>400</code>). <code>GET /projects/current</code> nennt unter <code>history</code> die Aufbewahrung (<code>keepDays</code>, <code>maxRuns</code>).</p>
 
+          <h3 id="run-json">Ergebnis von <code>runnel run --json</code></h3>
+          <p><code>runnel run --json</code> schreibt nach dem Lauf – und nach einem Fehler-Workflow – <strong>ein</strong> JSON-Objekt auf stdout, im Format von <code>GET /runs/{id}</code> (Run mit <code>actions</code> und <code>log</code>); das Log geht auf stderr. Outputs sind wie im Lauf maskiert; sind Outputs und Parameter zusammen größer als 1 MiB, entfallen sie wie in der Historie, und <code>error</code> nennt das. Der Exit-Code bleibt (<code>0</code>, <code>1</code>, <code>2</code>, <code>130</code>). Konnte der Lauf nicht starten (Exit-Code <code>2</code>), lautet das Objekt:</p>
+<div class="code">
+  <div class="code-head"><span>runnel run --json (nicht gestartet)</span><button class="copy-btn" type="button" data-copy-from="code-28"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-28"><code class="lang-bash">{
+  <span class="tok-s">"path"</span>: <span class="tok-s">"workflows/import.workflow.yaml"</span>,
+  <span class="tok-s">"kind"</span>: <span class="tok-s">"workflow"</span>,
+  <span class="tok-s">"status"</span>: <span class="tok-s">"notStarted"</span>,
+  <span class="tok-s">"error"</span>: <span class="tok-s">"the file has 1 error(s)"</span>,
+  <span class="tok-s">"problems"</span>: [
+    { <span class="tok-s">"file"</span>: <span class="tok-s">"workflows/import.workflow.yaml"</span>, <span class="tok-s">"line"</span>: 17, <span class="tok-s">"column"</span>: 27, <span class="tok-s">"path"</span>: <span class="tok-s">"$.links[1].to"</span>, <span class="tok-s">"severity"</span>: <span class="tok-s">"error"</span>,
+      <span class="tok-s">"message"</span>: <span class="tok-s">"link #2 (download → imprt): unknown action \"imprt\" (did you mean \"import\"?)"</span> }
+  ]
+}</code></pre>
+</div>
+          <p><code>problems</code> (Format wie <code>/validate</code>) gibt es nur bei Fehlern in Dateien. Beide Formate sind Zusagen nach ADR 0029; neue Felder können dazukommen.</p>
+
           <h2 id="zustand">Zustand (<code>/health</code>)</h2>
 <div class="code">
-  <div class="code-head"><span>GET /api/v1/health (gekürzt)</span><button class="copy-btn" type="button" data-copy-from="code-28"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-28"><code class="lang-bash">{
+  <div class="code-head"><span>GET /api/v1/health (gekürzt)</span><button class="copy-btn" type="button" data-copy-from="code-29"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-29"><code class="lang-bash">{
   <span class="tok-s">"status"</span>: <span class="tok-s">"ok"</span>,
   <span class="tok-s">"version"</span>: <span class="tok-s">"v1.2.3"</span>,
   <span class="tok-s">"uptimeSeconds"</span>: 1,
@@ -239,6 +256,8 @@ curl <span class="tok-s">"http://127.0.0.1:7300/api/v1/runs?status=failed&amp;pa
 </div>
           <p><code>status</code> ist <code>ok</code> oder <code>degraded</code> (<code>200</code>) bzw. <code>fail</code> (<code>503</code>), <code>checks</code> nennt je Prüfung den Grund. Alles kommt aus dem Speicher, ohne Abfrage der Datenbank. Der Endpunkt ist nur lokal erreichbar wie die übrige API, ohne Token, und nicht am Listener der HTTP-Trigger. <code>runnel health</code> zeigt dasselbe lesbar und mit Exit-Code – siehe <a href="../handbuch/betrieb.html#zustand">Betrieb</a>.</p>
           <p><strong>Ohne Projekt:</strong> Findet <code>runnel serve</code> keine <code>project.yaml</code>, startet der Server trotzdem. Bis ein Projekt angelegt ist, antworten nur <code>/version</code>, <code>/health</code> (<code>degraded</code>), <code>/project</code> und der Editor; alle übrigen Endpunkte antworten <code>409</code> mit <code>{"code": "no_project"}</code>.</p>
+          <p><strong>Environment und Trigger aus:</strong> Läuft der Server mit <code>--environment</code>, nennt <code>/health</code> es in <code>scheduler.environment</code> und die Zahl der Trigger anderer Environments in <code>scheduler.inactive</code> (Meldung z. B. <code>running, 2 of 3 triggers active (environment prod, 1 for other environments)</code>). Bei <code>runnel serve --no-triggers</code> ist <code>scheduler.off</code> <code>true</code>, der Status bleibt <code>ok</code>, und die Prüfung <code>listener</code> entfällt.</p>
+          <p><strong>Windows-Dienst ohne Editor:</strong> Der Dienst bietet nur <code>/api/v1/version</code>, <code>/api/v1/health</code>, <code>/api/v1/metrics</code> und <code>/metrics</code>; alle übrigen Pfade, auch der Editor unter <code>/</code>, antworten <code>404</code> mit <code>{"code": "editor_off"}</code>. Ein Browser (<code>GET</code> auf <code>/</code> mit <code>text/html</code>) bekommt stattdessen eine Seite mit den Befehlen zum Bearbeiten (<code>runnel serve --no-triggers --port …</code>) und zum Einschalten des Editors. <code>runnel service install --editor</code> schaltet den Editor im Dienst ein.</p>
 
           <h2 id="events">Live-Ereignisse (<code>/events</code>)</h2>
           <div class="code">
@@ -267,8 +286,8 @@ data: {<span class="tok-s">"seq"</span>:7,<span class="tok-s">"kind"</span>:<spa
           <h2 id="plugins">Plugins</h2>
           <p>Für die Plugin-Verwaltung im Editor; dieselben Freigaben wie <code>runnel plugins trust</code> (<a href="plugins.html">Plugins entwickeln</a>).</p>
 <div class="code">
-  <div class="code-head"><span>GET /api/v1/plugins (gekürzt)</span><button class="copy-btn" type="button" data-copy-from="code-29"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-29"><code class="lang-bash">{ <span class="tok-s">"plugins"</span>: [ {
+  <div class="code-head"><span>GET /api/v1/plugins (gekürzt)</span><button class="copy-btn" type="button" data-copy-from="code-30"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-30"><code class="lang-bash">{ <span class="tok-s">"plugins"</span>: [ {
     <span class="tok-s">"name"</span>: <span class="tok-s">"iban"</span>, <span class="tok-s">"version"</span>: <span class="tok-s">"1.0.0"</span>, <span class="tok-s">"namespace"</span>: <span class="tok-s">"iban"</span>,
     <span class="tok-s">"folder"</span>: <span class="tok-s">"plugins/iban"</span>, <span class="tok-s">"program"</span>: <span class="tok-s">"bin/iban.exe"</span>, <span class="tok-s">"hash"</span>: <span class="tok-s">"8b0d5e…41d2"</span>,
     <span class="tok-s">"state"</span>: <span class="tok-s">"trusted"</span>,
@@ -305,8 +324,8 @@ data: {<span class="tok-s">"seq"</span>:7,<span class="tok-s">"kind"</span>:<spa
           <p class="docs-lead">The API of <code>runnel serve</code> is the editor's only interface to the server – and just as usable from scripts. Outside <code>/api/v1</code> the server delivers the embedded <a href="editor.html">editor</a>.</p>
           <p class="docs-source">Source (German): <a href="https://github.com/runnelhq/runnel/blob/main/docs/dev/API.md"><code>docs/dev/API.md</code></a> – with every field and the endpoints for editing, copying, field detection and data preview. Background: <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0016-live-events-sse.md">ADR 0016</a> (live events), <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0018-http-trigger.md">ADR 0018</a> (HTTP triggers).</p>
 <div class="code">
-  <div class="code-head"><span>Start the server</span><button class="copy-btn" type="button" data-copy-from="code-30"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-30"><code class="lang-bash">runnel serve examples/hello     <span class="tok-c"># project in the folder or above, port 7300</span>
+  <div class="code-head"><span>Start the server</span><button class="copy-btn" type="button" data-copy-from="code-31"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-31"><code class="lang-bash">runnel serve examples/hello     <span class="tok-c"># project in the folder or above, port 7300</span>
 runnel serve --port 0 .          <span class="tok-c"># free port; the output names the address</span></code></pre>
 </div>
 
@@ -358,7 +377,7 @@ runnel serve --port 0 .          <span class="tok-c"># free port; the output nam
               <tr><td>GET</td><td><code>/runs/{id}/steps</code>, <code>/runs/{id}/steps/{action}</code></td><td>internal</td><td>Data per step of the workflow run last started from the editor: input (secrets only as reference), resolved connection, output or error, attempts; <code>?run=</code> and <code>?entry=</code> for repeats and <code>forEach</code> entries. In memory only, up to 1 MB per step and 20 MB per run (truncated beyond, with <code>truncated</code>); <code>404</code> for other runs; <code>startedBy</code> names the link that started a join</td></tr>
               <tr><td>GET</td><td><code>/runs/{id}/links</code></td><td>internal</td><td>Result of every link in the editor's last run: followed, not followed or not evaluated, with the values of the parts for <code>when</code></td></tr>
               <tr><td>GET</td><td><code>/events</code></td><td>internal</td><td>Live events as server-sent events</td></tr>
-              <tr><td>GET</td><td><code>/triggers</code></td><td>internal</td><td>Project triggers with name, target (<code>workflow</code> or <code>pipeline</code> as a name, <code>target</code> as the resolved path), schedule, next time and last result</td></tr>
+              <tr><td>GET</td><td><code>/triggers</code></td><td>internal</td><td>Project triggers with name, target (<code>workflow</code> or <code>pipeline</code> as a name, <code>target</code> as the resolved path), schedule, next time and last result; <code>"off": true</code> with <code>--no-triggers</code>; with <code>--environment</code> the server's <code>environment</code> and, for triggers of other environments, <code>inactive</code> with the reason</td></tr>
               <tr><td>GET · POST</td><td><code>/plugins</code>, <code>/plugins/{name}/trust</code>, <code>…/untrust</code>, <code>…/reload</code></td><td>internal</td><td>Plugins with state, types and usage; trust, withdraw approval, restart</td></tr>
             </tbody>
           </table></div>
@@ -422,10 +441,27 @@ curl <span class="tok-s">"http://127.0.0.1:7300/api/v1/runs?status=failed&amp;pa
           <p><code>status</code> is <code>running</code>, <code>succeeded</code>, <code>failed</code> or <code>cancelled</code>; <code>trigger</code> names what started the run (<code>cron:&lt;name&gt;</code>, <code>interval:…</code>, <code>file:…</code>, <code>http:…</code>). <code>trigger</code> can also be <code>cli</code> for <code>runnel run</code> and <code>editor</code> for runs from the editor or via <code>POST /runs</code>. <code>GET /runs/{id}</code> adds the status per action and the log (at most 5,000 lines).</p>
           <p><strong>Run history:</strong> <code>GET /runs</code> returns running and recently finished runs from memory and all older ones from the <a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0026-run-historie.md">run history</a> (one SQLite file per project in the data folder), newest first. Filters: <code>status</code>, <code>path</code>, <code>trigger</code>; pages with <code>before=&lt;run id&gt;</code> and <code>limit</code> (default 200, at most 1,000, else <code>400</code>). <code>GET /projects/current</code> names the retention under <code>history</code> (<code>keepDays</code>, <code>maxRuns</code>).</p>
 
+          <h3 id="run-json-en">Result of <code>runnel run --json</code></h3>
+          <p><code>runnel run --json</code> writes <strong>one</strong> JSON object to stdout after the run – and after an error workflow – in the format of <code>GET /runs/{id}</code> (run with <code>actions</code> and <code>log</code>); the log goes to stderr. Outputs are masked as in the run; if outputs and parameters together exceed 1 MiB, they are left out as in the history, and <code>error</code> says so. The exit code stays (<code>0</code>, <code>1</code>, <code>2</code>, <code>130</code>). If the run could not start (exit code <code>2</code>), the object is:</p>
+<div class="code">
+  <div class="code-head"><span>runnel run --json (not started)</span><button class="copy-btn" type="button" data-copy-from="code-32"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-32"><code class="lang-bash">{
+  <span class="tok-s">"path"</span>: <span class="tok-s">"workflows/import.workflow.yaml"</span>,
+  <span class="tok-s">"kind"</span>: <span class="tok-s">"workflow"</span>,
+  <span class="tok-s">"status"</span>: <span class="tok-s">"notStarted"</span>,
+  <span class="tok-s">"error"</span>: <span class="tok-s">"the file has 1 error(s)"</span>,
+  <span class="tok-s">"problems"</span>: [
+    { <span class="tok-s">"file"</span>: <span class="tok-s">"workflows/import.workflow.yaml"</span>, <span class="tok-s">"line"</span>: 17, <span class="tok-s">"column"</span>: 27, <span class="tok-s">"path"</span>: <span class="tok-s">"$.links[1].to"</span>, <span class="tok-s">"severity"</span>: <span class="tok-s">"error"</span>,
+      <span class="tok-s">"message"</span>: <span class="tok-s">"link #2 (download → imprt): unknown action \"imprt\" (did you mean \"import\"?)"</span> }
+  ]
+}</code></pre>
+</div>
+          <p><code>problems</code> (format as in <code>/validate</code>) only exists for errors in files. Both formats are commitments under ADR 0029; new fields may be added.</p>
+
           <h2 id="health">Health (<code>/health</code>)</h2>
 <div class="code">
-  <div class="code-head"><span>GET /api/v1/health (shortened)</span><button class="copy-btn" type="button" data-copy-from="code-31"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-31"><code class="lang-bash">{
+  <div class="code-head"><span>GET /api/v1/health (shortened)</span><button class="copy-btn" type="button" data-copy-from="code-33"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-33"><code class="lang-bash">{
   <span class="tok-s">"status"</span>: <span class="tok-s">"ok"</span>,
   <span class="tok-s">"version"</span>: <span class="tok-s">"v1.2.3"</span>,
   <span class="tok-s">"uptimeSeconds"</span>: 1,
@@ -446,6 +482,8 @@ curl <span class="tok-s">"http://127.0.0.1:7300/api/v1/runs?status=failed&amp;pa
 </div>
           <p><code>status</code> is <code>ok</code> or <code>degraded</code> (<code>200</code>) or <code>fail</code> (<code>503</code>); <code>checks</code> gives the reason per check. Everything comes from memory, without database queries. The endpoint is local only like the rest of the API, without a token, and not on the HTTP trigger listener. <code>runnel health</code> shows the same in readable form with an exit code – see <a href="../handbuch/betrieb.html#health">Operation</a>.</p>
           <p><strong>Without a project:</strong> if <code>runnel serve</code> finds no <code>project.yaml</code>, the server starts anyway. Until a project is created, only <code>/version</code>, <code>/health</code> (<code>degraded</code>), <code>/project</code> and the editor answer; all other endpoints answer <code>409</code> with <code>{"code": "no_project"}</code>.</p>
+          <p><strong>Environment and triggers off:</strong> if the server runs with <code>--environment</code>, <code>/health</code> names it in <code>scheduler.environment</code> and the number of triggers of other environments in <code>scheduler.inactive</code> (message e.g. <code>running, 2 of 3 triggers active (environment prod, 1 for other environments)</code>). With <code>runnel serve --no-triggers</code>, <code>scheduler.off</code> is <code>true</code>, the status stays <code>ok</code>, and the <code>listener</code> check is left out.</p>
+          <p><strong>Windows service without editor:</strong> the service offers only <code>/api/v1/version</code>, <code>/api/v1/health</code>, <code>/api/v1/metrics</code> and <code>/metrics</code>; all other paths, including the editor at <code>/</code>, answer <code>404</code> with <code>{"code": "editor_off"}</code>. A browser (<code>GET</code> on <code>/</code> with <code>text/html</code>) gets a page with the commands for editing (<code>runnel serve --no-triggers --port …</code>) and for switching the editor on instead. <code>runnel service install --editor</code> switches the editor on in the service.</p>
 
           <h2 id="events-en">Live events (<code>/events</code>)</h2>
           <div class="code">
@@ -474,8 +512,8 @@ data: {<span class="tok-s">"seq"</span>:7,<span class="tok-s">"kind"</span>:<spa
           <h2 id="plugins-en">Plugins</h2>
           <p>For plugin management in the editor; the same approvals as <code>runnel plugins trust</code> (<a href="plugins.html">Developing plugins</a>).</p>
 <div class="code">
-  <div class="code-head"><span>GET /api/v1/plugins (shortened)</span><button class="copy-btn" type="button" data-copy-from="code-32"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-32"><code class="lang-bash">{ <span class="tok-s">"plugins"</span>: [ {
+  <div class="code-head"><span>GET /api/v1/plugins (shortened)</span><button class="copy-btn" type="button" data-copy-from="code-34"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-34"><code class="lang-bash">{ <span class="tok-s">"plugins"</span>: [ {
     <span class="tok-s">"name"</span>: <span class="tok-s">"iban"</span>, <span class="tok-s">"version"</span>: <span class="tok-s">"1.0.0"</span>, <span class="tok-s">"namespace"</span>: <span class="tok-s">"iban"</span>,
     <span class="tok-s">"folder"</span>: <span class="tok-s">"plugins/iban"</span>, <span class="tok-s">"program"</span>: <span class="tok-s">"bin/iban.exe"</span>, <span class="tok-s">"hash"</span>: <span class="tok-s">"8b0d5e…41d2"</span>,
     <span class="tok-s">"state"</span>: <span class="tok-s">"trusted"</span>,
