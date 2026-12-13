@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>database-to-csv/database-to-csv.connection.yaml</code> – the database, an SQLite file <code>data/database-to-csv.db</code>.</li><li><code>database-to-csv/database-to-csv.pipeline.yaml</code> – reads the tables <code>customers</code> and <code>orders</code> and writes <code>out/database-to-csv/customers.csv</code> and <code>out/database-to-csv/orders.csv</code>.</li><li><code>database-to-csv/database-to-csv.workflow.yaml</code> – creates the folder <code>out/database-to-csv</code> and runs the pipeline; the outputs count the rows of each file.</li><li><code>database-to-csv/database-to-csv-sample.workflow.yaml</code> – creates both tables with a few rows, to try the export; not needed with a database of your own.</li></ul>
           <div class="code">
-  <div class="code-head"><span>database-to-csv/database-to-csv.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-263"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-263"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
+  <div class="code-head"><span>database-to-csv/database-to-csv.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-265"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-265"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
 <span class="tok-c"># change type and with (host, database, user, password: ${secret:NAME}).</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -113,8 +113,8 @@
   <span class="tok-t">path</span>: data/database-to-csv.db</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>database-to-csv/database-to-csv.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-264"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-264"><code class="lang-yaml"><span class="tok-c"># Exports two tables. Each output writes to out/database-to-csv/&lt;its id&gt;.csv: the path is the same</span>
+  <div class="code-head"><span>database-to-csv/database-to-csv.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-266"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-266"><code class="lang-yaml"><span class="tok-c"># Exports two tables. Each output writes to out/database-to-csv/&lt;its id&gt;.csv: the path is the same</span>
 <span class="tok-c"># in both, {{ transform.id }} gives the id of the output step. For another table copy a</span>
 <span class="tok-c"># pair of steps and give the output the name of the file as id.</span>
 <span class="tok-t">kind</span>: Pipeline
@@ -145,8 +145,8 @@
   - { <span class="tok-t">from</span>: read-orders, <span class="tok-t">to</span>: orders }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>database-to-csv/database-to-csv.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-265"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-265"><code class="lang-yaml"><span class="tok-c"># Creates the folder out/database-to-csv and exports the tables with the pipeline.</span>
+  <div class="code-head"><span>database-to-csv/database-to-csv.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-267"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-267"><code class="lang-yaml"><span class="tok-c"># Creates the folder out/database-to-csv and exports the tables with the pipeline.</span>
 <span class="tok-c">#   runnel run database-to-csv/database-to-csv.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -178,8 +178,8 @@
   - { <span class="tok-t">from</span>: export, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>database-to-csv/database-to-csv-sample.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-266"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-266"><code class="lang-yaml"><span class="tok-c"># Creates the tables customers and orders with a few rows to try the export; running it</span>
+  <div class="code-head"><span>database-to-csv/database-to-csv-sample.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-268"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-268"><code class="lang-yaml"><span class="tok-c"># Creates the tables customers and orders with a few rows to try the export; running it</span>
 <span class="tok-c"># again changes nothing. Not needed with a database of your own.</span>
 <span class="tok-c">#   runnel run database-to-csv/database-to-csv-sample.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -220,8 +220,8 @@
           <h2 id="try-it">Try it</h2>
           <p>Run the sample once, then the export, in the editor or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-267"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-267"><code class="lang-bash">runnel run database-to-csv/database-to-csv-sample.workflow.yaml
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-269"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-269"><code class="lang-bash">runnel run database-to-csv/database-to-csv-sample.workflow.yaml
 runnel run database-to-csv/database-to-csv.workflow.yaml</code></pre>
 </div>
           <p><code>out/database-to-csv/customers.csv</code> has 3 customers, <code>out/database-to-csv/orders.csv</code> 3 orders.</p>
@@ -240,8 +240,8 @@ runnel run database-to-csv/database-to-csv.workflow.yaml</code></pre>
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>database-to-csv/database-to-csv.connection.yaml</code> – the database, an SQLite file <code>data/database-to-csv.db</code>.</li><li><code>database-to-csv/database-to-csv.pipeline.yaml</code> – reads the tables <code>customers</code> and <code>orders</code> and writes <code>out/database-to-csv/customers.csv</code> and <code>out/database-to-csv/orders.csv</code>.</li><li><code>database-to-csv/database-to-csv.workflow.yaml</code> – creates the folder <code>out/database-to-csv</code> and runs the pipeline; the outputs count the rows of each file.</li><li><code>database-to-csv/database-to-csv-sample.workflow.yaml</code> – creates both tables with a few rows, to try the export; not needed with a database of your own.</li></ul>
           <div class="code">
-  <div class="code-head"><span>database-to-csv/database-to-csv.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-268"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-268"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
+  <div class="code-head"><span>database-to-csv/database-to-csv.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-270"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-270"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
 <span class="tok-c"># change type and with (host, database, user, password: ${secret:NAME}).</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -251,8 +251,8 @@ runnel run database-to-csv/database-to-csv.workflow.yaml</code></pre>
   <span class="tok-t">path</span>: data/database-to-csv.db</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>database-to-csv/database-to-csv.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-269"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-269"><code class="lang-yaml"><span class="tok-c"># Exports two tables. Each output writes to out/database-to-csv/&lt;its id&gt;.csv: the path is the same</span>
+  <div class="code-head"><span>database-to-csv/database-to-csv.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-271"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-271"><code class="lang-yaml"><span class="tok-c"># Exports two tables. Each output writes to out/database-to-csv/&lt;its id&gt;.csv: the path is the same</span>
 <span class="tok-c"># in both, {{ transform.id }} gives the id of the output step. For another table copy a</span>
 <span class="tok-c"># pair of steps and give the output the name of the file as id.</span>
 <span class="tok-t">kind</span>: Pipeline
@@ -283,8 +283,8 @@ runnel run database-to-csv/database-to-csv.workflow.yaml</code></pre>
   - { <span class="tok-t">from</span>: read-orders, <span class="tok-t">to</span>: orders }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>database-to-csv/database-to-csv.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-270"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-270"><code class="lang-yaml"><span class="tok-c"># Creates the folder out/database-to-csv and exports the tables with the pipeline.</span>
+  <div class="code-head"><span>database-to-csv/database-to-csv.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-272"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-272"><code class="lang-yaml"><span class="tok-c"># Creates the folder out/database-to-csv and exports the tables with the pipeline.</span>
 <span class="tok-c">#   runnel run database-to-csv/database-to-csv.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -316,8 +316,8 @@ runnel run database-to-csv/database-to-csv.workflow.yaml</code></pre>
   - { <span class="tok-t">from</span>: export, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>database-to-csv/database-to-csv-sample.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-271"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-271"><code class="lang-yaml"><span class="tok-c"># Creates the tables customers and orders with a few rows to try the export; running it</span>
+  <div class="code-head"><span>database-to-csv/database-to-csv-sample.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-273"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-273"><code class="lang-yaml"><span class="tok-c"># Creates the tables customers and orders with a few rows to try the export; running it</span>
 <span class="tok-c"># again changes nothing. Not needed with a database of your own.</span>
 <span class="tok-c">#   runnel run database-to-csv/database-to-csv-sample.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -358,8 +358,8 @@ runnel run database-to-csv/database-to-csv.workflow.yaml</code></pre>
           <h2 id="try-it-en">Try it</h2>
           <p>Run the sample once, then the export, in the editor or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-272"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-272"><code class="lang-bash">runnel run database-to-csv/database-to-csv-sample.workflow.yaml
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-274"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-274"><code class="lang-bash">runnel run database-to-csv/database-to-csv-sample.workflow.yaml
 runnel run database-to-csv/database-to-csv.workflow.yaml</code></pre>
 </div>
           <p><code>out/database-to-csv/customers.csv</code> has 3 customers, <code>out/database-to-csv/orders.csv</code> 3 orders.</p>

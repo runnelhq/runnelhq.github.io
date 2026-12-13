@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>open-meteo/open-meteo.connection.yaml</code> – an <code>http</code> connection to the API, without sign-in.</li><li><code>open-meteo/open-meteo.workflow.yaml</code> – reads the current weather for the place in the parameters <code>LAT</code>, <code>LON</code> and <code>PLACE</code> and logs it; the temperature is the output <code>TEMPERATURE</code>.</li></ul>
           <div class="code">
-  <div class="code-head"><span>open-meteo/open-meteo.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-307"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-307"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>open-meteo/open-meteo.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-309"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-309"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Open-Meteo weather API, free without sign-in for non-commercial use
 <span class="tok-t">type</span>: http
@@ -111,8 +111,8 @@
   <span class="tok-t">baseUrl</span>: ${OPEN_METEO_URL}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>open-meteo/open-meteo.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-308"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-308"><code class="lang-yaml"><span class="tok-c"># Reads the current temperature and wind speed for a place.</span>
+  <div class="code-head"><span>open-meteo/open-meteo.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-310"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-310"><code class="lang-yaml"><span class="tok-c"># Reads the current temperature and wind speed for a place.</span>
 <span class="tok-c">#   runnel run open-meteo/open-meteo.workflow.yaml</span>
 <span class="tok-c">#   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München open-meteo/open-meteo.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -159,8 +159,8 @@
           <h2 id="try-it">Try it</h2>
           <p>Run the workflow in the editor, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-309"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-309"><code class="lang-bash">runnel run open-meteo/open-meteo.workflow.yaml
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-311"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-311"><code class="lang-bash">runnel run open-meteo/open-meteo.workflow.yaml
 runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München open-meteo/open-meteo.workflow.yaml</code></pre>
 </div>
           <p>The log shows e.g. <code>Köln: 7.4 °C, wind 12.3 km/h</code>.</p>
@@ -179,8 +179,8 @@ runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München open-meteo
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>open-meteo/open-meteo.connection.yaml</code> – an <code>http</code> connection to the API, without sign-in.</li><li><code>open-meteo/open-meteo.workflow.yaml</code> – reads the current weather for the place in the parameters <code>LAT</code>, <code>LON</code> and <code>PLACE</code> and logs it; the temperature is the output <code>TEMPERATURE</code>.</li></ul>
           <div class="code">
-  <div class="code-head"><span>open-meteo/open-meteo.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-310"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-310"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>open-meteo/open-meteo.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-312"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-312"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Open-Meteo weather API, free without sign-in for non-commercial use
 <span class="tok-t">type</span>: http
@@ -188,8 +188,8 @@ runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München open-meteo
   <span class="tok-t">baseUrl</span>: ${OPEN_METEO_URL}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>open-meteo/open-meteo.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-311"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-311"><code class="lang-yaml"><span class="tok-c"># Reads the current temperature and wind speed for a place.</span>
+  <div class="code-head"><span>open-meteo/open-meteo.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-313"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-313"><code class="lang-yaml"><span class="tok-c"># Reads the current temperature and wind speed for a place.</span>
 <span class="tok-c">#   runnel run open-meteo/open-meteo.workflow.yaml</span>
 <span class="tok-c">#   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München open-meteo/open-meteo.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -236,8 +236,8 @@ runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München open-meteo
           <h2 id="try-it-en">Try it</h2>
           <p>Run the workflow in the editor, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-312"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-312"><code class="lang-bash">runnel run open-meteo/open-meteo.workflow.yaml
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-314"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-314"><code class="lang-bash">runnel run open-meteo/open-meteo.workflow.yaml
 runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München open-meteo/open-meteo.workflow.yaml</code></pre>
 </div>
           <p>The log shows e.g. <code>Köln: 7.4 °C, wind 12.3 km/h</code>.</p>

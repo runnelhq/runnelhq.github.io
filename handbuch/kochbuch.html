@@ -106,8 +106,8 @@
           <h2 id="connection">Die Connection <code>http</code></h2>
           <p>Eine Connection beschreibt eine API einmal für das ganze Projekt: Basisadresse, feste Header und Anmeldung. Workflows nennen sie mit <code>connection:</code> und geben nur noch den Pfad an.</p>
 <div class="code">
-  <div class="code-head"><span>connections/shop.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-365"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-365"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>connections/shop.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-367"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-367"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">type</span>: http
 <span class="tok-t">with</span>:
@@ -118,8 +118,8 @@
     <span class="tok-t">Accept</span>: application/json</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>Action</span><button class="copy-btn" type="button" data-copy-from="code-366"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-366"><code class="lang-yaml">- <span class="tok-t">id</span>: orders
+  <div class="code-head"><span>Action</span><button class="copy-btn" type="button" data-copy-from="code-368"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-368"><code class="lang-yaml">- <span class="tok-t">id</span>: orders
   <span class="tok-t">type</span>: http.request
   <span class="tok-t">with</span>:
     <span class="tok-t">connection</span>: shop
@@ -169,8 +169,8 @@
           <h2 id="webhooks">Webhooks mit Signatur</h2>
           <p>Viele Dienste melden Ereignisse per Webhook und signieren dabei das Body mit einem gemeinsamen Secret (HMAC). Ein HTTP-Trigger prüft das mit <code>auth.hmac</code>. Die Felder sind nach dem Verfahren benannt, nicht nach Anbietern – Runnel hat keinen Anbieter fest eingebaut; die Rezepte zeigen die Werte nach der Dokumentation der Anbieter.</p>
 <div class="code">
-  <div class="code-head"><span>auth.hmac</span><button class="copy-btn" type="button" data-copy-from="code-367"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-367"><code class="lang-yaml"><span class="tok-t">auth</span>:
+  <div class="code-head"><span>auth.hmac</span><button class="copy-btn" type="button" data-copy-from="code-369"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-369"><code class="lang-yaml"><span class="tok-t">auth</span>:
   <span class="tok-t">hmac</span>:
     <span class="tok-t">secret</span>: ${secret:NAME}             <span class="tok-c"># Pflicht; nur ${secret:…} oder ${env:…}</span>
     <span class="tok-t">header</span>: X-Hub-Signature-256        <span class="tok-c"># Pflicht: Header mit der Signatur</span>
@@ -213,8 +213,8 @@
           <h2 id="connection-en">The <code>http</code> connection</h2>
           <p>A connection describes an API once for the whole project: base address, fixed headers and sign-in. Workflows name it with <code>connection:</code> and only give the path.</p>
 <div class="code">
-  <div class="code-head"><span>connections/shop.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-368"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-368"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>connections/shop.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-370"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-370"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">type</span>: http
 <span class="tok-t">with</span>:
@@ -225,8 +225,8 @@
     <span class="tok-t">Accept</span>: application/json</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>Action</span><button class="copy-btn" type="button" data-copy-from="code-369"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-369"><code class="lang-yaml">- <span class="tok-t">id</span>: orders
+  <div class="code-head"><span>Action</span><button class="copy-btn" type="button" data-copy-from="code-371"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-371"><code class="lang-yaml">- <span class="tok-t">id</span>: orders
   <span class="tok-t">type</span>: http.request
   <span class="tok-t">with</span>:
     <span class="tok-t">connection</span>: shop
@@ -276,8 +276,8 @@
           <h2 id="webhooks-en">Webhooks with signature</h2>
           <p>Many services report events by webhook and sign the body with a shared secret (HMAC). An HTTP trigger checks this with <code>auth.hmac</code>. The fields are named after the method, not after providers – Runnel has no provider built in; the recipes show the values per the providers' documentation.</p>
 <div class="code">
-  <div class="code-head"><span>auth.hmac</span><button class="copy-btn" type="button" data-copy-from="code-370"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-370"><code class="lang-yaml"><span class="tok-t">auth</span>:
+  <div class="code-head"><span>auth.hmac</span><button class="copy-btn" type="button" data-copy-from="code-372"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-372"><code class="lang-yaml"><span class="tok-t">auth</span>:
   <span class="tok-t">hmac</span>:
     <span class="tok-t">secret</span>: ${secret:NAME}             <span class="tok-c"># required; only ${secret:…} or ${env:…}</span>
     <span class="tok-t">header</span>: X-Hub-Signature-256        <span class="tok-c"># required: header with the signature</span>

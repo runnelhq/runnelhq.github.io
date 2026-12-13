@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>watch-folder/watch-folder.trigger.yaml</code> – a file trigger on <code>inbox/watch-folder</code> for <code>*.csv</code>. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>watch-folder/watch-folder.workflow.yaml</code> – processes the file in the parameter <code>FILE</code> and moves it to <code>inbox/watch-folder/done/</code>; on a failure it moves it to <code>inbox/watch-folder/error/</code> and the run fails, so it shows in the run history.</li><li><code>watch-folder/watch-folder.pipeline.yaml</code> – the processing: reads the file and appends its rows to <code>out/watch-folder.csv</code>, with the file name in the column <code>file</code>. Replace it with your own.</li></ul>
           <div class="code">
-  <div class="code-head"><span>watch-folder/watch-folder.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-331"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-331"><code class="lang-yaml"><span class="tok-c"># Starts the workflow for each new CSV file in inbox/watch-folder while the server or the</span>
+  <div class="code-head"><span>watch-folder/watch-folder.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-333"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-333"><code class="lang-yaml"><span class="tok-c"># Starts the workflow for each new CSV file in inbox/watch-folder while the server or the</span>
 <span class="tok-c"># Windows service runs. A file counts once it is unchanged over two looks into the</span>
 <span class="tok-c"># folder. Subfolders (done, error) are not watched.</span>
 <span class="tok-c"># Created switched off: set enabled: true once the workflow fits your files.</span>
@@ -120,8 +120,8 @@
   <span class="tok-t">existing</span>: process        <span class="tok-c"># files already there when the server starts</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>watch-folder/watch-folder.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-332"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-332"><code class="lang-yaml"><span class="tok-c"># Processes one file: the pipeline reads it and appends its rows to out/watch-folder.csv.</span>
+  <div class="code-head"><span>watch-folder/watch-folder.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-334"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-334"><code class="lang-yaml"><span class="tok-c"># Processes one file: the pipeline reads it and appends its rows to out/watch-folder.csv.</span>
 <span class="tok-c"># Afterwards the file is moved to inbox/watch-folder/done, or to inbox/watch-folder/error if</span>
 <span class="tok-c"># processing failed; then the run fails, so the error shows in the run history.</span>
 <span class="tok-c"># Started by watch-folder/watch-folder.trigger.yaml; on its own:</span>
@@ -188,8 +188,8 @@
   - { <span class="tok-t">from</span>: failed, <span class="tok-t">to</span>: abort, <span class="tok-t">when</span>: always }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>watch-folder/watch-folder.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-333"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-333"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file (separated by ";") and appends its rows to out/watch-folder.csv, with the</span>
+  <div class="code-head"><span>watch-folder/watch-folder.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-335"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-335"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file (separated by ";") and appends its rows to out/watch-folder.csv, with the</span>
 <span class="tok-c"># name of the file in the column file. Replace the steps in between with your own.</span>
 <span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -224,14 +224,14 @@
           <h2 id="try-it">Try it</h2>
           <p>Without the server, run the workflow for one file. Save this as <code>inbox/watch-folder/orders.csv</code>:</p>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-334"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-334"><code class="lang-text">nr;amount
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-336"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-336"><code class="lang-text">nr;amount
 1;10
 2;20</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-335"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-335"><code class="lang-bash">runnel run --param FILE=inbox/watch-folder/orders.csv watch-folder/watch-folder.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-337"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-337"><code class="lang-bash">runnel run --param FILE=inbox/watch-folder/orders.csv watch-folder/watch-folder.workflow.yaml</code></pre>
 </div>
           <p>The rows are in <code>out/watch-folder.csv</code>, the file in <code>inbox/watch-folder/done/</code>. With the trigger switched on, start <code>runnel serve</code> and copy CSV files into <code>inbox/watch-folder</code>: each one is processed within about 20 seconds.</p>
           <h2 id="adapt-it">Adapt it</h2>
@@ -249,8 +249,8 @@
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>watch-folder/watch-folder.trigger.yaml</code> – a file trigger on <code>inbox/watch-folder</code> for <code>*.csv</code>. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>watch-folder/watch-folder.workflow.yaml</code> – processes the file in the parameter <code>FILE</code> and moves it to <code>inbox/watch-folder/done/</code>; on a failure it moves it to <code>inbox/watch-folder/error/</code> and the run fails, so it shows in the run history.</li><li><code>watch-folder/watch-folder.pipeline.yaml</code> – the processing: reads the file and appends its rows to <code>out/watch-folder.csv</code>, with the file name in the column <code>file</code>. Replace it with your own.</li></ul>
           <div class="code">
-  <div class="code-head"><span>watch-folder/watch-folder.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-336"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-336"><code class="lang-yaml"><span class="tok-c"># Starts the workflow for each new CSV file in inbox/watch-folder while the server or the</span>
+  <div class="code-head"><span>watch-folder/watch-folder.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-338"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-338"><code class="lang-yaml"><span class="tok-c"># Starts the workflow for each new CSV file in inbox/watch-folder while the server or the</span>
 <span class="tok-c"># Windows service runs. A file counts once it is unchanged over two looks into the</span>
 <span class="tok-c"># folder. Subfolders (done, error) are not watched.</span>
 <span class="tok-c"># Created switched off: set enabled: true once the workflow fits your files.</span>
@@ -267,8 +267,8 @@
   <span class="tok-t">existing</span>: process        <span class="tok-c"># files already there when the server starts</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>watch-folder/watch-folder.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-337"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-337"><code class="lang-yaml"><span class="tok-c"># Processes one file: the pipeline reads it and appends its rows to out/watch-folder.csv.</span>
+  <div class="code-head"><span>watch-folder/watch-folder.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-339"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-339"><code class="lang-yaml"><span class="tok-c"># Processes one file: the pipeline reads it and appends its rows to out/watch-folder.csv.</span>
 <span class="tok-c"># Afterwards the file is moved to inbox/watch-folder/done, or to inbox/watch-folder/error if</span>
 <span class="tok-c"># processing failed; then the run fails, so the error shows in the run history.</span>
 <span class="tok-c"># Started by watch-folder/watch-folder.trigger.yaml; on its own:</span>
@@ -335,8 +335,8 @@
   - { <span class="tok-t">from</span>: failed, <span class="tok-t">to</span>: abort, <span class="tok-t">when</span>: always }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>watch-folder/watch-folder.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-338"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-338"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file (separated by ";") and appends its rows to out/watch-folder.csv, with the</span>
+  <div class="code-head"><span>watch-folder/watch-folder.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-340"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-340"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file (separated by ";") and appends its rows to out/watch-folder.csv, with the</span>
 <span class="tok-c"># name of the file in the column file. Replace the steps in between with your own.</span>
 <span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -371,14 +371,14 @@
           <h2 id="try-it-en">Try it</h2>
           <p>Without the server, run the workflow for one file. Save this as <code>inbox/watch-folder/orders.csv</code>:</p>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-339"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-339"><code class="lang-text">nr;amount
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-341"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-341"><code class="lang-text">nr;amount
 1;10
 2;20</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-340"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-340"><code class="lang-bash">runnel run --param FILE=inbox/watch-folder/orders.csv watch-folder/watch-folder.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-342"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-342"><code class="lang-bash">runnel run --param FILE=inbox/watch-folder/orders.csv watch-folder/watch-folder.workflow.yaml</code></pre>
 </div>
           <p>The rows are in <code>out/watch-folder.csv</code>, the file in <code>inbox/watch-folder/done/</code>. With the trigger switched on, start <code>runnel serve</code> and copy CSV files into <code>inbox/watch-folder</code>: each one is processed within about 20 seconds.</p>
           <h2 id="adapt-it-en">Adapt it</h2>

@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>teams/teams.connection.yaml</code> – an <code>http</code> connection that adds the signature <code>sig</code> of the webhook address as a secret.</li><li><code>teams/teams.workflow.yaml</code> – posts a card with the parameters <code>TITLE</code> and <code>TEXT</code>.</li><li><code>teams/teams-on-failure.workflow.yaml</code> – an example of a caller: when its step <code>work</code> fails, the channel gets a message and the run still ends as failed.</li></ul>
           <div class="code">
-  <div class="code-head"><span>teams/teams.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-323"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-323"><code class="lang-yaml"><span class="tok-c"># The webhook address of a Teams channel; the signature sig is a secret.</span>
+  <div class="code-head"><span>teams/teams.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-325"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-325"><code class="lang-yaml"><span class="tok-c"># The webhook address of a Teams channel; the signature sig is a secret.</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Workflow webhook of a Teams channel
@@ -116,8 +116,8 @@
   <span class="tok-t">apiKey</span>: ${secret:TEAMS_SIG}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>teams/teams.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-324"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-324"><code class="lang-yaml"><span class="tok-c"># Posts a card with a title and a text to the channel. Other workflows call it with</span>
+  <div class="code-head"><span>teams/teams.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-326"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-326"><code class="lang-yaml"><span class="tok-c"># Posts a card with a title and a text to the channel. Other workflows call it with</span>
 <span class="tok-c"># core.run-workflow, e.g. on a failure link (see teams-on-failure.workflow.yaml).</span>
 <span class="tok-c">#   runnel run --param TITLE="Import done" --param TEXT="1.234 rows" teams/teams.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -152,8 +152,8 @@
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: post }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>teams/teams-on-failure.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-325"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-325"><code class="lang-yaml"><span class="tok-c"># Example of a caller: if "work" fails, the channel gets a message, and the run still</span>
+  <div class="code-head"><span>teams/teams-on-failure.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-327"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-327"><code class="lang-yaml"><span class="tok-c"># Example of a caller: if "work" fails, the channel gets a message, and the run still</span>
 <span class="tok-c"># ends as failed. Replace "work" with your own actions.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -187,8 +187,8 @@
           <h2 id="try-it">Try it</h2>
           <p>Run the workflow in the editor with the parameter <code>TITLE</code>, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-326"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-326"><code class="lang-bash">runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<span class="tok-s">"1.234 rows"</span> teams/teams.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-328"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-328"><code class="lang-bash">runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<span class="tok-s">"1.234 rows"</span> teams/teams.workflow.yaml</code></pre>
 </div>
           <p>The card appears in the channel. <code>teams/teams-on-failure.workflow.yaml</code> sends “Run … failed” and ends as failed.</p>
           <h2 id="adapt-it">Adapt it</h2>
@@ -206,8 +206,8 @@
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>teams/teams.connection.yaml</code> – an <code>http</code> connection that adds the signature <code>sig</code> of the webhook address as a secret.</li><li><code>teams/teams.workflow.yaml</code> – posts a card with the parameters <code>TITLE</code> and <code>TEXT</code>.</li><li><code>teams/teams-on-failure.workflow.yaml</code> – an example of a caller: when its step <code>work</code> fails, the channel gets a message and the run still ends as failed.</li></ul>
           <div class="code">
-  <div class="code-head"><span>teams/teams.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-327"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-327"><code class="lang-yaml"><span class="tok-c"># The webhook address of a Teams channel; the signature sig is a secret.</span>
+  <div class="code-head"><span>teams/teams.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-329"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-329"><code class="lang-yaml"><span class="tok-c"># The webhook address of a Teams channel; the signature sig is a secret.</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Workflow webhook of a Teams channel
@@ -220,8 +220,8 @@
   <span class="tok-t">apiKey</span>: ${secret:TEAMS_SIG}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>teams/teams.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-328"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-328"><code class="lang-yaml"><span class="tok-c"># Posts a card with a title and a text to the channel. Other workflows call it with</span>
+  <div class="code-head"><span>teams/teams.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-330"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-330"><code class="lang-yaml"><span class="tok-c"># Posts a card with a title and a text to the channel. Other workflows call it with</span>
 <span class="tok-c"># core.run-workflow, e.g. on a failure link (see teams-on-failure.workflow.yaml).</span>
 <span class="tok-c">#   runnel run --param TITLE="Import done" --param TEXT="1.234 rows" teams/teams.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -256,8 +256,8 @@
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: post }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>teams/teams-on-failure.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-329"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-329"><code class="lang-yaml"><span class="tok-c"># Example of a caller: if "work" fails, the channel gets a message, and the run still</span>
+  <div class="code-head"><span>teams/teams-on-failure.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-331"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-331"><code class="lang-yaml"><span class="tok-c"># Example of a caller: if "work" fails, the channel gets a message, and the run still</span>
 <span class="tok-c"># ends as failed. Replace "work" with your own actions.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -291,8 +291,8 @@
           <h2 id="try-it-en">Try it</h2>
           <p>Run the workflow in the editor with the parameter <code>TITLE</code>, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-330"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-330"><code class="lang-bash">runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<span class="tok-s">"1.234 rows"</span> teams/teams.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-332"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-332"><code class="lang-bash">runnel run --param TITLE=<span class="tok-s">"Import done"</span> --param TEXT=<span class="tok-s">"1.234 rows"</span> teams/teams.workflow.yaml</code></pre>
 </div>
           <p>The card appears in the channel. <code>teams/teams-on-failure.workflow.yaml</code> sends “Run … failed” and ends as failed.</p>
           <h2 id="adapt-it-en">Adapt it</h2>

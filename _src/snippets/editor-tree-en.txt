@@ -1,17 +1,26 @@
 web/
   index.html            # entry point
+  service.html          # page of the Windows service without editor (src/service.ts, no React)
   src/
     main.tsx            # React bootstrap
+    Root.tsx            # start page without a project, or the editor
     App.tsx             # shell: header, explorer and palette or reference, tabs, file, status bar
     api.ts              # API access, connection (server-sent events)
-    files.ts            # project tree, loading files, detecting encoding
-    workflow.ts         # /validate, workflow and pipeline model (graphOf), link kinds, mapping messages, layout (dagre)
+    runs.ts             # list of runs: GET /runs with filters and pages, details
+    files.ts            # project tree, loading and saving files, detecting and keeping the encoding
+    workflow.ts         # /validate, workflow and pipeline model (graphOf), link kinds, mapping messages
+    layout.ts           # arranging steps on the canvas (dagre)
+    panels.ts           # panel widths, hidden panels and maximized canvas (usePanels)
     catalog.ts          # descriptors from /catalog (category → tile color, category names)
     expressions.ts      # expressions: reference from /expressions, tokens, suggestions, message positions
     yaml.ts             # highlighting for the read-only view (per line, no dependency)
+    search.ts           # project search (GET /search), recently opened files, fuzzy search for Ctrl+P
+    shortcuts.ts        # all keyboard shortcuts in one list: overview, tooltips (keyHint), keys (matches)
     theme.ts            # color scheme (system/light/dark, stored in the browser)
     index.css           # Tailwind + design tokens + fonts
-    components/         # one file per component
+    components/         # one file per component; lazy.tsx: parts loaded on demand
+      fileview/         # parts of the file view (text, saving, canvas, runs, preview); FileView.tsx combines them
+      properties/       # parts of the properties panel; PropertiesPanel.tsx combines them
   e2e/                  # Playwright tests
 internal/webui/         # go:embed of the build (dist/ is not in the repository, only .gitkeep)
 design/fonts/           # Inter, JetBrains Mono (woff2, OFL) – local, no font CDN
