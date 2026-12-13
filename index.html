@@ -369,13 +369,25 @@
           <span class="plugin-kind" data-i18n="plugins.official">Offizielles Plugin</span>
           <h3><a href="https://github.com/runnelhq/plugin-ldap">plugin-ldap</a></h3>
           <p data-i18n="plugins.ldap">Active Directory und OpenLDAP: suchen, Anmeldungen prüfen, Einträge ändern und als Datensätze lesen – mit eigenem Connection-Typ und „Test connection“.</p>
-          <p class="plugin-types"><code>ldap.search</code> <code>ldap.authenticate</code> <code>ldap.input</code></p>
+          <p class="plugin-types"><code>ldap.search</code> <code>ldap.authenticate</code> <code>ldap.lookup</code></p>
         </article>
         <article class="plugin-card">
           <span class="plugin-kind" data-i18n="plugins.official">Offizielles Plugin</span>
           <h3><a href="https://github.com/runnelhq/plugin-faker">plugin-faker</a></h3>
           <p data-i18n="plugins.faker">Testdaten erzeugen – Personen, Adressen, IBANs, eigene Muster, wiederholbar per Seed – und echte Daten pseudonymisieren. In Rust gebaut.</p>
           <p class="plugin-types"><code>faker.rows</code> <code>faker.fill</code> <code>faker.value</code></p>
+        </article>
+        <article class="plugin-card">
+          <span class="plugin-kind plugin-kind--wip" data-i18n="plugins.wip">In Arbeit</span>
+          <h3><a href="https://github.com/runnelhq/plugin-pdf">plugin-pdf</a></h3>
+          <p data-i18n="plugins.pdf">PDF lesen und bearbeiten: Text, Formulare und Anhänge lesen, zusammenführen, aufteilen, stempeln, Formulare füllen, verschlüsseln. In Rust gebaut.</p>
+          <p class="plugin-types"><code>pdf.text</code> <code>pdf.merge</code> <code>pdf.stamp</code></p>
+        </article>
+        <article class="plugin-card">
+          <span class="plugin-kind plugin-kind--wip" data-i18n="plugins.wip">In Arbeit</span>
+          <h3><a href="https://github.com/runnelhq/plugin-einvoice">plugin-einvoice</a></h3>
+          <p data-i18n="plugins.einvoice">E-Rechnungen nach EN 16931 – XRechnung, ZUGFeRD/Factur-X, Peppol – erkennen, lesen und prüfen, Positionen und Steuern als Datensätze. Rechnet nur lokal.</p>
+          <p class="plugin-types"><code>einvoice.read</code> <code>einvoice.check</code> <code>einvoice.lines</code></p>
         </article>
       </div>
       <p class="plugins-more"><a href="handbuch/plugins.html" data-i18n="plugins.guide">Plugins installieren und freigeben</a> · <a href="docs/plugins.html" data-i18n="plugins.dev">Eigene Plugins entwickeln</a></p>
