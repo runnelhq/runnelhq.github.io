@@ -100,9 +100,9 @@
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>webhook-shopify</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
-          <ul><li><code>triggers/webhook-shopify.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-shopify</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/webhook-shopify.workflow.yaml</code> – the workflow the trigger starts; it logs the topic and the order.</li></ul>
+          <ul><li><code>webhook-shopify/webhook-shopify.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-shopify</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-shopify/webhook-shopify.workflow.yaml</code> – the workflow the trigger starts; it logs the topic and the order.</li></ul>
           <div class="code">
-  <div class="code-head"><span>triggers/webhook-shopify.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-347"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>webhook-shopify/webhook-shopify.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-347"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-347"><code class="lang-yaml"><span class="tok-c"># Shopify signs the raw body with HMAC-SHA256 and sends the signature in base64</span>
 <span class="tok-c"># in X-Shopify-Hmac-Sha256. Without a valid signature the answer is 401.</span>
 <span class="tok-c"># Created switched off: set enabled: true once the secret is set.</span>
@@ -122,8 +122,8 @@
       <span class="tok-t">encoding</span>: base64</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/webhook-shopify.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-348"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-348"><code class="lang-yaml"><span class="tok-c"># Started by triggers/webhook-shopify.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
+  <div class="code-head"><span>webhook-shopify/webhook-shopify.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-348"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-348"><code class="lang-yaml"><span class="tok-c"># Started by webhook-shopify/webhook-shopify.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
 <span class="tok-c"># request.body is the order.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -140,7 +140,7 @@
           <p>The only difference to GitHub is the encoding: <code>encoding: base64</code>, without prefix. The trigger answers <code>202</code> at once (<code>response: accepted</code>, the default).</p>
           <h2 id="setup">Setup</h2>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SHOPIFY_WEBHOOK_SECRET</code></td><td>Secret</td><td>For webhooks from the Shopify admin (<em>Settings → Notifications → Webhooks</em>) the key shown there that Shopify signs with; for webhooks of your own app, its client secret.</td></tr></tbody></table></div>
-          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set SHOPIFY_WEBHOOK_SECRET</code>.</li><li>In Shopify, create the webhook (e.g. topic <em>Order creation</em>, format JSON) with the trigger's address, e.g. <code>https://runnel.example.com:7301/hooks/webhook-shopify</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/webhook-shopify.trigger.yaml</code> (or the switch in the editor).</li></ol>
+          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set SHOPIFY_WEBHOOK_SECRET</code>.</li><li>In Shopify, create the webhook (e.g. topic <em>Order creation</em>, format JSON) with the trigger's address, e.g. <code>https://runnel.example.com:7301/hooks/webhook-shopify</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>webhook-shopify/webhook-shopify.trigger.yaml</code> (or the switch in the editor).</li></ol>
           <h2 id="try-it">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">
@@ -165,9 +165,9 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <div class="callout"><p>The files are shown with the example name <code>webhook-shopify</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>
-          <ul><li><code>triggers/webhook-shopify.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-shopify</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/webhook-shopify.workflow.yaml</code> – the workflow the trigger starts; it logs the topic and the order.</li></ul>
+          <ul><li><code>webhook-shopify/webhook-shopify.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-shopify</code> that checks the signature. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-shopify/webhook-shopify.workflow.yaml</code> – the workflow the trigger starts; it logs the topic and the order.</li></ul>
           <div class="code">
-  <div class="code-head"><span>triggers/webhook-shopify.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-350"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>webhook-shopify/webhook-shopify.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-350"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-350"><code class="lang-yaml"><span class="tok-c"># Shopify signs the raw body with HMAC-SHA256 and sends the signature in base64</span>
 <span class="tok-c"># in X-Shopify-Hmac-Sha256. Without a valid signature the answer is 401.</span>
 <span class="tok-c"># Created switched off: set enabled: true once the secret is set.</span>
@@ -187,8 +187,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
       <span class="tok-t">encoding</span>: base64</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/webhook-shopify.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-351"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-351"><code class="lang-yaml"><span class="tok-c"># Started by triggers/webhook-shopify.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
+  <div class="code-head"><span>webhook-shopify/webhook-shopify.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-351"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-351"><code class="lang-yaml"><span class="tok-c"># Started by webhook-shopify/webhook-shopify.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),</span>
 <span class="tok-c"># request.body is the order.</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -205,7 +205,7 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <p>The only difference to GitHub is the encoding: <code>encoding: base64</code>, without prefix. The trigger answers <code>202</code> at once (<code>response: accepted</code>, the default).</p>
           <h2 id="setup-en">Setup</h2>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SHOPIFY_WEBHOOK_SECRET</code></td><td>Secret</td><td>For webhooks from the Shopify admin (<em>Settings → Notifications → Webhooks</em>) the key shown there that Shopify signs with; for webhooks of your own app, its client secret.</td></tr></tbody></table></div>
-          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set SHOPIFY_WEBHOOK_SECRET</code>.</li><li>In Shopify, create the webhook (e.g. topic <em>Order creation</em>, format JSON) with the trigger's address, e.g. <code>https://runnel.example.com:7301/hooks/webhook-shopify</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/webhook-shopify.trigger.yaml</code> (or the switch in the editor).</li></ol>
+          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set SHOPIFY_WEBHOOK_SECRET</code>.</li><li>In Shopify, create the webhook (e.g. topic <em>Order creation</em>, format JSON) with the trigger's address, e.g. <code>https://runnel.example.com:7301/hooks/webhook-shopify</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>webhook-shopify/webhook-shopify.trigger.yaml</code> (or the switch in the editor).</li></ol>
           <h2 id="try-it-en">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">

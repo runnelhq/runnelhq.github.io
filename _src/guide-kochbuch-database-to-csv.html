@@ -25,8 +25,8 @@
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>database-to-csv</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
-          <ul><li><code>connections/database-to-csv.connection.yaml</code> – the database, an SQLite file <code>data/database-to-csv.db</code>.</li><li><code>pipelines/database-to-csv.pipeline.yaml</code> – reads the tables <code>customers</code> and <code>orders</code> and writes <code>out/database-to-csv/customers.csv</code> and <code>out/database-to-csv/orders.csv</code>.</li><li><code>workflows/database-to-csv.workflow.yaml</code> – creates the folder <code>out/database-to-csv</code> and runs the pipeline; the outputs count the rows of each file.</li><li><code>workflows/database-to-csv-sample.workflow.yaml</code> – creates both tables with a few rows, to try the export; not needed with a database of your own.</li></ul>
-          <pre><code class="lang-yaml" data-caption="connections/database-to-csv.connection.yaml"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
+          <ul><li><code>database-to-csv/database-to-csv.connection.yaml</code> – the database, an SQLite file <code>data/database-to-csv.db</code>.</li><li><code>database-to-csv/database-to-csv.pipeline.yaml</code> – reads the tables <code>customers</code> and <code>orders</code> and writes <code>out/database-to-csv/customers.csv</code> and <code>out/database-to-csv/orders.csv</code>.</li><li><code>database-to-csv/database-to-csv.workflow.yaml</code> – creates the folder <code>out/database-to-csv</code> and runs the pipeline; the outputs count the rows of each file.</li><li><code>database-to-csv/database-to-csv-sample.workflow.yaml</code> – creates both tables with a few rows, to try the export; not needed with a database of your own.</li></ul>
+          <pre><code class="lang-yaml" data-caption="database-to-csv/database-to-csv.connection.yaml"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
 # change type and with (host, database, user, password: ${secret:NAME}).
 kind: Connection
 apiVersion: runnel/v1
@@ -34,7 +34,7 @@ description: Database the tables are exported from
 type: sqlite
 with:
   path: data/database-to-csv.db</code></pre>
-          <pre><code class="lang-yaml" data-caption="pipelines/database-to-csv.pipeline.yaml"># Exports two tables. Each output writes to out/database-to-csv/&lt;its id&gt;.csv: the path is the same
+          <pre><code class="lang-yaml" data-caption="database-to-csv/database-to-csv.pipeline.yaml"># Exports two tables. Each output writes to out/database-to-csv/&lt;its id&gt;.csv: the path is the same
 # in both, {{ transform.id }} gives the id of the output step. For another table copy a
 # pair of steps and give the output the name of the file as id.
 kind: Pipeline
@@ -63,8 +63,8 @@ transforms:
 links:
   - { from: read-customers, to: customers }
   - { from: read-orders, to: orders }</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/database-to-csv.workflow.yaml"># Creates the folder out/database-to-csv and exports the tables with the pipeline.
-#   runnel run workflows/database-to-csv.workflow.yaml
+          <pre><code class="lang-yaml" data-caption="database-to-csv/database-to-csv.workflow.yaml"># Creates the folder out/database-to-csv and exports the tables with the pipeline.
+#   runnel run database-to-csv/database-to-csv.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 outputs:
@@ -93,9 +93,9 @@ links:
   - { from: start, to: folder }
   - { from: folder, to: export }
   - { from: export, to: report }</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/database-to-csv-sample.workflow.yaml"># Creates the tables customers and orders with a few rows to try the export; running it
+          <pre><code class="lang-yaml" data-caption="database-to-csv/database-to-csv-sample.workflow.yaml"># Creates the tables customers and orders with a few rows to try the export; running it
 # again changes nothing. Not needed with a database of your own.
-#   runnel run workflows/database-to-csv-sample.workflow.yaml
+#   runnel run database-to-csv/database-to-csv-sample.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 actions:
@@ -132,8 +132,8 @@ links:
           <ul><li><strong>Database:</strong> change the connection <code>database-to-csv</code> to your database (<code>type: postgres</code> or <code>sqlserver</code> with host, database, user and <code>password: ${secret:NAME}</code>), then set the secret in the editor on the connection or with <code>runnel secret set NAME</code>.</li><li><strong>Tables:</strong> change the queries in <code>sql</code>; for another table copy a pair of steps and give the output the name of the file as its id.</li></ul>
           <h2 id="try-it">Try it</h2>
           <p>Run the sample once, then the export, in the editor or in the project folder:</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/database-to-csv-sample.workflow.yaml
-runnel run workflows/database-to-csv.workflow.yaml</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run database-to-csv/database-to-csv-sample.workflow.yaml
+runnel run database-to-csv/database-to-csv.workflow.yaml</code></pre>
           <p><code>out/database-to-csv/customers.csv</code> has 3 customers, <code>out/database-to-csv/orders.csv</code> 3 orders.</p>
           <h2 id="adapt-it">Adapt it</h2>
           <ul><li>Values for a query go under <code>params</code> as <code>@name</code>, never into the SQL text, e.g. <code>WHERE day &gt;= @from</code> with <code>params: { from: "${FROM}" }</code>.</li><li>A date in the file name: <code>path: "out/database-to-csv/{{ transform.id }}-{{ formatDate(today(), 'yyyy-MM-dd') }}.csv"</code>.</li><li><code>fields</code> on an output chooses and orders the columns and sets their format, e.g. <code>{ name: amount, format: "#.##0,00" }</code>.</li></ul>
@@ -148,8 +148,8 @@ runnel run workflows/database-to-csv.workflow.yaml</code></pre>
           <div class="callout"><p>The files are shown with the example name <code>database-to-csv</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>
-          <ul><li><code>connections/database-to-csv.connection.yaml</code> – the database, an SQLite file <code>data/database-to-csv.db</code>.</li><li><code>pipelines/database-to-csv.pipeline.yaml</code> – reads the tables <code>customers</code> and <code>orders</code> and writes <code>out/database-to-csv/customers.csv</code> and <code>out/database-to-csv/orders.csv</code>.</li><li><code>workflows/database-to-csv.workflow.yaml</code> – creates the folder <code>out/database-to-csv</code> and runs the pipeline; the outputs count the rows of each file.</li><li><code>workflows/database-to-csv-sample.workflow.yaml</code> – creates both tables with a few rows, to try the export; not needed with a database of your own.</li></ul>
-          <pre><code class="lang-yaml" data-caption="connections/database-to-csv.connection.yaml"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
+          <ul><li><code>database-to-csv/database-to-csv.connection.yaml</code> – the database, an SQLite file <code>data/database-to-csv.db</code>.</li><li><code>database-to-csv/database-to-csv.pipeline.yaml</code> – reads the tables <code>customers</code> and <code>orders</code> and writes <code>out/database-to-csv/customers.csv</code> and <code>out/database-to-csv/orders.csv</code>.</li><li><code>database-to-csv/database-to-csv.workflow.yaml</code> – creates the folder <code>out/database-to-csv</code> and runs the pipeline; the outputs count the rows of each file.</li><li><code>database-to-csv/database-to-csv-sample.workflow.yaml</code> – creates both tables with a few rows, to try the export; not needed with a database of your own.</li></ul>
+          <pre><code class="lang-yaml" data-caption="database-to-csv/database-to-csv.connection.yaml"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
 # change type and with (host, database, user, password: ${secret:NAME}).
 kind: Connection
 apiVersion: runnel/v1
@@ -157,7 +157,7 @@ description: Database the tables are exported from
 type: sqlite
 with:
   path: data/database-to-csv.db</code></pre>
-          <pre><code class="lang-yaml" data-caption="pipelines/database-to-csv.pipeline.yaml"># Exports two tables. Each output writes to out/database-to-csv/&lt;its id&gt;.csv: the path is the same
+          <pre><code class="lang-yaml" data-caption="database-to-csv/database-to-csv.pipeline.yaml"># Exports two tables. Each output writes to out/database-to-csv/&lt;its id&gt;.csv: the path is the same
 # in both, {{ transform.id }} gives the id of the output step. For another table copy a
 # pair of steps and give the output the name of the file as id.
 kind: Pipeline
@@ -186,8 +186,8 @@ transforms:
 links:
   - { from: read-customers, to: customers }
   - { from: read-orders, to: orders }</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/database-to-csv.workflow.yaml"># Creates the folder out/database-to-csv and exports the tables with the pipeline.
-#   runnel run workflows/database-to-csv.workflow.yaml
+          <pre><code class="lang-yaml" data-caption="database-to-csv/database-to-csv.workflow.yaml"># Creates the folder out/database-to-csv and exports the tables with the pipeline.
+#   runnel run database-to-csv/database-to-csv.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 outputs:
@@ -216,9 +216,9 @@ links:
   - { from: start, to: folder }
   - { from: folder, to: export }
   - { from: export, to: report }</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/database-to-csv-sample.workflow.yaml"># Creates the tables customers and orders with a few rows to try the export; running it
+          <pre><code class="lang-yaml" data-caption="database-to-csv/database-to-csv-sample.workflow.yaml"># Creates the tables customers and orders with a few rows to try the export; running it
 # again changes nothing. Not needed with a database of your own.
-#   runnel run workflows/database-to-csv-sample.workflow.yaml
+#   runnel run database-to-csv/database-to-csv-sample.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 actions:
@@ -255,8 +255,8 @@ links:
           <ul><li><strong>Database:</strong> change the connection <code>database-to-csv</code> to your database (<code>type: postgres</code> or <code>sqlserver</code> with host, database, user and <code>password: ${secret:NAME}</code>), then set the secret in the editor on the connection or with <code>runnel secret set NAME</code>.</li><li><strong>Tables:</strong> change the queries in <code>sql</code>; for another table copy a pair of steps and give the output the name of the file as its id.</li></ul>
           <h2 id="try-it-en">Try it</h2>
           <p>Run the sample once, then the export, in the editor or in the project folder:</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/database-to-csv-sample.workflow.yaml
-runnel run workflows/database-to-csv.workflow.yaml</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run database-to-csv/database-to-csv-sample.workflow.yaml
+runnel run database-to-csv/database-to-csv.workflow.yaml</code></pre>
           <p><code>out/database-to-csv/customers.csv</code> has 3 customers, <code>out/database-to-csv/orders.csv</code> 3 orders.</p>
           <h2 id="adapt-it-en">Adapt it</h2>
           <ul><li>Values for a query go under <code>params</code> as <code>@name</code>, never into the SQL text, e.g. <code>WHERE day &gt;= @from</code> with <code>params: { from: "${FROM}" }</code>.</li><li>A date in the file name: <code>path: "out/database-to-csv/{{ transform.id }}-{{ formatDate(today(), 'yyyy-MM-dd') }}.csv"</code>.</li><li><code>fields</code> on an output chooses and orders the columns and sets their format, e.g. <code>{ name: amount, format: "#.##0,00" }</code>.</li></ul>

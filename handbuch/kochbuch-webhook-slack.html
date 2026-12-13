@@ -100,9 +100,9 @@
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>webhook-slack</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
-          <ul><li><code>triggers/webhook-slack.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-slack</code> that checks the signature and its time. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/webhook-slack.workflow.yaml</code> – the workflow the trigger starts: it answers the check request with the challenge, otherwise <code>200</code> at once, and then logs the event.</li></ul>
+          <ul><li><code>webhook-slack/webhook-slack.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-slack</code> that checks the signature and its time. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-slack/webhook-slack.workflow.yaml</code> – the workflow the trigger starts: it answers the check request with the challenge, otherwise <code>200</code> at once, and then logs the event.</li></ul>
           <div class="code">
-  <div class="code-head"><span>triggers/webhook-slack.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-353"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>webhook-slack/webhook-slack.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-353"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-353"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
 <span class="tok-c"># and sends X-Slack-Signature: v0=&lt;hex&gt; and X-Slack-Request-Timestamp. Requests older than</span>
 <span class="tok-c"># maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
@@ -129,8 +129,8 @@
         <span class="tok-t">header</span>: X-Slack-Request-Timestamp</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/webhook-slack.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-354"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-354"><code class="lang-yaml"><span class="tok-c"># Started by triggers/webhook-slack.trigger.yaml. When the Request URL is set up, Slack sends</span>
+  <div class="code-head"><span>webhook-slack/webhook-slack.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-354"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-354"><code class="lang-yaml"><span class="tok-c"># Started by webhook-slack/webhook-slack.trigger.yaml. When the Request URL is set up, Slack sends</span>
 <span class="tok-c"># type url_verification and expects the challenge back; otherwise it gets 200 at once</span>
 <span class="tok-c"># and the workflow goes on with the event (event.type, e.g. app_mention).</span>
 <span class="tok-t">kind</span>: Workflow
@@ -159,7 +159,7 @@
           <p><code>payload: "v0:{timestamp}:{body}"</code> reproduces the text Slack signs. The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server's clock with <code>401</code>. With <code>response: run</code> and the default <code>history: errors</code>, successful runs do not stay in the run history; set <code>history: all</code> on the trigger for tests.</p>
           <h2 id="setup">Setup</h2>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SLACK_SIGNING_SECRET</code></td><td>Secret</td><td>The app's <em>Signing Secret</em> under api.slack.com/apps → app → <em>Basic Information</em> → <em>App Credentials</em>.</td></tr></tbody></table></div>
-          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set SLACK_SIGNING_SECRET</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/webhook-slack.trigger.yaml</code> (or the switch in the editor), and start the server.</li><li>In the app under <em>Event Subscriptions</em>, enter the trigger's address as <em>Request URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-slack</code>; Slack checks it at once.</li></ol>
+          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set SLACK_SIGNING_SECRET</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>webhook-slack/webhook-slack.trigger.yaml</code> (or the switch in the editor), and start the server.</li><li>In the app under <em>Event Subscriptions</em>, enter the trigger's address as <em>Request URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-slack</code>; Slack checks it at once.</li></ol>
           <h2 id="try-it">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">
@@ -185,9 +185,9 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <div class="callout"><p>The files are shown with the example name <code>webhook-slack</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>
-          <ul><li><code>triggers/webhook-slack.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-slack</code> that checks the signature and its time. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>workflows/webhook-slack.workflow.yaml</code> – the workflow the trigger starts: it answers the check request with the challenge, otherwise <code>200</code> at once, and then logs the event.</li></ul>
+          <ul><li><code>webhook-slack/webhook-slack.trigger.yaml</code> – an HTTP trigger on <code>POST /hooks/webhook-slack</code> that checks the signature and its time. It is created <strong>switched off</strong> (<code>enabled: false</code>).</li><li><code>webhook-slack/webhook-slack.workflow.yaml</code> – the workflow the trigger starts: it answers the check request with the challenge, otherwise <code>200</code> at once, and then logs the event.</li></ul>
           <div class="code">
-  <div class="code-head"><span>triggers/webhook-slack.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-356"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>webhook-slack/webhook-slack.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-356"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-356"><code class="lang-yaml"><span class="tok-c"># Slack signs "v0:&lt;timestamp&gt;:&lt;body&gt;" with HMAC-SHA256 and the signing secret of the app</span>
 <span class="tok-c"># and sends X-Slack-Signature: v0=&lt;hex&gt; and X-Slack-Request-Timestamp. Requests older than</span>
 <span class="tok-c"># maxAge (default 5m) are refused, like those without a valid signature: 401.</span>
@@ -214,8 +214,8 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
         <span class="tok-t">header</span>: X-Slack-Request-Timestamp</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/webhook-slack.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-357"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-357"><code class="lang-yaml"><span class="tok-c"># Started by triggers/webhook-slack.trigger.yaml. When the Request URL is set up, Slack sends</span>
+  <div class="code-head"><span>webhook-slack/webhook-slack.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-357"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-357"><code class="lang-yaml"><span class="tok-c"># Started by webhook-slack/webhook-slack.trigger.yaml. When the Request URL is set up, Slack sends</span>
 <span class="tok-c"># type url_verification and expects the challenge back; otherwise it gets 200 at once</span>
 <span class="tok-c"># and the workflow goes on with the event (event.type, e.g. app_mention).</span>
 <span class="tok-t">kind</span>: Workflow
@@ -244,7 +244,7 @@ curl -X POST -H <span class="tok-s">"Content-Type: application/json"</span> -H <
           <p><code>payload: "v0:{timestamp}:{body}"</code> reproduces the text Slack signs. The timestamp is part of the signature: Runnel refuses calls more than <code>maxAge</code> (default 5 minutes) off the server's clock with <code>401</code>. With <code>response: run</code> and the default <code>history: errors</code>, successful runs do not stay in the run history; set <code>history: all</code> on the trigger for tests.</p>
           <h2 id="setup-en">Setup</h2>
           <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>SLACK_SIGNING_SECRET</code></td><td>Secret</td><td>The app's <em>Signing Secret</em> under api.slack.com/apps → app → <em>Basic Information</em> → <em>App Credentials</em>.</td></tr></tbody></table></div>
-          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set SLACK_SIGNING_SECRET</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>triggers/webhook-slack.trigger.yaml</code> (or the switch in the editor), and start the server.</li><li>In the app under <em>Event Subscriptions</em>, enter the trigger's address as <em>Request URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-slack</code>; Slack checks it at once.</li></ol>
+          <ol><li>Set the secret: in the editor where the Problems tab asks for it, or with <code>runnel secret set SLACK_SIGNING_SECRET</code>.</li><li>Switch the trigger on: <code>enabled: true</code> in <code>webhook-slack/webhook-slack.trigger.yaml</code> (or the switch in the editor), and start the server.</li><li>In the app under <em>Event Subscriptions</em>, enter the trigger's address as <em>Request URL</em>, e.g. <code>https://runnel.example.com:7301/hooks/webhook-slack</code>; Slack checks it at once.</li></ol>
           <h2 id="try-it-en">Try it</h2>
           <p>Start the server with the trigger switched on, then send a signed call (Bash):</p>
           <div class="code">

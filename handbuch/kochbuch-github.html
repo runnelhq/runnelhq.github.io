@@ -100,9 +100,9 @@
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>github</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
-          <ul><li><code>connections/github.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>workflows/github-open-issues.workflow.yaml</code> – reads all open issues of the repository <code>REPO</code> and logs them; their number is the output <code>COUNT</code>.</li><li><code>workflows/github-create-issue.workflow.yaml</code> – creates an issue with <code>TITLE</code> and <code>BODY</code>; a connector for other workflows, with <code>NUMBER</code> and <code>URL</code> as outputs.</li></ul>
+          <ul><li><code>github/github.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>github/github-open-issues.workflow.yaml</code> – reads all open issues of the repository <code>REPO</code> and logs them; their number is the output <code>COUNT</code>.</li><li><code>github/github-create-issue.workflow.yaml</code> – creates an issue with <code>TITLE</code> and <code>BODY</code>; a connector for other workflows, with <code>NUMBER</code> and <code>URL</code> as outputs.</li></ul>
           <div class="code">
-  <div class="code-head"><span>connections/github.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-279"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>github/github.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-279"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-279"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: GitHub REST API with a token
@@ -116,10 +116,10 @@
     <span class="tok-t">X-GitHub-Api-Version</span>: <span class="tok-s">"2022-11-28"</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/github-open-issues.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-280"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>github/github-open-issues.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-280"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-280"><code class="lang-yaml"><span class="tok-c"># Reads all open issues of a repository, page by page (GitHub names the next page in</span>
 <span class="tok-c"># the header Link), and logs them.</span>
-<span class="tok-c">#   runnel run --param REPO=owner/name workflows/github-open-issues.workflow.yaml</span>
+<span class="tok-c">#   runnel run --param REPO=owner/name github/github-open-issues.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">parameters</span>:
@@ -155,9 +155,9 @@
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report, <span class="tok-t">when</span>: <span class="tok-s">"{{ results.fetch.output.count &gt; 0 }}"</span> }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/github-create-issue.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-281"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>github/github-create-issue.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-281"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-281"><code class="lang-yaml"><span class="tok-c"># Creates an issue; other workflows call it with core.run-workflow.</span>
-<span class="tok-c">#   runnel run --param REPO=owner/name --param TITLE="Import failed" workflows/github-create-issue.workflow.yaml</span>
+<span class="tok-c">#   runnel run --param REPO=owner/name --param TITLE="Import failed" github/github-create-issue.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">parameters</span>:
@@ -197,8 +197,8 @@
           <p>Run the workflows in the editor with the parameter <code>REPO</code>, or in the project folder:</p>
           <div class="code">
   <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-282"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-282"><code class="lang-bash">runnel run --param REPO=owner/name workflows/github-open-issues.workflow.yaml
-runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import failed"</span> workflows/github-create-issue.workflow.yaml</code></pre>
+<pre id="code-282"><code class="lang-bash">runnel run --param REPO=owner/name github/github-open-issues.workflow.yaml
+runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import failed"</span> github/github-create-issue.workflow.yaml</code></pre>
 </div>
           <h2 id="adapt-it">Adapt it</h2>
           <ul><li>Other endpoints such as <code>repos/${REPO}/pulls</code> or <code>repos/${REPO}/releases</code> use the same connection and pagination.</li><li>For GitHub Enterprise Server, set <code>GITHUB_URL</code> to <code>https://&lt;host&gt;/api/v3/</code>.</li><li><code>maxItems</code> (default 10,000) limits the issues read; more is an error.</li><li>Public repositories work without a token at far fewer requests per hour – then omit <code>auth</code> and <code>token</code> in the connection.</li></ul>
@@ -213,9 +213,9 @@ runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import fai
           <div class="callout"><p>The files are shown with the example name <code>github</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>
-          <ul><li><code>connections/github.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>workflows/github-open-issues.workflow.yaml</code> – reads all open issues of the repository <code>REPO</code> and logs them; their number is the output <code>COUNT</code>.</li><li><code>workflows/github-create-issue.workflow.yaml</code> – creates an issue with <code>TITLE</code> and <code>BODY</code>; a connector for other workflows, with <code>NUMBER</code> and <code>URL</code> as outputs.</li></ul>
+          <ul><li><code>github/github.connection.yaml</code> – an <code>http</code> connection to the API with the token as bearer.</li><li><code>github/github-open-issues.workflow.yaml</code> – reads all open issues of the repository <code>REPO</code> and logs them; their number is the output <code>COUNT</code>.</li><li><code>github/github-create-issue.workflow.yaml</code> – creates an issue with <code>TITLE</code> and <code>BODY</code>; a connector for other workflows, with <code>NUMBER</code> and <code>URL</code> as outputs.</li></ul>
           <div class="code">
-  <div class="code-head"><span>connections/github.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-283"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>github/github.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-283"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-283"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: GitHub REST API with a token
@@ -229,10 +229,10 @@ runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import fai
     <span class="tok-t">X-GitHub-Api-Version</span>: <span class="tok-s">"2022-11-28"</span></code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/github-open-issues.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-284"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>github/github-open-issues.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-284"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-284"><code class="lang-yaml"><span class="tok-c"># Reads all open issues of a repository, page by page (GitHub names the next page in</span>
 <span class="tok-c"># the header Link), and logs them.</span>
-<span class="tok-c">#   runnel run --param REPO=owner/name workflows/github-open-issues.workflow.yaml</span>
+<span class="tok-c">#   runnel run --param REPO=owner/name github/github-open-issues.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">parameters</span>:
@@ -268,9 +268,9 @@ runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import fai
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report, <span class="tok-t">when</span>: <span class="tok-s">"{{ results.fetch.output.count &gt; 0 }}"</span> }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>workflows/github-create-issue.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-285"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+  <div class="code-head"><span>github/github-create-issue.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-285"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-285"><code class="lang-yaml"><span class="tok-c"># Creates an issue; other workflows call it with core.run-workflow.</span>
-<span class="tok-c">#   runnel run --param REPO=owner/name --param TITLE="Import failed" workflows/github-create-issue.workflow.yaml</span>
+<span class="tok-c">#   runnel run --param REPO=owner/name --param TITLE="Import failed" github/github-create-issue.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">parameters</span>:
@@ -310,8 +310,8 @@ runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import fai
           <p>Run the workflows in the editor with the parameter <code>REPO</code>, or in the project folder:</p>
           <div class="code">
   <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-286"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-286"><code class="lang-bash">runnel run --param REPO=owner/name workflows/github-open-issues.workflow.yaml
-runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import failed"</span> workflows/github-create-issue.workflow.yaml</code></pre>
+<pre id="code-286"><code class="lang-bash">runnel run --param REPO=owner/name github/github-open-issues.workflow.yaml
+runnel run --param REPO=owner/name --param TITLE=<span class="tok-s">"Import failed"</span> github/github-create-issue.workflow.yaml</code></pre>
 </div>
           <h2 id="adapt-it-en">Adapt it</h2>
           <ul><li>Other endpoints such as <code>repos/${REPO}/pulls</code> or <code>repos/${REPO}/releases</code> use the same connection and pagination.</li><li>For GitHub Enterprise Server, set <code>GITHUB_URL</code> to <code>https://&lt;host&gt;/api/v3/</code>.</li><li><code>maxItems</code> (default 10,000) limits the issues read; more is an error.</li><li>Public repositories work without a token at far fewer requests per hour – then omit <code>auth</code> and <code>token</code> in the connection.</li></ul>

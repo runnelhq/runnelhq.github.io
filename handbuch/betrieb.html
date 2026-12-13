@@ -136,6 +136,8 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
             <tbody>
               <tr><td><code>--environment &lt;name&gt;</code></td><td>Environment des Projekts; ohne Angabe das <code>defaultEnvironment</code></td></tr>
               <tr><td><code>--param KEY=VALUE</code></td><td>Parameter setzen, mehrfach möglich</td></tr>
+              <tr><td><code>--params-file &lt;datei&gt;</code></td><td>Parameter aus einem JSON- oder YAML-Objekt, <code>-</code> liest von stdin (höchstens 1 MiB); <code>--param</code> hat Vorrang</td></tr>
+              <tr><td><code>--json</code></td><td>nach dem Lauf ein JSON-Objekt auf stdout (Lauf-ID, Status, Zeiten, Outputs, Zähler, Fehler je Schritt), das Log auf stderr; ein Lauf, der nicht starten konnte, meldet <code>"status": "notStarted"</code></td></tr>
               <tr><td><code>-v</code></td><td>zusätzlich Debug-Meldungen und jeden Start und jedes Ende einer Action bzw. eines Transforms (wie <code>--log-level debug</code>)</td></tr>
               <tr><td><code>--log-level &lt;stufe&gt;</code></td><td><code>debug</code>, <code>info</code> (Standard), <code>warn</code> oder <code>error</code></td></tr>
               <tr><td><code>--log-format json</code></td><td>jede Zeile als JSON-Objekt, z. B. für Splunk oder ELK; Standard <code>text</code></td></tr>
@@ -172,6 +174,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
               <tr><td><code>--log-level</code>, <code>--log-format</code></td><td>Server-Log wie bei <code>run</code>; je beendetem Lauf eine Zeile mit Lauf-ID, Pfad, Trigger, Status, Dauer und Fehler</td></tr>
               <tr><td><code>--history-dir &lt;ordner&gt;</code></td><td>anderer Ordner für die Run-Historie, z. B. portabel neben der exe</td></tr>
               <tr><td><code>--no-triggers</code></td><td>keine Trigger starten und keinen Listener öffnen – zum Bearbeiten, während der Windows-Dienst die Trigger ausführt</td></tr>
+              <tr><td><code>--environment &lt;name&gt;</code></td><td>Environment dieses Servers: gilt für jeden Lauf ohne eigenes Environment (Trigger ohne <code>environment:</code>, Läufe aus dem Editor); Trigger eines anderen Environments sind geladen, aber nicht aktiv</td></tr>
             </tbody>
           </table></div>
           <p>Der Editor ist nur vom eigenen Rechner aus erreichbar. Eine Benutzerverwaltung gibt es bewusst nicht; mehrere Browser können gleichzeitig arbeiten.</p>
@@ -192,19 +195,21 @@ runnel service uninstall</code></pre>
               <tr><td><code>--name &lt;name&gt;</code></td><td>Name des Dienstes, Standard <code>runnel</code> – für mehrere Dienste, z. B. einen je Projekt (dann mit eigenem <code>--port</code> und <code>--triggers</code>)</td></tr>
               <tr><td><code>--account &lt;konto&gt;</code></td><td>Standard <code>LocalService</code> (wenige Rechte, Netzfreigaben nur, wenn sie für jeden lesbar sind). Außerdem <code>NetworkService</code>, <code>LocalSystem</code>, ein Benutzerkonto <code>DOMAIN\user</code> (Passwort wird abgefragt, Recht „Als Dienst anmelden“ nötig) oder ein gMSA <code>DOMAIN\name$</code></td></tr>
               <tr><td><code>--start &lt;art&gt;</code></td><td><code>delayed</code> (Standard: automatisch, kurz nach dem Hochfahren), <code>auto</code> oder <code>manual</code></td></tr>
-              <tr><td><code>--port</code>, <code>--triggers</code></td><td>wie bei <code>serve</code></td></tr>
+              <tr><td><code>--port</code>, <code>--triggers</code>, <code>--environment</code></td><td>wie bei <code>serve</code> – z. B. <code>--environment test</code> auf dem Testrechner und <code>--environment prod</code> auf dem Produktivrechner, mit demselben Projekt aus Git</td></tr>
               <tr><td><code>--editor</code></td><td>auch den Editor anbieten – ohne Anmeldung kann ihn jeder auf dem Rechner mit den Rechten des Dienstkontos nutzen; nur auf Rechnern ohne weitere Benutzer</td></tr>
               <tr><td><code>--stop-timeout</code></td><td>Zeit für laufende Runs beim Stoppen, Standard 30 s</td></tr>
               <tr><td><code>--log-file</code>, <code>--log-max-size</code>, <code>--log-files</code></td><td>Log-Datei (Standard <code>%ProgramData%\runnel\logs\&lt;name&gt;.log</code>), Rotation ab Größe (Standard <code>10MB</code>) und Anzahl alter Dateien (Standard 5)</td></tr>
               <tr><td><code>--log-level</code>, <code>--log-format</code>, <code>--history-dir</code></td><td>wie bei <code>serve</code>; geänderte Einstellungen gelten nach erneutem <code>service install</code></td></tr>
+              <tr><td><code>--no-restart</code>, <code>--update-password</code>, <code>--json</code></td><td>beim erneuten Installieren: laufenden Dienst nicht neu starten; Passwort des Kontos erneut abfragen (auch über stdin); Ergebnis als JSON mit <code>changed</code> und <code>changes</code></td></tr>
             </tbody>
           </table></div>
+          <p><strong>Erneut installieren:</strong> <code>runnel service install</code> lässt sich beliebig oft aufrufen, z. B. aus einem Skript, Ansible oder PowerShell DSC. Ist der Dienst schon da, passt es ihn an die Optionen an und meldet, was sich geändert hat; ein laufender Dienst startet nur neu, wenn sich Programm, Optionen, Konto oder Passwort geändert haben. Das Passwort eines Kontos <code>DOMAIN\user</code> fragt es nur beim ersten Mal, bei einem anderen Konto oder mit <code>--update-password</code> ab. <code>runnel service status --json</code> zeigt den Ist-Zustand mit Konto, Starttyp, Projekt und Optionen.</p>
           <ul>
             <li><strong>Rechte:</strong> Das Dienstkonto muss den Projektordner lesen und die Ausgabeordner beschreiben können.</li>
             <li><strong>Wiederherstellung:</strong> Nach einem Fehler startet Windows den Dienst nach 10 s, 1 min und 5 min neu.</li>
             <li><strong>Stoppen:</strong> Keine neuen Läufe mehr; laufende bekommen <code>--stop-timeout</code>, danach werden sie abgebrochen.</li>
             <li><strong>Log:</strong> vollständig in <code>%ProgramData%\runnel\logs\&lt;name&gt;.log</code> (mit Rotation), Start, Stopp, Warnungen und Fehler zusätzlich in der Ereignisanzeige.</li>
-            <li><strong>Secrets</strong> aus dem lokalen Store liest der Dienst aus seinem eigenen Store: <code>runnel secret set NAME D:\flows --service</code> als Administrator (siehe <a href="projekt.html#secret-store">Secret-Store</a>).</li>
+            <li><strong>Secrets</strong> aus dem lokalen Store liest der Dienst aus seinem eigenen Store: <code>runnel secret set NAME D:\flows --service</code> als Administrator, oder vorhandene Werte des eigenen Stores mit <code>runnel secret copy --to-service D:\flows</code> übernehmen (siehe <a href="projekt.html#secret-store">Secret-Store</a>).</li>
             <li><strong>Läufe</strong> schreibt der Dienst in seine eigene Run-Historie – siehe <a href="#dienst-laeufe">Läufe des Dienstes ansehen</a>.</li>
             <li><strong>Plugins</strong> braucht der Dienst eigens freigegeben: <code>runnel plugins trust --service</code> als Administrator (siehe <a href="plugins.html#freigabe">Plugins</a>).</li>
             <li>Der Dienst startet die <code>runnel.exe</code>, mit der er eingerichtet wurde. Nach dem Verschieben der exe neu einrichten.</li>
@@ -331,6 +336,8 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
             <tbody>
               <tr><td><code>--environment &lt;name&gt;</code></td><td>Environment of the project; without it the <code>defaultEnvironment</code></td></tr>
               <tr><td><code>--param KEY=VALUE</code></td><td>Set a parameter, repeatable</td></tr>
+              <tr><td><code>--params-file &lt;file&gt;</code></td><td>Parameters from a JSON or YAML object, <code>-</code> reads stdin (at most 1 MiB); <code>--param</code> takes precedence</td></tr>
+              <tr><td><code>--json</code></td><td>After the run, a JSON object on stdout (run ID, status, times, outputs, counters, errors per step), the log on stderr; a run that could not start reports <code>"status": "notStarted"</code></td></tr>
               <tr><td><code>-v</code></td><td>Also debug messages and every start and end of an action or transform (like <code>--log-level debug</code>)</td></tr>
               <tr><td><code>--log-level &lt;level&gt;</code></td><td><code>debug</code>, <code>info</code> (default), <code>warn</code> or <code>error</code></td></tr>
               <tr><td><code>--log-format json</code></td><td>Each line as a JSON object, e.g. for Splunk or ELK; default <code>text</code></td></tr>
@@ -367,6 +374,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
               <tr><td><code>--log-level</code>, <code>--log-format</code></td><td>Server log as with <code>run</code>; one line per finished run with run id, path, trigger, status, duration and error</td></tr>
               <tr><td><code>--history-dir &lt;folder&gt;</code></td><td>Another folder for the run history, e.g. portable next to the executable</td></tr>
               <tr><td><code>--no-triggers</code></td><td>Start no triggers and open no listener – for editing while the Windows service runs the triggers</td></tr>
+              <tr><td><code>--environment &lt;name&gt;</code></td><td>Environment of this server: applies to every run without an environment of its own (triggers without <code>environment:</code>, runs from the editor); triggers of another environment are loaded but inactive</td></tr>
             </tbody>
           </table></div>
           <p>The editor is reachable from the same machine only. There is deliberately no user management; several browsers can work at the same time.</p>
@@ -387,19 +395,21 @@ runnel service uninstall</code></pre>
               <tr><td><code>--name &lt;name&gt;</code></td><td>Name of the service, default <code>runnel</code> – for several services, e.g. one per project (each with its own <code>--port</code> and <code>--triggers</code>)</td></tr>
               <tr><td><code>--account &lt;account&gt;</code></td><td>Default <code>LocalService</code> (few rights, network shares only if readable by everyone). Also <code>NetworkService</code>, <code>LocalSystem</code>, a user account <code>DOMAIN\user</code> (password is prompted, needs “Log on as a service”) or a gMSA <code>DOMAIN\name$</code></td></tr>
               <tr><td><code>--start &lt;type&gt;</code></td><td><code>delayed</code> (default: automatic, shortly after boot), <code>auto</code> or <code>manual</code></td></tr>
-              <tr><td><code>--port</code>, <code>--triggers</code></td><td>as for <code>serve</code></td></tr>
+              <tr><td><code>--port</code>, <code>--triggers</code>, <code>--environment</code></td><td>as for <code>serve</code> – e.g. <code>--environment test</code> on the test machine and <code>--environment prod</code> on the production machine, with the same project from Git</td></tr>
               <tr><td><code>--editor</code></td><td>Also serve the editor – without a login, anyone on the computer can use it with the rights of the service account; only on computers without other users</td></tr>
               <tr><td><code>--stop-timeout</code></td><td>Time for running runs when stopping, default 30 s</td></tr>
               <tr><td><code>--log-file</code>, <code>--log-max-size</code>, <code>--log-files</code></td><td>Log file (default <code>%ProgramData%\runnel\logs\&lt;name&gt;.log</code>), rotation from a size (default <code>10MB</code>) and number of old files (default 5)</td></tr>
               <tr><td><code>--log-level</code>, <code>--log-format</code>, <code>--history-dir</code></td><td>As with <code>serve</code>; changed settings apply after running <code>service install</code> again</td></tr>
+              <tr><td><code>--no-restart</code>, <code>--update-password</code>, <code>--json</code></td><td>When installing again: do not restart a running service; prompt for the account's password again (also via stdin); result as JSON with <code>changed</code> and <code>changes</code></td></tr>
             </tbody>
           </table></div>
+          <p><strong>Installing again:</strong> <code>runnel service install</code> can be run any number of times, e.g. from a script, Ansible or PowerShell DSC. If the service already exists, it adapts it to the options and reports what changed; a running service only restarts if the program, options, account or password changed. The password of a <code>DOMAIN\user</code> account is only prompted the first time, for a different account or with <code>--update-password</code>. <code>runnel service status --json</code> shows the current state with account, start type, project and options.</p>
           <ul>
             <li><strong>Permissions:</strong> the service account must be able to read the project folder and write to output folders.</li>
             <li><strong>Recovery:</strong> after a failure, Windows restarts the service after 10 s, 1 min and 5 min.</li>
             <li><strong>Stopping:</strong> no new runs; running ones get <code>--stop-timeout</code>, then they are cancelled.</li>
             <li><strong>Log:</strong> in full in <code>%ProgramData%\runnel\logs\&lt;name&gt;.log</code> (rotated); start, stop, warnings and errors also in the Event Log.</li>
-            <li><strong>Secrets</strong> from the local store are read by the service from its own store: <code>runnel secret set NAME D:\flows --service</code> as administrator (see <a href="projekt.html#secret-store-en">secret store</a>).</li>
+            <li><strong>Secrets</strong> from the local store are read by the service from its own store: <code>runnel secret set NAME D:\flows --service</code> as administrator, or take over existing values from your own store with <code>runnel secret copy --to-service D:\flows</code> (see <a href="projekt.html#secret-store-en">secret store</a>).</li>
             <li><strong>Runs</strong> go into the service's own run history – see <a href="#service-runs">Viewing the service's runs</a>.</li>
             <li><strong>Plugins</strong> must be trusted for the service separately: <code>runnel plugins trust --service</code> as administrator (see <a href="plugins.html#trust">Plugins</a>).</li>
             <li>The service starts the <code>runnel.exe</code> it was set up with. After moving the executable, set it up again.</li>

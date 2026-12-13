@@ -25,16 +25,16 @@
           <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>open-meteo</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner.</p></div>
           <div lang="en">
           <h2 id="what-it-creates">What it creates</h2>
-          <ul><li><code>connections/open-meteo.connection.yaml</code> – an <code>http</code> connection to the API, without sign-in.</li><li><code>workflows/open-meteo.workflow.yaml</code> – reads the current weather for the place in the parameters <code>LAT</code>, <code>LON</code> and <code>PLACE</code> and logs it; the temperature is the output <code>TEMPERATURE</code>.</li></ul>
-          <pre><code class="lang-yaml" data-caption="connections/open-meteo.connection.yaml">kind: Connection
+          <ul><li><code>open-meteo/open-meteo.connection.yaml</code> – an <code>http</code> connection to the API, without sign-in.</li><li><code>open-meteo/open-meteo.workflow.yaml</code> – reads the current weather for the place in the parameters <code>LAT</code>, <code>LON</code> and <code>PLACE</code> and logs it; the temperature is the output <code>TEMPERATURE</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="open-meteo/open-meteo.connection.yaml">kind: Connection
 apiVersion: runnel/v1
 description: Open-Meteo weather API, free without sign-in for non-commercial use
 type: http
 with:
   baseUrl: ${OPEN_METEO_URL}</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/open-meteo.workflow.yaml"># Reads the current temperature and wind speed for a place.
-#   runnel run workflows/open-meteo.workflow.yaml
-#   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/open-meteo.workflow.yaml
+          <pre><code class="lang-yaml" data-caption="open-meteo/open-meteo.workflow.yaml"># Reads the current temperature and wind speed for a place.
+#   runnel run open-meteo/open-meteo.workflow.yaml
+#   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München open-meteo/open-meteo.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -77,8 +77,8 @@ links:
           <p>No account or key is needed.</p>
           <h2 id="try-it">Try it</h2>
           <p>Run the workflow in the editor, or in the project folder:</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/open-meteo.workflow.yaml
-runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/open-meteo.workflow.yaml</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run open-meteo/open-meteo.workflow.yaml
+runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München open-meteo/open-meteo.workflow.yaml</code></pre>
           <p>The log shows e.g. <code>Köln: 7.4 °C, wind 12.3 km/h</code>.</p>
           <h2 id="adapt-it">Adapt it</h2>
           <ul><li>Set <code>LAT</code>, <code>LON</code> and <code>PLACE</code> as parameters or change their defaults.</li><li>Request more values under <code>current</code>, e.g. <code>relative_humidity_2m</code>; they appear under <code>body.current</code>.</li><li>For commercial use, observe Open-Meteo's terms.</li></ul>
@@ -93,16 +93,16 @@ runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/
           <div class="callout"><p>The files are shown with the example name <code>open-meteo</code>; choose your own name when you take them over and replace it everywhere. To take it over, copy the files below into an existing project – paths are relative to the project folder.</p></div>
           <div lang="en">
           <h2 id="what-it-creates-en">What it creates</h2>
-          <ul><li><code>connections/open-meteo.connection.yaml</code> – an <code>http</code> connection to the API, without sign-in.</li><li><code>workflows/open-meteo.workflow.yaml</code> – reads the current weather for the place in the parameters <code>LAT</code>, <code>LON</code> and <code>PLACE</code> and logs it; the temperature is the output <code>TEMPERATURE</code>.</li></ul>
-          <pre><code class="lang-yaml" data-caption="connections/open-meteo.connection.yaml">kind: Connection
+          <ul><li><code>open-meteo/open-meteo.connection.yaml</code> – an <code>http</code> connection to the API, without sign-in.</li><li><code>open-meteo/open-meteo.workflow.yaml</code> – reads the current weather for the place in the parameters <code>LAT</code>, <code>LON</code> and <code>PLACE</code> and logs it; the temperature is the output <code>TEMPERATURE</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="open-meteo/open-meteo.connection.yaml">kind: Connection
 apiVersion: runnel/v1
 description: Open-Meteo weather API, free without sign-in for non-commercial use
 type: http
 with:
   baseUrl: ${OPEN_METEO_URL}</code></pre>
-          <pre><code class="lang-yaml" data-caption="workflows/open-meteo.workflow.yaml"># Reads the current temperature and wind speed for a place.
-#   runnel run workflows/open-meteo.workflow.yaml
-#   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/open-meteo.workflow.yaml
+          <pre><code class="lang-yaml" data-caption="open-meteo/open-meteo.workflow.yaml"># Reads the current temperature and wind speed for a place.
+#   runnel run open-meteo/open-meteo.workflow.yaml
+#   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München open-meteo/open-meteo.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -145,8 +145,8 @@ links:
           <p>No account or key is needed.</p>
           <h2 id="try-it-en">Try it</h2>
           <p>Run the workflow in the editor, or in the project folder:</p>
-          <pre><code class="lang-bash" data-caption="PowerShell">runnel run workflows/open-meteo.workflow.yaml
-runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/open-meteo.workflow.yaml</code></pre>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run open-meteo/open-meteo.workflow.yaml
+runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München open-meteo/open-meteo.workflow.yaml</code></pre>
           <p>The log shows e.g. <code>Köln: 7.4 °C, wind 12.3 km/h</code>.</p>
           <h2 id="adapt-it-en">Adapt it</h2>
           <ul><li>Set <code>LAT</code>, <code>LON</code> and <code>PLACE</code> as parameters or change their defaults.</li><li>Request more values under <code>current</code>, e.g. <code>relative_humidity_2m</code>; they appear under <code>body.current</code>.</li><li>For commercial use, observe Open-Meteo's terms.</li></ul>
