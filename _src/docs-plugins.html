@@ -92,7 +92,7 @@ runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
           </ul>
 
           <h2 id="rust">2. Ein Plugin in Rust</h2>
-          <p>Das <a href="https://github.com/runnelhq/sdk-rust">Rust-SDK</a> (Crate <code>runnel-plugin</code>, dazu <code>runnel-plugin-derive</code> für <code>#[derive(Config)]</code>) folgt dem Go-SDK in Umfang und Verhalten; beide beantworten dieselben Transkripte des Protokolls. Es braucht Rust ab 1.87 (Edition 2024) und im Plugin nur <code>serde</code> und <code>serde_json</code>. Auf crates.io ist es noch nicht; eingebunden wird es über das Git-Tag:</p>
+          <p>Das <a href="https://github.com/runnelhq/sdk-rust">Rust-SDK</a> (Crate <code>runnel-plugin</code>, dazu <code>runnel-plugin-derive</code> für <code>#[derive(Config)]</code>) folgt dem Go-SDK in Umfang und Verhalten; beide beantworten dieselben Transkripte des Protokolls. Es braucht Rust ab 1.88 (Edition 2024) und im Plugin nur <code>serde</code> und <code>serde_json</code>. Auf crates.io ist es noch nicht; eingebunden wird es über das Git-Tag:</p>
 <pre><code class="lang-text" data-caption="Cargo.toml">[dependencies]
 runnel-plugin = { git = "https://github.com/runnelhq/sdk-rust", tag = "v…" }   # neuestes Tag von sdk-rust
 serde = { version = "1", features = ["derive"] }
@@ -245,7 +245,7 @@ runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
           </ul>
 
           <h2 id="rust-en">2. A plugin in Rust</h2>
-          <p>The <a href="https://github.com/runnelhq/sdk-rust">Rust SDK</a> (crate <code>runnel-plugin</code>, plus <code>runnel-plugin-derive</code> for <code>#[derive(Config)]</code>) follows the Go SDK in scope and behaviour; both answer the same protocol transcripts. It needs Rust 1.87 or later (edition 2024) and only <code>serde</code> and <code>serde_json</code> in the plugin. It is not on crates.io yet; include it via the Git tag:</p>
+          <p>The <a href="https://github.com/runnelhq/sdk-rust">Rust SDK</a> (crate <code>runnel-plugin</code>, plus <code>runnel-plugin-derive</code> for <code>#[derive(Config)]</code>) follows the Go SDK in scope and behaviour; both answer the same protocol transcripts. It needs Rust 1.88 or later (edition 2024) and only <code>serde</code> and <code>serde_json</code> in the plugin. It is not on crates.io yet; include it via the Git tag:</p>
 <pre><code class="lang-text" data-caption="Cargo.toml">[dependencies]
 runnel-plugin = { git = "https://github.com/runnelhq/sdk-rust", tag = "v…" }   # latest tag of sdk-rust
 serde = { version = "1", features = ["derive"] }
