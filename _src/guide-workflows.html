@@ -94,6 +94,7 @@
             </tbody>
           </table></div>
           <p><code>joinTimeout</code> begrenzt bei <code>all</code> und <code>allSucceeded</code> das Warten. Der Projektstandard steht in <code>project.yaml</code> unter <code>settings.defaultJoin</code>. Als Sammelpunkt mehrerer Zweige eignet sich <code>core.dummy</code>. Beachte: <code>join: all</code> startet auch, wenn ein Zweig fehlgeschlagen ist – soll der Schritt nur nach lauter Erfolgen laufen, <code>allSucceeded</code> nehmen. Im Editor zeigt ein Schild über der Action den Join (∧ <code>all</code>, ∧✔ <code>allSucceeded</code>, ∨ <code>first</code>, ⇉ <code>each</code>), wenn er vom Projektstandard abweicht.</p>
+          <p><strong>Join hinter einer Schleife:</strong> Führt ein Link aus einer Schleife (<code>loop: true</code>) in eine Action mit mehreren eingehenden Links, sieht deren Join schon das Ergebnis jedes Durchlaufs, nicht erst das des letzten. <code>runnel validate</code> und der Editor warnen an so einem Link. Soll nur eine Action bei Fehlern wiederholt werden, ist <code>retry</code> der einfachere Weg.</p>
 
           <h2 id="ergebnisse">Ergebnisse weiterverwenden</h2>
           <p>Viele Actions liefern Ausgabedaten, z. B. <code>file.list</code> die Dateien, <code>http.request</code> Status und Antwort, <code>core.run-pipeline</code> die Zähler der Transforms. In Ausdrücken:</p>
@@ -202,6 +203,7 @@
             </tbody>
           </table></div>
           <p><code>joinTimeout</code> limits the wait with <code>all</code> and <code>allSucceeded</code>. The project default is <code>settings.defaultJoin</code> in <code>project.yaml</code>. <code>core.dummy</code> works well as a collection point for several branches. Note: <code>join: all</code> also starts if a branch failed – if the step should only run after all succeeded, use <code>allSucceeded</code>. In the editor a badge above the action shows the join (∧ <code>all</code>, ∧✔ <code>allSucceeded</code>, ∨ <code>first</code>, ⇉ <code>each</code>) when it differs from the project default.</p>
+          <p><strong>Join behind a loop:</strong> if a link leads from a loop (<code>loop: true</code>) into an action with several incoming links, its join already sees the result of every pass, not only that of the last. <code>runnel validate</code> and the editor warn at such a link. To repeat a single action on errors, <code>retry</code> is the simpler way.</p>
 
           <h2 id="results">Using results</h2>
           <p>Many actions return output data, e.g. <code>file.list</code> the files, <code>http.request</code> status and response, <code>core.run-pipeline</code> the transform counts. In expressions:</p>
