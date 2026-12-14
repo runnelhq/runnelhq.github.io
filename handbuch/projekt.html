@@ -173,7 +173,7 @@
           </div>
 
           <h2 id="parameter">Parameter</h2>
-          <p>Parameter sind die Eingaben eines Workflows oder einer Pipeline. Sie haben einen Typ und optional erlaubte Werte; Standardwerte und übergebene Werte werden geprüft.</p>
+          <p>Parameter sind die Eingaben eines Workflows oder einer Pipeline. Sie haben einen Typ und optional erlaubte Werte; Standardwerte und übergebene Werte werden geprüft. Ein Wert, der beim Start übergeben wird – mit <code>--param</code>, über einen HTTP- oder Datei-Trigger, <code>POST /api/v1/runs</code> oder aus einem aufrufenden Workflow –, ist Daten: <code>{{ … }}</code> und <code>${…}</code> darin werden nicht ausgewertet. In Ausdrücken nutzt man ihn als <code>params.NAME</code>.</p>
 <div class="code">
   <div class="code-head"><span>Parameter</span><button class="copy-btn" type="button" data-copy-from="code-387"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-387"><code class="lang-yaml"><span class="tok-t">parameters</span>:
@@ -392,7 +392,7 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
           </div>
 
           <h2 id="parameters">Parameters</h2>
-          <p>Parameters are the inputs of a workflow or pipeline. They have a type and optionally allowed values; defaults and passed values are checked.</p>
+          <p>Parameters are the inputs of a workflow or pipeline. They have a type and optionally allowed values; defaults and passed values are checked. A value passed at start – with <code>--param</code>, via an HTTP or file trigger, <code>POST /api/v1/runs</code> or from a calling workflow – is data: <code>{{ … }}</code> and <code>${…}</code> in it are not evaluated. In expressions, use it as <code>params.NAME</code>.</p>
 <div class="code">
   <div class="code-head"><span>Parameters</span><button class="copy-btn" type="button" data-copy-from="code-394"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
 <pre id="code-394"><code class="lang-yaml"><span class="tok-t">parameters</span>:

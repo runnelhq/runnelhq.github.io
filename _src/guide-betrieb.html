@@ -22,17 +22,17 @@
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Befehl</th><th>Zweck</th></tr></thead>
             <tbody>
-              <tr><td><code>runnel init [ordner]</code></td><td>neues Projekt mit Beispiel-Workflow anlegen</td></tr>
+              <tr><td><code>runnel init [ordner]</code></td><td>neues Projekt mit Beispiel-Workflow anlegen; mit <code>--force</code> auch in einem Ordner, der nicht leer ist (vorhandene Dateien bleiben)</td></tr>
               <tr><td><code>runnel validate &lt;pfad…&gt;</code></td><td>Workflows, Pipelines, Trigger und Projektdateien prüfen</td></tr>
               <tr><td><code>runnel run &lt;datei&gt;</code></td><td>einen Workflow oder eine Pipeline einmal ausführen</td></tr>
               <tr><td><code>runnel serve [projektordner]</code></td><td>Editor im Browser und Trigger starten</td></tr>
               <tr><td><code>runnel triggers [projektordner]</code></td><td>Trigger mit Zeitplan und nächstem Zeitpunkt auflisten</td></tr>
               <tr><td><code>runnel runs [projektordner] [lauf-id]</code></td><td>Läufe aus der <a href="#historie">Run-Historie</a> auflisten oder einen mit Log zeigen</td></tr>
               <tr><td><code>runnel plugins [trust|untrust] [projektordner]</code></td><td><a href="plugins.html">Plugins</a> anzeigen und freigeben</td></tr>
-              <tr><td><code>runnel secret set|list|delete|missing</code></td><td>Secrets im <a href="projekt.html#secret-store">lokalen Store</a> pflegen</td></tr>
+              <tr><td><code>runnel secret set|list|delete|missing|copy</code></td><td>Secrets im <a href="projekt.html#secret-store">lokalen Store</a> pflegen, mit <code>copy --to-service</code> in den Store des Dienstes übernehmen</td></tr>
               <tr><td><code>runnel health</code></td><td><a href="#zustand">Zustand</a> des laufenden Servers oder Dienstes, für Monitoring</td></tr>
               <tr><td><code>runnel service …</code></td><td>Windows-Dienst einrichten und steuern</td></tr>
-              <tr><td><code>runnel catalog [typ]</code></td><td>Bausteine nachschlagen, mit <code>--json</code> als JSON Schema</td></tr>
+              <tr><td><code>runnel catalog [typ]</code></td><td>Bausteine nachschlagen, mit <code>--json</code> als JSON Schema; <code>--expressions</code> listet die Funktionen der Ausdrücke</td></tr>
               <tr><td><code>runnel schema &lt;art&gt;</code></td><td>JSON Schema einer Dateiart: <code>project</code>, <code>environment</code>, <code>connection</code>, <code>trigger</code>, <code>plugin</code></td></tr>
               <tr><td><code>runnel version</code></td><td>Version, Commit und Plattform</td></tr>
             </tbody>
@@ -58,6 +58,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
               <tr><td><code>--log-level &lt;stufe&gt;</code></td><td><code>debug</code>, <code>info</code> (Standard), <code>warn</code> oder <code>error</code></td></tr>
               <tr><td><code>--log-format json</code></td><td>jede Zeile als JSON-Objekt, z. B. für Splunk oder ELK; Standard <code>text</code></td></tr>
               <tr><td><code>--history &lt;art&gt;</code></td><td>ob der Lauf in der Run-Historie bleibt: <code>all</code>, <code>errors</code> oder <code>none</code>; ohne Angabe <code>settings.history.cli</code> des Projekts</td></tr>
+              <tr><td><code>--no-on-error</code></td><td>keinen Fehler-Workflow (<code>settings.onError</code>) starten, wenn der Lauf fehlschlägt</td></tr>
             </tbody>
           </table></div>
           <p>Pipelines zeigen am Ende je Transform, wie viele Datensätze er gelesen, geschrieben und an Fehler-Links gegeben hat. <strong>Strg+C</strong> bricht einen Lauf sauber ab; ein zweites Strg+C beendet sofort.</p>
@@ -78,6 +79,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
 <pre><code class="lang-bash" data-caption="PowerShell">runnel serve D:\flows
 # Editor: http://127.0.0.1:7300</code></pre>
           <p>Der Editor zeigt Workflows und Pipelines als Canvas und als YAML, prüft beim Tippen, startet Läufe und zeigt sie live. Ein Schritt lässt sich aus der Palette direkt auf einen Link ziehen, um ihn zwischen zwei Schritte einzufügen. Der Tab „Runs“ zeigt die Run-Historie mit Filtern; „Open on canvas“ zeigt einen früheren Lauf mit Status und Log auf dem Canvas. Nach einem Lauf aus dem Editor zeigt der Tab „Data“ je Schritt, was ihn erreicht hat und was er geliefert hat – als Baum, JSON oder Tabelle, bei <code>forEach</code> je Eintrag; „Copy path“ übernimmt den Pfad eines Werts für Ausdrücke. Jeder Link zeigt danach, ob er gefolgt ist (durchgezogen, gestrichelt mit ⊘ oder gepunktet, wenn nicht ausgewertet); ein Klick auf das Zeichen nennt die Werte der Bedingung. Secrets erscheinen als <code>***</code>; die Daten bleiben nur im Speicher, bis zum nächsten Lauf aus dem Editor. Er arbeitet auf denselben Dateien wie die CLI – Änderungen aus Git oder einem Texteditor erkennt er beim Speichern (Konfliktdialog). Solange <code>serve</code> läuft, starten auch die Trigger des Projekts.</p>
+          <p>Zum Arbeiten mit der Tastatur: <strong>Strg+P</strong> öffnet eine Datei über ihren Namen, <strong>Strg+Umschalt+F</strong> sucht im ganzen Projekt (Treffer im Tab „Search“, F4 springt zum nächsten). <strong>Strg+B</strong>, <strong>Strg+J</strong> und <strong>Strg+Umschalt+B</strong> blenden Explorer, unteres Panel und Eigenschaften aus und ein, <strong>Strg+Umschalt+Enter</strong> maximiert den Canvas. Tabs lassen sich mit der Maus ziehen oder mit <strong>Alt+Umschalt+←/→</strong> verschieben; der Editor merkt sich die offenen Tabs je Projekt. <strong>?</strong> zeigt alle Tastenkürzel.</p>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Option</th><th>Bedeutung</th></tr></thead>
             <tbody>
@@ -139,8 +141,9 @@ runnel serve --triggers 0.0.0.0:7301 --triggers-cert C:\certs\runnel.crt --trigg
           <h2 id="zustand">Zustand und Überwachung</h2>
 <pre><code class="lang-bash" data-caption="PowerShell">runnel health                        # Server auf 127.0.0.1:7300
 runnel health --service-name runnel  # Port des installierten Dienstes
+runnel health --addr 127.0.0.1:7310 --timeout 30s
 runnel health --json</code></pre>
-          <p><code>runnel health</code> fragt den laufenden Server bzw. Dienst auf diesem Rechner nach seinem Zustand (<code>GET /api/v1/health</code>, nur lokal): Scheduler, Trigger-Dateien, letzter fehlgeschlagener Lauf, Run-Historie, freier Platz im Datenordner und Listener der HTTP-Trigger mit dem Ablauf seines Zertifikats. Die Exit-Codes passen zu Monitoring-Werkzeugen wie PRTG, Zabbix oder Checkmk:</p>
+          <p><code>runnel health</code> fragt den laufenden Server bzw. Dienst auf diesem Rechner nach seinem Zustand (<code>GET /api/v1/health</code>, nur lokal): Scheduler, Trigger-Dateien, letzter fehlgeschlagener Lauf, Run-Historie, freier Platz im Datenordner und Listener der HTTP-Trigger mit dem Ablauf seines Zertifikats. <code>--addr</code> fragt einen Server auf einer anderen Adresse dieses Rechners, <code>--timeout</code> bestimmt, wie lange auf die Antwort gewartet wird (Standard 10 s). Die Exit-Codes passen zu Monitoring-Werkzeugen wie PRTG, Zabbix oder Checkmk:</p>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Exit-Code</th><th>Zustand</th></tr></thead>
             <tbody>
@@ -201,17 +204,17 @@ runnel runs D:\flows 01M8A0J23JPQ51SMYGQSCD41PR</code></pre>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
             <tbody>
-              <tr><td><code>runnel init [folder]</code></td><td>Create a new project with an example workflow</td></tr>
+              <tr><td><code>runnel init [folder]</code></td><td>Create a new project with an example workflow; with <code>--force</code> also in a folder that is not empty (existing files are kept)</td></tr>
               <tr><td><code>runnel validate &lt;path…&gt;</code></td><td>Check workflows, pipelines, triggers and project files</td></tr>
               <tr><td><code>runnel run &lt;file&gt;</code></td><td>Run a workflow or a pipeline once</td></tr>
               <tr><td><code>runnel serve [project folder]</code></td><td>Start the browser-based editor and the triggers</td></tr>
               <tr><td><code>runnel triggers [project folder]</code></td><td>List triggers with schedule and next time</td></tr>
               <tr><td><code>runnel runs [project folder] [run id]</code></td><td>List runs from the <a href="#history-en">run history</a> or show one with its log</td></tr>
               <tr><td><code>runnel plugins [trust|untrust] [project folder]</code></td><td>List and trust <a href="plugins.html">plugins</a></td></tr>
-              <tr><td><code>runnel secret set|list|delete|missing</code></td><td>Maintain secrets in the <a href="projekt.html#secret-store-en">local store</a></td></tr>
+              <tr><td><code>runnel secret set|list|delete|missing|copy</code></td><td>Maintain secrets in the <a href="projekt.html#secret-store-en">local store</a>, take them over into the service's store with <code>copy --to-service</code></td></tr>
               <tr><td><code>runnel health</code></td><td><a href="#health">Health</a> of the running server or service, for monitoring</td></tr>
               <tr><td><code>runnel service …</code></td><td>Set up and control the Windows service</td></tr>
-              <tr><td><code>runnel catalog [type]</code></td><td>Look up components, with <code>--json</code> as JSON Schema</td></tr>
+              <tr><td><code>runnel catalog [type]</code></td><td>Look up components, with <code>--json</code> as JSON Schema; <code>--expressions</code> lists the functions of expressions</td></tr>
               <tr><td><code>runnel schema &lt;kind&gt;</code></td><td>JSON Schema of a file kind: <code>project</code>, <code>environment</code>, <code>connection</code>, <code>trigger</code>, <code>plugin</code></td></tr>
               <tr><td><code>runnel version</code></td><td>Version, commit and platform</td></tr>
             </tbody>
@@ -237,6 +240,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
               <tr><td><code>--log-level &lt;level&gt;</code></td><td><code>debug</code>, <code>info</code> (default), <code>warn</code> or <code>error</code></td></tr>
               <tr><td><code>--log-format json</code></td><td>Each line as a JSON object, e.g. for Splunk or ELK; default <code>text</code></td></tr>
               <tr><td><code>--history &lt;kind&gt;</code></td><td>Whether the run stays in the run history: <code>all</code>, <code>errors</code> or <code>none</code>; if omitted, <code>settings.history.cli</code> of the project</td></tr>
+              <tr><td><code>--no-on-error</code></td><td>Start no error workflow (<code>settings.onError</code>) when the run fails</td></tr>
             </tbody>
           </table></div>
           <p>Pipelines show at the end how many records each transform read, wrote and passed to error links. <strong>Ctrl+C</strong> cancels a run cleanly; a second Ctrl+C exits immediately.</p>
@@ -257,6 +261,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
 <pre><code class="lang-bash" data-caption="PowerShell">runnel serve D:\flows
 # editor: http://127.0.0.1:7300</code></pre>
           <p>The editor shows workflows and pipelines as a canvas and as YAML, checks while you type, starts runs and shows them live. A step can be dragged from the palette straight onto a link to insert it between two steps. The “Runs” tab shows the run history with filters; “Open on canvas” shows an earlier run with status and log on the canvas. After a run from the editor the “Data” tab shows per step what reached it and what it delivered – as a tree, JSON or table, per entry for <code>forEach</code>; “Copy path” takes a value's path for expressions. Afterwards every link shows whether it was followed (solid, dashed with ⊘, or dotted when not evaluated); a click on the sign shows the values of its condition. Secrets appear as <code>***</code>; the data stays in memory only, until the next run from the editor. It works on the same files as the CLI – changes from Git or a text editor are detected when saving (conflict dialog). While <code>serve</code> runs, the project's triggers start too.</p>
+          <p>For working with the keyboard: <strong>Ctrl+P</strong> opens a file by its name, <strong>Ctrl+Shift+F</strong> searches the whole project (matches in the “Search” tab, F4 jumps to the next). <strong>Ctrl+B</strong>, <strong>Ctrl+J</strong> and <strong>Ctrl+Shift+B</strong> hide and show the explorer, bottom panel and properties, <strong>Ctrl+Shift+Enter</strong> maximizes the canvas. Tabs can be dragged with the mouse or moved with <strong>Alt+Shift+←/→</strong>; the editor remembers the open tabs per project. <strong>?</strong> shows all keyboard shortcuts.</p>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
             <tbody>
@@ -318,8 +323,9 @@ runnel serve --triggers 0.0.0.0:7301 --triggers-cert C:\certs\runnel.crt --trigg
           <h2 id="health">Health and monitoring</h2>
 <pre><code class="lang-bash" data-caption="PowerShell">runnel health                        # server on 127.0.0.1:7300
 runnel health --service-name runnel  # port of the installed service
+runnel health --addr 127.0.0.1:7310 --timeout 30s
 runnel health --json</code></pre>
-          <p><code>runnel health</code> asks the running server or service on this computer for its state (<code>GET /api/v1/health</code>, local only): scheduler, trigger files, last failed run, run history, free space in the data folder and the HTTP trigger listener with the expiry of its certificate. The exit codes suit monitoring tools such as PRTG, Zabbix or Checkmk:</p>
+          <p><code>runnel health</code> asks the running server or service on this computer for its state (<code>GET /api/v1/health</code>, local only): scheduler, trigger files, last failed run, run history, free space in the data folder and the HTTP trigger listener with the expiry of its certificate. <code>--addr</code> asks a server at another address on this computer, <code>--timeout</code> sets how long to wait for the answer (default 10 s). The exit codes suit monitoring tools such as PRTG, Zabbix or Checkmk:</p>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Exit code</th><th>State</th></tr></thead>
             <tbody>

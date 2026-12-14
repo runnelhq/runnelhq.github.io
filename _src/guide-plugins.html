@@ -23,7 +23,7 @@
           <ul>
             <li><strong>Im Projekt:</strong> Jedes Plugin ist ein Ordner <code>&lt;name&gt;/</code> mit einer Datei <code>&lt;name&gt;.plugin.yaml</code> und seinem Programm; wo der Ordner liegt, ist frei (Vorschlag: <code>plugins/</code>). Dateien im Ordner eines Plugins zählen nicht als Bausteine des Projekts. Plugins gelten nur für dieses Projekt; ein Projektordner enthält so alles, was er zum Laufen braucht.</li>
             <li><strong>Eigener Prozess:</strong> Runnel startet das Plugin bei Bedarf als Kindprozess und spricht über stdin/stdout mit ihm – ohne offenen Port. Je Lauf gibt es einen Prozess je Plugin; er endet mit dem Lauf. Stürzt ein Plugin ab, scheitert der Lauf, nicht der Server.</li>
-            <li><strong>Eigener Namensraum:</strong> Die Typen eines Plugins beginnen mit seinem Namensraum, z. B. <code>ldap.search</code>. Eingebaute Namensräume wie <code>core</code> oder <code>http</code> kann ein Plugin nicht belegen.</li>
+            <li><strong>Eigener Namensraum:</strong> Die Typen eines Plugins beginnen mit seinem Namensraum, z. B. <code>ldap.search</code>. Eingebaute Namensräume wie <code>core</code> oder <code>http</code> kann ein Plugin nicht belegen; <code>project</code> ist für die Bausteine eines Projekts reserviert, ein Plugin damit wird beim Laden abgelehnt.</li>
             <li><strong>Erst nach Freigabe:</strong> Ein Plugin ist Code mit den Rechten von Runnel. Runnel startet es erst, wenn es auf diesem Rechner für dieses Projekt freigegeben ist – ein geklontes Projekt führt beim Öffnen oder Prüfen also keinen fremden Code aus.</li>
           </ul>
 
@@ -132,7 +132,7 @@ with:
           <ul>
             <li><strong>In the project:</strong> each plugin is a folder <code>&lt;name&gt;/</code> with a file <code>&lt;name&gt;.plugin.yaml</code> and its program; the folder can be anywhere (suggested: <code>plugins/</code>). Files in a plugin's folder do not count as components of the project. Plugins apply to this project only; that way a project folder contains everything it needs to run.</li>
             <li><strong>A process of its own:</strong> Runnel starts the plugin when needed as a child process and talks to it over stdin/stdout – no open port. There is one process per plugin and run; it ends with the run. If a plugin crashes, the run fails, not the server.</li>
-            <li><strong>Its own namespace:</strong> a plugin's types start with its namespace, e.g. <code>ldap.search</code>. A plugin cannot take built-in namespaces such as <code>core</code> or <code>http</code>.</li>
+            <li><strong>Its own namespace:</strong> a plugin's types start with its namespace, e.g. <code>ldap.search</code>. A plugin cannot take built-in namespaces such as <code>core</code> or <code>http</code>; <code>project</code> is reserved for the components of a project, a plugin using it is rejected when loading.</li>
             <li><strong>Only once trusted:</strong> a plugin is code with Runnel's rights. Runnel starts it only once it is trusted on this computer for this project – so a cloned project runs no foreign code when it is opened or validated.</li>
           </ul>
 

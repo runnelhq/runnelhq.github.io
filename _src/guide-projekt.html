@@ -89,7 +89,7 @@ secretStore: env</code></pre>
           </div>
 
           <h2 id="parameter">Parameter</h2>
-          <p>Parameter sind die Eingaben eines Workflows oder einer Pipeline. Sie haben einen Typ und optional erlaubte Werte; Standardwerte und übergebene Werte werden geprüft.</p>
+          <p>Parameter sind die Eingaben eines Workflows oder einer Pipeline. Sie haben einen Typ und optional erlaubte Werte; Standardwerte und übergebene Werte werden geprüft. Ein Wert, der beim Start übergeben wird – mit <code>--param</code>, über einen HTTP- oder Datei-Trigger, <code>POST /api/v1/runs</code> oder aus einem aufrufenden Workflow –, ist Daten: <code>{{ … }}</code> und <code>${…}</code> darin werden nicht ausgewertet. In Ausdrücken nutzt man ihn als <code>params.NAME</code>.</p>
 <pre><code class="lang-yaml" data-caption="Parameter">parameters:
   - name: DAYS
     description: Wie viele Tage zurück
@@ -287,7 +287,7 @@ secretStore: env</code></pre>
           </div>
 
           <h2 id="parameters">Parameters</h2>
-          <p>Parameters are the inputs of a workflow or pipeline. They have a type and optionally allowed values; defaults and passed values are checked.</p>
+          <p>Parameters are the inputs of a workflow or pipeline. They have a type and optionally allowed values; defaults and passed values are checked. A value passed at start – with <code>--param</code>, via an HTTP or file trigger, <code>POST /api/v1/runs</code> or from a calling workflow – is data: <code>{{ … }}</code> and <code>${…}</code> in it are not evaluated. In expressions, use it as <code>params.NAME</code>.</p>
 <pre><code class="lang-yaml" data-caption="Parameters">parameters:
   - name: DAYS
     description: How many days back
