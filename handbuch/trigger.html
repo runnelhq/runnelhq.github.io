@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trigger – Runnel</title>
-  <meta name="description" content="Trigger in Runnel: Workflows und Pipelines nach Zeitplan, im Intervall, bei neuen Dateien oder per HTTP starten.">
+  <meta name="description" content="Trigger in Runnel: Workflows und Pipelines nach Zeitplan, im Intervall, bei neuen Dateien, per HTTP oder nach einem anderen Lauf starten.">
   <meta name="title-en" content="Triggers – Runnel">
-  <meta name="description-en" content="Triggers in Runnel: start workflows and pipelines on a schedule, at intervals, for new files or via HTTP.">
+  <meta name="description-en" content="Triggers in Runnel: start workflows and pipelines on a schedule, at intervals, for new files, via HTTP or after another run.">
   <meta name="theme-color" content="#0A6DA6">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../favicon.ico" sizes="any">
@@ -87,8 +87,8 @@
 
 <main id="main" class="docs-page">
 <div class="wrap docs-layout">
-      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html" aria-current="page"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#gemeinsam">Gemeinsame Felder</a></li><li><a href="#cron">Zeitplan (cron)</a></li><li><a href="#interval">Intervall (interval)</a></li><li><a href="#file">Neue Dateien (file)</a></li><li><a href="#http">HTTP (http)</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#common">Common fields</a></li><li><a href="#cron-en">Schedule (cron)</a></li><li><a href="#interval-en">Interval (interval)</a></li><li><a href="#file-en">New files (file)</a></li><li><a href="#http-en">HTTP (http)</a></li></ul></details>
-<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/trigger.html" aria-current="page"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#gemeinsam">Gemeinsame Felder</a></li><li><a href="#cron">Zeitplan (cron)</a></li><li><a href="#interval">Intervall (interval)</a></li><li><a href="#file">Neue Dateien (file)</a></li><li><a href="#http">HTTP (http)</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#common">Common fields</a></li><li><a href="#cron-en">Schedule (cron)</a></li><li><a href="#interval-en">Interval (interval)</a></li><li><a href="#file-en">New files (file)</a></li><li><a href="#http-en">HTTP (http)</a></li></ul></aside>
+      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/actions.html"><span data-lang-block="de">Eigene Actions</span><span data-lang-block="en" hidden>Actions of your own</span></a></li><li><a href="../handbuch/trigger.html" aria-current="page"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/tests.html"><span data-lang-block="de">Tests</span><span data-lang-block="en" hidden>Tests</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#gemeinsam">Gemeinsame Felder</a></li><li><a href="#cron">Zeitplan (cron)</a></li><li><a href="#interval">Intervall (interval)</a></li><li><a href="#file">Neue Dateien (file)</a></li><li><a href="#http">HTTP (http)</a></li><li><a href="#after">Nach einem anderen Lauf (after)</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#common">Common fields</a></li><li><a href="#cron-en">Schedule (cron)</a></li><li><a href="#interval-en">Interval (interval)</a></li><li><a href="#file-en">New files (file)</a></li><li><a href="#http-en">HTTP (http)</a></li><li><a href="#after-en">After another run (after)</a></li></ul></details>
+<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/actions.html"><span data-lang-block="de">Eigene Actions</span><span data-lang-block="en" hidden>Actions of your own</span></a></li><li><a href="../handbuch/trigger.html" aria-current="page"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/tests.html"><span data-lang-block="de">Tests</span><span data-lang-block="en" hidden>Tests</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#gemeinsam">Gemeinsame Felder</a></li><li><a href="#cron">Zeitplan (cron)</a></li><li><a href="#interval">Intervall (interval)</a></li><li><a href="#file">Neue Dateien (file)</a></li><li><a href="#http">HTTP (http)</a></li><li><a href="#after">Nach einem anderen Lauf (after)</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#common">Common fields</a></li><li><a href="#cron-en">Schedule (cron)</a></li><li><a href="#interval-en">Interval (interval)</a></li><li><a href="#file-en">New files (file)</a></li><li><a href="#http-en">HTTP (http)</a></li><li><a href="#after-en">After another run (after)</a></li></ul></aside>
 
       <div class="docs-content">
         <!-- ===================== DEUTSCH ===================== -->
@@ -102,25 +102,25 @@
             <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
             <tbody>
               <tr><td><code>kind</code>, <code>apiVersion</code></td><td><code>Trigger</code>, <code>runnel/v1</code>; der Name ist der Dateiname ohne Endung</td></tr>
-              <tr><td><code>type</code></td><td><code>cron</code>, <code>interval</code>, <code>file</code> oder <code>http</code></td></tr>
+              <tr><td><code>type</code></td><td><code>cron</code>, <code>interval</code>, <code>file</code>, <code>http</code> oder <code>after</code></td></tr>
               <tr><td><code>workflow</code> oder <code>pipeline</code></td><td>Name des Workflows bzw. der Pipeline, die startet (genau eines)</td></tr>
               <tr><td><code>environment</code></td><td>Environment des Laufs; leer: das Environment des Servers (<code>--environment</code>), sonst das Standard-Environment. Läuft der Server mit einem anderen Environment, ist der Trigger geladen, aber nicht aktiv</td></tr>
-              <tr><td><code>params</code></td><td>feste Werte für Parameter des Ziels</td></tr>
+              <tr><td><code>params</code></td><td>feste Werte für Parameter des Ziels; Ausdrücke <code>{{ … }}</code> nur bei <code>after</code></td></tr>
               <tr><td><code>enabled</code></td><td><code>false</code>: bleibt im Projekt, startet aber nichts</td></tr>
               <tr><td><code>with</code></td><td>Einstellungen des Typs (unten); unbekannte Felder sind ein Fehler</td></tr>
             </tbody>
           </table></div>
           <ul>
-            <li>Geänderte Trigger-Dateien übernimmt der Server ohne Neustart.</li>
+            <li>Geänderte Trigger-Dateien übernimmt der Server ohne Neustart. Hatte das Ziel beim Laden Fehler oder fehlte ein Secret, wird der Trigger innerhalb von Sekunden nach der Behebung wieder aktiv.</li>
             <li>Verpasste Zeitpunkte (Server lief nicht) holt nur ein Zeitplan mit <code>catchUp</code> nach (siehe unten).</li>
             <li><code>overlap: skip</code> (Standard) startet keinen Lauf, solange der vorige dieses Triggers noch läuft; <code>allow</code> erlaubt parallele Läufe.</li>
             <li><code>history</code> unter <code>with:</code> legt bei allen Trigger-Arten fest, welche beendeten Läufe in der <a href="betrieb.html#historie">Run-Historie</a> bleiben: <code>all</code> (Standard), <code>errors</code> oder <code>none</code> – z. B. <code>errors</code> für ein Intervall, das alle paar Sekunden läuft.</li>
-            <li>Im Editor öffnen Trigger als Formular mit Schalter für <code>enabled</code>, nächstem und letztem Lauf; „Run target now“ startet das Ziel sofort mit Environment und Parametern des Triggers.</li>
+            <li>Im Editor öffnen Trigger als Formular mit Schalter für <code>enabled</code>, nächstem und letztem Lauf; „▶ Run“ (F5) startet das Ziel sofort mit Environment und Parametern des Triggers.</li>
             <li><code>runnel triggers D:\flows</code> listet alle Trigger mit ihrem nächsten Zeitpunkt, mit <code>--environment prod</code> so wie auf einem Server mit diesem Environment; <code>runnel validate</code> prüft Zeitplan, Ziel, Environment und Parameter.</li>
           </ul>
 <div class="code">
-  <div class="code-head"><span>runnel triggers</span><button class="copy-btn" type="button" data-copy-from="code-407"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-407"><code class="lang-bash">NAME        TYPE      SCHEDULE                      TARGET                   NEXT
+  <div class="code-head"><span>runnel triggers</span><button class="copy-btn" type="button" data-copy-from="code-441"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-441"><code class="lang-bash">NAME        TYPE      SCHEDULE                      TARGET                   NEXT
 every15     interval  every 15m                     workflow each            disabled
 import-api  http      POST /hooks/import/{DAY}      workflow nightly-import  on request
 inbox       file      new customers_*.csv in inbox  pipeline customers       on new files
@@ -129,8 +129,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
 
           <h2 id="cron">Zeitplan (<code>cron</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/nightly.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-399"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-399"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/nightly.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-431"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-431"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Imports every weekday at 02:00
 <span class="tok-t">type</span>: cron
@@ -149,8 +149,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
 
           <h2 id="interval">Intervall (<code>interval</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/every15.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-400"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-400"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/every15.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-432"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-432"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">type</span>: interval
 <span class="tok-t">workflow</span>: each
@@ -162,8 +162,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
 
           <h2 id="file">Neue Dateien (<code>file</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/inbox.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-401"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-401"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/inbox.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-433"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-433"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">type</span>: file
 <span class="tok-t">pipeline</span>: customers
@@ -190,13 +190,13 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             <li>Der Ordner wird abgefragt (Polling) – das funktioniert auf Netzlaufwerken und UNC-Pfaden genauso wie lokal.</li>
             <li>Eine Datei gilt als <strong>bereit</strong>, wenn sie bei zwei Abfragen nacheinander unverändert ist. So wird keine Datei verarbeitet, die noch geschrieben wird.</li>
             <li><strong>Verarbeitet</strong> ist eine Datei, sobald ihr Lauf gestartet wurde. Verschieben oder Löschen ist Sache des Workflows, z. B. mit <code>file.move</code> ins Archiv.</li>
-            <li>Welche Dateien verarbeitet sind, weiß nur der laufende Server; nach einem Neustart gilt <code>existing</code> erneut.</li>
+            <li>Welche Dateien verarbeitet sind, weiß nur der laufende Server; nach einem Neustart gilt <code>existing</code> erneut. War die Trigger-Datei oder ihr Ziel zwischendurch fehlerhaft, verarbeitet der Trigger danach keine Datei doppelt: Der Server merkt sich den Stand, bis die Trigger-Datei gelöscht oder der Trigger abgeschaltet wird.</li>
           </ul>
 
           <h2 id="http">HTTP (<code>http</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/import-api.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-402"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-402"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/import-api.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-434"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-434"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">type</span>: http
 <span class="tok-t">workflow</span>: nightly-import
@@ -219,8 +219,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             </tbody>
           </table></div>
 <div class="code">
-  <div class="code-head"><span>Aufruf (PowerShell)</span><button class="copy-btn" type="button" data-copy-from="code-408"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-408"><code class="lang-bash">curl.exe -X POST -H <span class="tok-s">"Authorization: Bearer $env:IMPORT_TOKEN"</span> http://127.0.0.1:7301/hooks/import/2026-11-22</code></pre>
+  <div class="code-head"><span>Aufruf (PowerShell)</span><button class="copy-btn" type="button" data-copy-from="code-442"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-442"><code class="lang-bash">curl.exe -X POST -H <span class="tok-s">"Authorization: Bearer $env:IMPORT_TOKEN"</span> http://127.0.0.1:7301/hooks/import/2026-11-22</code></pre>
 </div>
           <ul>
             <li><strong>Parameter</strong> kommen aus Pfad, Query und Body (JSON-Objekt oder Formular); bei gleichem Namen gilt Pfad vor Query vor Body. Feste <code>params</code> des Triggers gewinnen. Fehlt ein Pflichtparameter oder passt ein Typ nicht: <code>400</code>, ohne Lauf.</li>
@@ -229,6 +229,37 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             <li>In Ausdrücken steht die Anfrage als <code>request</code> bereit: <code>request.method</code>, <code>.path</code>, <code>.headers</code>, <code>.query</code>, <code>.body</code>, <code>.client</code>.</li>
             <li><strong>Token:</strong> ein zufälliger Wert mit mindestens 32 Zeichen. Bei kürzeren warnen <code>runnel validate</code> und der Editor, im Netz auch das Server-Log; der Trigger bleibt nutzbar, <code>validate --strict</code> endet dann mit Exit-Code 1.</li>
             <li>HTTP-Trigger laufen auf einem eigenen Listener, Standard <code>127.0.0.1:7301</code>. Im Netz nur mit HTTPS – siehe <a href="betrieb.html#netz">Betrieb</a>.</li>
+          </ul>
+
+          <h2 id="after">Nach einem anderen Lauf (<code>after</code>)</h2>
+          <div class="code">
+  <div class="code-head"><span>triggers/report-after-import.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-435"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-435"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">description</span>: Sends the report after each nightly import
+<span class="tok-t">type</span>: after
+<span class="tok-t">workflow</span>: send-report
+<span class="tok-t">environment</span>: dev
+<span class="tok-t">with</span>:
+  <span class="tok-t">workflow</span>: nightly-import
+  <span class="tok-t">status</span>: [succeeded, failed]
+<span class="tok-t">params</span>:
+  <span class="tok-t">IMPORT_STATUS</span>: <span class="tok-s">"{{ trigger?.run?.status ?? 'not run' }}"</span></code></pre>
+</div>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
+            <tbody>
+              <tr><td><code>workflow</code> oder <code>pipeline</code></td><td>der Lauf, auf den der Trigger wartet, über den Namen (genau eines, im Projekt)</td></tr>
+              <tr><td><code>status</code></td><td>Liste aus <code>succeeded</code>, <code>failed</code> und <code>cancelled</code>; Standard <code>[succeeded]</code></td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li><strong>Was auslöst:</strong> jeder beendete Lauf eines Triggers im Server oder Dienst – Zeitplan, Intervall, Ordner, HTTP und <code>after</code> selbst. Läufe aus dem Editor, <code>runnel run</code>, Fehler-Workflows und aufgerufene Workflows oder Pipelines lösen nicht aus. Ein Lauf, der nicht starten konnte (z. B. fehlendes Secret), zählt als <code>failed</code>.</li>
+            <li>Der gestartete Lauf trägt den Trigger <code>after:&lt;name&gt;</code> und hat den auslösenden Lauf als Eltern-Lauf; die Liste der Läufe verknüpft beide.</li>
+            <li><strong><code>trigger.run</code> in Ausdrücken:</strong> Das Ziel und die <code>params:</code> des Triggers sehen den auslösenden Lauf, z. B. <code>trigger.run.status</code>, <code>.outputs</code>, <code>.error</code> (nur bei <code>failed</code>), <code>.started</code>, <code>.finished</code> und bei Pipelines <code>.counts</code> je Transform (<code>read</code>, <code>written</code>, <code>errors</code>). Ohne auslösenden Lauf, etwa bei „Run“ im Editor, ist <code>trigger</code> leer – daher <code>?.</code> und <code>??</code> im Beispiel. Auch Fehler-Workflows bekommen den gescheiterten Lauf als <code>trigger.run</code>.</li>
+            <li><strong>Ketten</strong> sind höchstens 10 Läufe lang; der elfte startet nicht, das Server-Log nennt die Kette.</li>
+            <li><strong>Kreise</strong> zwischen <code>after</code>-Triggern sind ein Fehler; die Meldung nennt den Kreis und die Trigger, von denen einer weg muss.</li>
+            <li>Im Editor heißt der Typ „After a run“: Das Formular zeigt den Lauf, auf den der Trigger wartet, den Status als Schalter und die Kette der Läufe (ein Kreis rot). Die Liste der Läufe zeigt den Chip <code>after:&lt;name&gt;</code>.</li>
           </ul>
         </article>
 
@@ -242,26 +273,26 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
             <tbody>
-              <tr><td><code>kind</code>, <code>apiVersion</code>, <code>name</code></td><td><code>Trigger</code>, <code>runnel/v1</code> and a name unique in the project</td></tr>
-              <tr><td><code>type</code></td><td><code>cron</code>, <code>interval</code>, <code>file</code> or <code>http</code></td></tr>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td><code>Trigger</code>, <code>runnel/v1</code>; the name is the file name without extension</td></tr>
+              <tr><td><code>type</code></td><td><code>cron</code>, <code>interval</code>, <code>file</code>, <code>http</code> or <code>after</code></td></tr>
               <tr><td><code>workflow</code> or <code>pipeline</code></td><td>Name of the workflow or pipeline to start (exactly one)</td></tr>
               <tr><td><code>environment</code></td><td>Environment of the run; empty: the server's environment (<code>--environment</code>), otherwise the default environment. If the server runs with another environment, the trigger is loaded but inactive</td></tr>
-              <tr><td><code>params</code></td><td>Fixed values for the target's parameters</td></tr>
+              <tr><td><code>params</code></td><td>Fixed values for the target's parameters; expressions <code>{{ … }}</code> only with <code>after</code></td></tr>
               <tr><td><code>enabled</code></td><td><code>false</code>: stays in the project but starts nothing</td></tr>
               <tr><td><code>with</code></td><td>Settings of the type (below); unknown fields are an error</td></tr>
             </tbody>
           </table></div>
           <ul>
-            <li>The server picks up changed trigger files without a restart.</li>
+            <li>The server picks up changed trigger files without a restart. If the target had errors when loading or a secret was missing, the trigger becomes active again within seconds after the fix.</li>
             <li>Missed times (server not running) are only caught up by a schedule with <code>catchUp</code> (see below).</li>
             <li><code>overlap: skip</code> (default) starts no run while the trigger's previous run is still going; <code>allow</code> allows parallel runs.</li>
             <li><code>history</code> under <code>with:</code> decides for every trigger kind which finished runs stay in the <a href="betrieb.html#history-en">run history</a>: <code>all</code> (default), <code>errors</code> or <code>none</code> – e.g. <code>errors</code> for an interval that runs every few seconds.</li>
-            <li>In the editor, triggers open as a form with a switch for <code>enabled</code>, next and last run; “Run target now” starts the target immediately with the trigger's environment and parameters.</li>
+            <li>In the editor, triggers open as a form with a switch for <code>enabled</code>, next and last run; “▶ Run” (F5) starts the target immediately with the trigger's environment and parameters.</li>
             <li><code>runnel triggers D:\flows</code> lists all triggers with their next time, with <code>--environment prod</code> as on a server with that environment; <code>runnel validate</code> checks schedule, target, environment and parameters.</li>
           </ul>
 <div class="code">
-  <div class="code-head"><span>runnel triggers</span><button class="copy-btn" type="button" data-copy-from="code-409"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-409"><code class="lang-bash">NAME        TYPE      SCHEDULE                      TARGET                   NEXT
+  <div class="code-head"><span>runnel triggers</span><button class="copy-btn" type="button" data-copy-from="code-443"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-443"><code class="lang-bash">NAME        TYPE      SCHEDULE                      TARGET                   NEXT
 every15     interval  every 15m                     workflow each            disabled
 import-api  http      POST /hooks/import/{DAY}      workflow nightly-import  on request
 inbox       file      new customers_*.csv in inbox  pipeline customers       on new files
@@ -270,8 +301,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
 
           <h2 id="cron-en">Schedule (<code>cron</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/nightly.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-403"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-403"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/nightly.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-436"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-436"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Imports every weekday at 02:00
 <span class="tok-t">type</span>: cron
@@ -290,8 +321,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
 
           <h2 id="interval-en">Interval (<code>interval</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/every15.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-404"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-404"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/every15.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-437"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-437"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">type</span>: interval
 <span class="tok-t">workflow</span>: each
@@ -303,8 +334,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
 
           <h2 id="file-en">New files (<code>file</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/inbox.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-405"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-405"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/inbox.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-438"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-438"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">type</span>: file
 <span class="tok-t">pipeline</span>: customers
@@ -331,13 +362,13 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             <li>The folder is polled – this works on network drives and UNC paths just as locally.</li>
             <li>A file is <strong>ready</strong> when it is unchanged across two consecutive checks. So no file is processed while it is still being written.</li>
             <li>A file counts as <strong>processed</strong> as soon as its run has started. Moving or deleting it is up to the workflow, e.g. with <code>file.move</code> into an archive.</li>
-            <li>Only the running server knows which files were processed; after a restart, <code>existing</code> applies again.</li>
+            <li>Only the running server knows which files were processed; after a restart, <code>existing</code> applies again. If the trigger file or its target was faulty in between, the trigger processes no file twice afterwards: the server keeps the state until the trigger file is deleted or the trigger is switched off.</li>
           </ul>
 
           <h2 id="http-en">HTTP (<code>http</code>)</h2>
           <div class="code">
-  <div class="code-head"><span>triggers/import-api.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-406"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-406"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+  <div class="code-head"><span>triggers/import-api.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-439"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-439"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">type</span>: http
 <span class="tok-t">workflow</span>: nightly-import
@@ -360,8 +391,8 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             </tbody>
           </table></div>
 <div class="code">
-  <div class="code-head"><span>Calling it (PowerShell)</span><button class="copy-btn" type="button" data-copy-from="code-410"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-410"><code class="lang-bash">curl.exe -X POST -H <span class="tok-s">"Authorization: Bearer $env:IMPORT_TOKEN"</span> http://127.0.0.1:7301/hooks/import/2026-11-22</code></pre>
+  <div class="code-head"><span>Calling it (PowerShell)</span><button class="copy-btn" type="button" data-copy-from="code-444"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-444"><code class="lang-bash">curl.exe -X POST -H <span class="tok-s">"Authorization: Bearer $env:IMPORT_TOKEN"</span> http://127.0.0.1:7301/hooks/import/2026-11-22</code></pre>
 </div>
           <ul>
             <li><strong>Parameters</strong> come from path, query and body (JSON object or form); for the same name, path beats query beats body. The trigger's fixed <code>params</code> win. If a required parameter is missing or a type doesn't fit: <code>400</code>, no run.</li>
@@ -370,6 +401,37 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             <li>In expressions the request is available as <code>request</code>: <code>request.method</code>, <code>.path</code>, <code>.headers</code>, <code>.query</code>, <code>.body</code>, <code>.client</code>.</li>
             <li><strong>Token:</strong> a random value of at least 32 characters. For shorter ones, <code>runnel validate</code> and the editor warn, on the network also the server log; the trigger stays usable, <code>validate --strict</code> then ends with exit code 1.</li>
             <li>HTTP triggers run on their own listener, default <code>127.0.0.1:7301</code>. On the network only with HTTPS – see <a href="betrieb.html#network">Operation</a>.</li>
+          </ul>
+
+          <h2 id="after-en">After another run (<code>after</code>)</h2>
+          <div class="code">
+  <div class="code-head"><span>triggers/report-after-import.trigger.yaml</span><button class="copy-btn" type="button" data-copy-from="code-440"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-440"><code class="lang-yaml"><span class="tok-t">kind</span>: Trigger
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">description</span>: Sends the report after each nightly import
+<span class="tok-t">type</span>: after
+<span class="tok-t">workflow</span>: send-report
+<span class="tok-t">environment</span>: dev
+<span class="tok-t">with</span>:
+  <span class="tok-t">workflow</span>: nightly-import
+  <span class="tok-t">status</span>: [succeeded, failed]
+<span class="tok-t">params</span>:
+  <span class="tok-t">IMPORT_STATUS</span>: <span class="tok-s">"{{ trigger?.run?.status ?? 'not run' }}"</span></code></pre>
+</div>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>workflow</code> or <code>pipeline</code></td><td>The run the trigger waits for, by name (exactly one, in the project)</td></tr>
+              <tr><td><code>status</code></td><td>List of <code>succeeded</code>, <code>failed</code> and <code>cancelled</code>; default <code>[succeeded]</code></td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li><strong>What triggers it:</strong> every finished run of a trigger in the server or service – schedule, interval, folder, HTTP and <code>after</code> itself. Runs from the editor, <code>runnel run</code>, error workflows and called workflows or pipelines do not trigger. A run that could not start (e.g. missing secret) counts as <code>failed</code>.</li>
+            <li>The started run carries the trigger <code>after:&lt;name&gt;</code> and has the triggering run as parent; the list of runs links both.</li>
+            <li><strong><code>trigger.run</code> in expressions:</strong> the target and the trigger's <code>params:</code> see the triggering run, e.g. <code>trigger.run.status</code>, <code>.outputs</code>, <code>.error</code> (only with <code>failed</code>), <code>.started</code>, <code>.finished</code> and for pipelines <code>.counts</code> per transform (<code>read</code>, <code>written</code>, <code>errors</code>). Without a triggering run, e.g. with “Run” in the editor, <code>trigger</code> is empty – hence <code>?.</code> and <code>??</code> in the example. Error workflows also get the failed run as <code>trigger.run</code>.</li>
+            <li><strong>Chains</strong> are at most 10 runs long; the eleventh does not start, the server log names the chain.</li>
+            <li><strong>Cycles</strong> between <code>after</code> triggers are an error; the message names the cycle and the triggers, one of which has to go.</li>
+            <li>In the editor the type is called “After a run”: the form shows the run the trigger waits for, the status as switches and the chain of runs (a cycle in red). The list of runs shows the chip <code>after:&lt;name&gt;</code>.</li>
           </ul>
         </article>
       </div>

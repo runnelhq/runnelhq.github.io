@@ -1,0 +1,11 @@
+kind: Trigger
+apiVersion: runnel/v1
+description: Sends the report after each nightly import
+type: after
+workflow: send-report
+environment: dev
+with:
+  workflow: nightly-import
+  status: [succeeded, failed]
+params:
+  IMPORT_STATUS: "{{ trigger?.run?.status ?? 'not run' }}"

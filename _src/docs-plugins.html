@@ -25,7 +25,7 @@
           </div>
 
           <h2 id="sdk">1. Ein Plugin in Go</h2>
-          <p>Mit dem <a href="https://github.com/runnelhq/sdk-go">Go-SDK</a> (Modul <code>github.com/runnelhq/sdk-go</code>, Paket <code>runnel</code>) beschreibt ein Plugin seine Bausteine als Go-Structs; das SDK übernimmt Protokoll, Schema, Parallelität, Abbruch und Log. Es hat keine Abhängigkeiten außer der Standardbibliothek und steht unter MIT.</p>
+          <p>Mit dem <a href="https://github.com/runnelhq/sdk-go">Go-SDK</a> (Modul <code>github.com/runnelhq/sdk-go</code>, Paket <code>runnel</code>) beschreibt ein Plugin seine Bausteine als Go-Structs; das SDK übernimmt Protokoll, Schema, Parallelität, Abbruch und Log. Es braucht Go ab 1.26, hat keine Abhängigkeiten außer der Standardbibliothek und steht unter MIT.</p>
           {{snippet:plugin-hello.go|main.go}}
 <pre><code class="lang-yaml" data-caption="plugins/hello/hello.plugin.yaml">kind: Plugin
 apiVersion: runnel/v1
@@ -88,6 +88,7 @@ runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
           <ul>
             <li><code>runneltest.Start(t, newPlugin())</code> spricht das Protokoll wie Runnel, ohne Prozess: <code>c.Execute(…)</code>, <code>c.RunTransform(…)</code>, <code>c.Init(…)</code>, <code>c.DetectFields(…)</code>.</li>
             <li><code>runneltest.NewProject</code> baut das Plugin in ein temporäres Projekt, gibt es frei und startet Workflows mit <code>runnel run</code> – wenn <code>RUNNEL_BIN</code> auf Runnel zeigt (<code>make runnel-test RUNNEL_BIN=../runnel/bin/runnel</code>).</li>
+            <li><code>Inside: true</code> an einer Action oder einem Transform meldet in <code>describe</code> <code>"external": false</code> (seit sdk-go v0.5.0): Der Baustein arbeitet nur mit Konfiguration und Daten des Laufs, und <code>runnel test</code> führt ihn ohne Mock aus. Ohne <code>Inside</code> gilt er als „nach außen“.</li>
             <li>Von Hand: das Programm mit <code>RUNNEL_PLUGIN=1</code> starten und die Zeilen des Protokolls eintippen.</li>
           </ul>
 
@@ -104,7 +105,7 @@ runnel plugins trust D:/flows --plugin hello
 runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
           <ul>
             <li><strong>Konfiguration:</strong> Das Schema entsteht mit <code>#[derive(Config)]</code> aus dem Struct – mit denselben Regeln wie im Go-SDK. Doc-Kommentare (<code>///</code>) werden zur Beschreibung, <code>#[runnel(required, example = "…", values = "a|b", format = "runnel-secret", connection = "ldap")]</code> entspricht den Tags in Go. Das Struct braucht <code>#[serde(default)]</code> und <code>Default</code>, weil Runnel optionale Felder weglässt.</li>
-            <li><strong>Bausteine:</strong> <code>p.action(Action::new(…))</code>, <code>p.transform(…)</code> mit <code>Stream::next</code> und <code>Stream::emit</code> (Kredite wie im Go-SDK), <code>Transform::init</code> und <code>detect_fields</code>, Connection-Typen mit Test; <code>.reference(Reference::new().output(…).errors(…).limit(…))</code> beschreibt Ergebnis, Fehler und Grenzen.</li>
+            <li><strong>Bausteine:</strong> <code>p.action(Action::new(…))</code>, <code>p.transform(…)</code> mit <code>Stream::next</code> und <code>Stream::emit</code> (Kredite wie im Go-SDK), <code>Transform::init</code> und <code>detect_fields</code>, Connection-Typen mit Test; <code>.reference(Reference::new().output(…).errors(…).limit(…))</code> beschreibt Ergebnis, Fehler und Grenzen; <code>.external(false)</code> entspricht <code>Inside</code> im Go-SDK, <code>#[runnel(path)]</code> markiert Felder mit lokalen Pfaden (beides seit v0.4.0).</li>
             <li><strong>Testen:</strong> <code>testing::Client</code> ohne Runnel, <code>testing::Project</code> gegen Runnel (<code>RUNNEL_BIN</code>), <code>testing::check_references</code> für die Referenz.</li>
             <li><strong>Vorbild:</strong> <a href="https://github.com/runnelhq/plugin-faker"><code>plugin-faker</code></a> – Eingabe und Transform mit <code>init</code>, eigener Zufallsgenerator für wiederholbare Daten, Release für Windows und Linux.</li>
           </ul>
@@ -116,12 +117,32 @@ runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
               <tr><td>Name</td><td>kein Feld: der Dateiname ohne <code>.plugin.yaml</code>; der Ordner heißt genauso und liegt an beliebiger Stelle im Projekt (Vorschlag <code>plugins/</code>). Kleinbuchstaben, Ziffern und <code>-</code>, beginnt mit einem Buchstaben. Dateien im Ordner zählen nicht als Bausteine des Projekts, und Runnel sucht darin keine weiteren Plugins. Fehler sind: ein anderer Name des Ordners, zwei <code>.plugin.yaml</code> in einem Ordner und eine <code>.plugin.yaml</code> direkt im Projektordner</td></tr>
               <tr><td><code>version</code></td><td>SemVer; passt zum Tag des Repositorys und zur Antwort auf <code>initialize</code></td></tr>
               <tr><td><code>namespace</code></td><td>nicht einer der eingebauten (<code>core</code>, <code>file</code>, <code>http</code> …) und nicht <code>mcp-…</code>; eindeutig im Projekt</td></tr>
-              <tr><td><code>executable</code></td><td>Pfad im Plugin-Ordner (ohne <code>..</code>), absoluter Pfad oder Befehl des Rechners (z. B. <code>python</code> mit <code>args: [main.py]</code>); je Betriebssystem (<code>windows</code>, <code>linux</code>, <code>darwin</code>). Fehlt das laufende System, wird das Plugin nicht geladen</td></tr>
+              <tr><td><code>executable</code></td><td>Pfad im Plugin-Ordner (ohne <code>..</code>), absoluter Pfad oder Befehl des Rechners (z. B. <code>python</code> mit <code>args: [main.py]</code>); je Betriebssystem (<code>windows</code>, <code>linux</code>, <code>darwin</code>). Fehlt das laufende System, wird das Plugin nicht geladen. Optional: ohne <code>executable</code> hat das Plugin nur <a href="#bausteine">Bausteine aus YAML</a>, und Runnel startet nie einen Prozess</td></tr>
               <tr><td><code>args</code></td><td>Argumente; Dateien im Plugin-Ordner relativ zu ihm</td></tr>
               <tr><td><code>requires</code></td><td>optional: älteste Version von Runnel, mit der das Plugin läuft, z. B. <code>"&gt;=1.2"</code> (in Anführungszeichen); eine ältere Version lädt das Plugin nicht und meldet die nötige Version</td></tr>
             </tbody>
           </table></div>
-          <p><code>runnel schema plugin</code> gibt das JSON Schema der Datei aus. Runnel startet ein Plugin erst nach <code>runnel plugins trust</code>: Die Freigabe gilt dem SHA-256 über alle Dateien des Plugin-Ordners (höchstens 1 GB und 10.000 Dateien, keine Verknüpfungen); jede Änderung hebt sie auf. Für Anwender beschrieben im <a href="../handbuch/plugins.html#freigabe">Handbuch</a>.</p>
+          <p><code>runnel schema plugin</code> gibt das JSON Schema der Datei aus. Runnel startet ein Plugin erst nach <code>runnel plugins trust</code>: Die Freigabe gilt dem SHA-256 über alle Dateien des Plugin-Ordners (höchstens 1 GB und 10.000 Dateien, keine Verknüpfungen); jede Änderung hebt sie auf. Für Anwender beschrieben im <a href="../handbuch/plugins.html#freigabe">Handbuch</a>. <code>runnel plugins --json</code> gibt die Liste als JSON aus (<code>{"plugins": [{"name", "version", "namespace", "program", "status", "types", "error", "composite"}]}</code>).</p>
+
+          <h3 id="bausteine">Bausteine aus YAML</h3>
+          <p>Seit Runnel 1.1 kann ein Plugin auch <a href="../handbuch/actions.html">eigene Actions</a> mitbringen: Dateien <code>&lt;name&gt;.action.yaml</code> in seinem Ordner (auch in Unterordnern), im selben Format wie im Projekt. Sie sind die Typen <code>&lt;namespace&gt;.&lt;name&gt;</code>, z. B. <code>tax.add-vat</code> aus <code>plugins/tax/actions/add-vat.action.yaml</code>. Ein Plugin kann nur solche Dateien haben (ohne <code>executable</code>), nur ein Programm oder beides.</p>
+<pre><code class="lang-yaml" data-caption="plugins/tax/tax.plugin.yaml – ohne Programm">kind: Plugin
+apiVersion: runnel/v1
+version: 1.0.0
+namespace: tax
+requires: "&gt;=1.1"           # ältere Versionen kennen Plugins ohne Programm nicht</code></pre>
+          <ul>
+            <li><strong>Freigabe</strong> wie bei jedem Plugin: Der Hash erfasst auch die YAML-Dateien und Skripte. Ohne Freigabe liest Runnel die Bausteine nicht; <code>runnel catalog tax.add-vat</code> beschreibt sie, ohne ein Programm zu starten.</li>
+            <li><strong>Erlaubt im Inhalt:</strong> die eingebauten Typen und die des eigenen Namensraums, auch interne Bausteine (<code>internal: true</code>). Nicht erlaubt: <code>project.*</code>, Typen anderer Plugins, <code>core.run-workflow</code>, <code>core.run-pipeline</code> und <code>http.response</code>.</li>
+            <li><strong>Pfade:</strong> Daten relativ zum Projektordner, ein fester Pfad außerhalb ist ein Fehler. Code-Dateien (<code>file</code> von <code>core.script</code> und <code>shell.powershell</code>) sind fest und liegen im Plugin-Ordner; Runnel löst sie und <code>require</code> relativ zu ihm auf.</li>
+            <li>Secrets, Variablen und Umgebungsvariablen sieht ein Baustein nicht; Werte kommen nur über <code>with:</code> vom Aufrufer, Secrets nur in Feldern mit <code>format: secret</code>.</li>
+            <li><strong>Vor der Freigabe prüfen:</strong> <code>runnel plugins</code>, <code>runnel plugins trust</code> und der Editor lesen die Bausteine aus ihren Dateien, ohne etwas zu starten, und nennen die genutzten Typen und festen Hosts:</li>
+          </ul>
+<pre><code class="lang-text" data-caption="runnel plugins">Composite actions of graph (read from their files):
+  uses:    archive.zip (!), core.start, http.request
+  hosts:   graph.microsoft.com, host from the caller
+  (!) runs programs or code or works with files</code></pre>
+          <p>Hervorgehoben sind <code>shell.*</code>, <code>core.script</code>, <code>file.*</code> und <code>archive.*</code>. „host from the caller“ heißt: Der Host steht in einem Ausdruck oder kommt aus einer Connection. Die Angabe ist ein Hinweis für die Prüfung; beim Lauf erzwingt Runnel sie nicht. Im Editor stehen die Bausteine mit dem Plugin als Quelle in der Palette; „Open definition“ öffnet ihre Datei nur zum Lesen, denn eine Änderung nähme die Freigabe zurück.</p>
 
           <h2 id="protokoll">4. Protokoll</h2>
           <p>JSON-RPC 2.0, <strong>eine Nachricht je Zeile</strong> (UTF-8, <code>\n</code>, ein <code>\r</code> davor ist erlaubt), höchstens 16 MiB je Nachricht. stdin: Host → Plugin; stdout: Plugin → Host, <strong>nur</strong> Protokoll; stderr: Log des Plugins, je Zeile ein Eintrag (<code>DEBUG</code>, <code>INFO</code>, <code>WARN</code>, <code>ERROR</code> am Anfang setzen die Stufe). Das Plugin läuft im Projektordner mit der Umgebung von Runnel und <code>RUNNEL_PLUGIN=1</code>.</p>
@@ -130,7 +151,7 @@ runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
             <thead><tr><th>Methode</th><th>Antwort und Regeln</th></tr></thead>
             <tbody>
               <tr><td><code>initialize</code></td><td><code>protocolVersion</code> (1), <code>encoding</code> (<code>json</code>), <code>name</code> (der Name des Plugins, wie der Dateiname), <code>version</code>, optional <code>concurrency</code>; Zeitgrenze 10 s</td></tr>
-              <tr><td><code>describe</code></td><td><code>actions</code>, optional <code>transforms</code> und <code>connectionTypes</code>: Descriptoren wie die eingebauten (<code>type</code>, <code>label</code>, <code>description</code>, <code>schema</code>, optional <code>category</code>, <code>example</code>); nur im eigenen Namensraum; Zeitgrenze 10 s</td></tr>
+              <tr><td><code>describe</code></td><td><code>actions</code>, optional <code>transforms</code> und <code>connectionTypes</code>: Descriptoren wie die eingebauten (<code>type</code>, <code>label</code>, <code>description</code>, <code>schema</code>, optional <code>category</code>, <code>example</code>, <code>outputs</code>, <code>errors</code>, <code>limits</code>; <code>"external": false</code> für einen Typ, der nichts außerhalb des Laufs liest oder ändert – ohne Angabe braucht er in Tests einen Mock); nur im eigenen Namensraum; Zeitgrenze 10 s</td></tr>
               <tr><td><code>action.execute</code></td><td><code>{"output": …}</code>, im Workflow <code>result.output</code>; ein Fehler ist eine Fehlerantwort, ihre <code>message</code> die Meldung der Action</td></tr>
               <tr><td><code>connection.test</code></td><td><code>{"ok": true, "message": "…", "version": "…"}</code>; nur für Typen mit <code>"test": true</code>, höchstens 15 s</td></tr>
               <tr><td><code>transform.init</code>, <code>transform.detectFields</code></td><td>Schema des Ausgangs und Probleme der Konfiguration; erste Records einer Eingabe – je Transform in <code>describe</code> angekündigt</td></tr>
@@ -148,10 +169,14 @@ runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
           {{snippet:plugin-stream.txt|Strom eines Transforms}}
           <p>Nur <code>transform.open</code> ist eine Anfrage mit Antwort, alles andere sind Notifications. <strong>Kredite:</strong> Der Host schickt höchstens <code>window</code> Batches, bevor das Plugin mit <code>$/ack</code> neue freigibt; das Plugin schickt höchstens <code>emitWindow</code> <code>emit</code>, bevor der Host neue freigibt. So bleibt der Speicher auf beiden Seiten begrenzt, und ein langsamer Transform dahinter bremst das Plugin. Alle Transforms eines Plugins in einer Pipeline teilen einen Prozess; <code>stream</code> ordnet die Nachrichten zu. Durchsatz mit dem SDK: etwa 360.000 Records/s (500.000 Records mit 5 Feldern, 4 Kerne).</p>
 
+          <h3 id="transkripte">Transkripte des Protokolls</h3>
+          <p>Das Protokoll von 1.0 ist in festen Transkripten beschrieben: in Runnel unter <code>internal/plugin/testdata/protocol/</code>, in den SDKs als unveränderte Kopie unter <code>testdata/protocol/</code> – <code>handshake.txt</code>, <code>action.txt</code>, <code>stream.txt</code> und <code>cancel.txt</code>. Eine Nachricht je Zeile, <code>→</code> sendet der Host, <code>←</code> antwortet das Plugin <code>golden</code> der SDKs. Runnel prüft jede seiner Nachrichten gegen die Zeile <code>→</code> (neue Schlüssel erlaubt, fehlende nicht), die SDKs vergleichen die Antworten ihres Plugins mit den Zeilen <code>←</code>. Die Transkripte ändern sich nur mit einer neuen Version des Protokolls.</p>
+
           <h2 id="veroeffentlichen">5. Veröffentlichen</h2>
           <ul>
             <li><strong>Offizielle Plugins</strong> liegen in <code>runnelhq/plugin-&lt;name&gt;</code>, SDKs in <code>runnelhq/sdk-&lt;sprache&gt;</code>. <strong>Eigene Plugins:</strong> Repository <code>runnel-plugin-&lt;name&gt;</code> in der eigenen Organisation, Namensraum mit Präfix der Firma (z. B. <code>contoso-sap</code>); GitHub-Topic <code>runnel-plugin</code>.</li>
             <li><strong>Release-Archiv:</strong> <code>runnel-plugin-&lt;name&gt;_&lt;version&gt;_&lt;os&gt;_&lt;arch&gt;.zip</code> mit dem fertigen Ordner <code>&lt;name&gt;/</code> (<code>&lt;name&gt;.plugin.yaml</code>, Programme, <code>LICENSE</code>, <code>THIRD_PARTY_NOTICES</code>) und <code>SHA256SUMS</code>. Die offiziellen Plugins legen je Archiv eine SBOM (CycloneDX) bei und belegen die Herkunft mit GitHub-Attestations.</li>
+            <li><strong>Plugins ohne Programm:</strong> der Plugin-Ordner als Unterordner <code>&lt;name&gt;/</code> im Repository, genau so, wie er ins Projekt kommt; Tests und CI daneben. Ein Archiv für alle Systeme, <code>runnel-plugin-&lt;name&gt;_&lt;version&gt;.zip</code>; Dateien mit Zeilenende LF (<code>.gitattributes</code>), damit der Hash der Freigabe unter Windows derselbe ist.</li>
             <li><strong>Versionen:</strong> SemVer-Tags, unabhängig von Runnel; die Version in <code>&lt;name&gt;.plugin.yaml</code> passt zum Tag.</li>
             <li><strong>Vorbilder:</strong> <a href="https://github.com/runnelhq/plugin-iban"><code>plugin-iban</code></a> (Actions und Transform mit Fehler-Link, <code>Init</code>) und <a href="https://github.com/runnelhq/plugin-ldap"><code>plugin-ldap</code></a> (Connection-Typ mit Test, Eingabe mit „Detect fields“, Tests gegen einen echten Server), in Rust <a href="https://github.com/runnelhq/plugin-faker"><code>plugin-faker</code></a>. Beide zeigen auch Makefile, Lizenzprüfung und Release-Workflow.</li>
           </ul>
@@ -178,7 +203,7 @@ runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
           </div>
 
           <h2 id="sdk-en">1. A plugin in Go</h2>
-          <p>With the <a href="https://github.com/runnelhq/sdk-go">Go SDK</a> (module <code>github.com/runnelhq/sdk-go</code>, package <code>runnel</code>) a plugin describes its components as Go structs; the SDK handles protocol, schema, concurrency, cancellation and logging. It has no dependencies besides the standard library and is MIT licensed.</p>
+          <p>With the <a href="https://github.com/runnelhq/sdk-go">Go SDK</a> (module <code>github.com/runnelhq/sdk-go</code>, package <code>runnel</code>) a plugin describes its components as Go structs; the SDK handles protocol, schema, concurrency, cancellation and logging. It needs Go 1.26 or later, has no dependencies besides the standard library and is MIT licensed.</p>
           {{snippet:plugin-hello.go|main.go}}
 <pre><code class="lang-yaml" data-caption="plugins/hello/hello.plugin.yaml">kind: Plugin
 apiVersion: runnel/v1
@@ -241,6 +266,7 @@ runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
           <ul>
             <li><code>runneltest.Start(t, newPlugin())</code> speaks the protocol like Runnel, without a process: <code>c.Execute(…)</code>, <code>c.RunTransform(…)</code>, <code>c.Init(…)</code>, <code>c.DetectFields(…)</code>.</li>
             <li><code>runneltest.NewProject</code> builds the plugin into a temporary project, trusts it and runs workflows with <code>runnel run</code> – when <code>RUNNEL_BIN</code> points to Runnel (<code>make runnel-test RUNNEL_BIN=../runnel/bin/runnel</code>).</li>
+            <li><code>Inside: true</code> on an action or transform reports <code>"external": false</code> in <code>describe</code> (since sdk-go v0.5.0): the component works only with its configuration and the run’s data, and <code>runnel test</code> runs it without a mock. Without <code>Inside</code> it counts as “external”.</li>
             <li>By hand: start the program with <code>RUNNEL_PLUGIN=1</code> and type the protocol lines.</li>
           </ul>
 
@@ -257,7 +283,7 @@ runnel plugins trust D:/flows --plugin hello
 runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
           <ul>
             <li><strong>Configuration:</strong> <code>#[derive(Config)]</code> builds the schema from the struct – with the same rules as the Go SDK. Doc comments (<code>///</code>) become the description; <code>#[runnel(required, example = "…", values = "a|b", format = "runnel-secret", connection = "ldap")]</code> matches the Go tags. The struct needs <code>#[serde(default)]</code> and <code>Default</code> because Runnel omits optional fields.</li>
-            <li><strong>Components:</strong> <code>p.action(Action::new(…))</code>, <code>p.transform(…)</code> with <code>Stream::next</code> and <code>Stream::emit</code> (credits as in the Go SDK), <code>Transform::init</code> and <code>detect_fields</code>, connection types with a test; <code>.reference(Reference::new().output(…).errors(…).limit(…))</code> describes output, errors and limits.</li>
+            <li><strong>Components:</strong> <code>p.action(Action::new(…))</code>, <code>p.transform(…)</code> with <code>Stream::next</code> and <code>Stream::emit</code> (credits as in the Go SDK), <code>Transform::init</code> and <code>detect_fields</code>, connection types with a test; <code>.reference(Reference::new().output(…).errors(…).limit(…))</code> describes output, errors and limits; <code>.external(false)</code> matches <code>Inside</code> in the Go SDK, <code>#[runnel(path)]</code> marks fields with local paths (both since v0.4.0).</li>
             <li><strong>Testing:</strong> <code>testing::Client</code> without Runnel, <code>testing::Project</code> against Runnel (<code>RUNNEL_BIN</code>), <code>testing::check_references</code> for the reference.</li>
             <li><strong>Model:</strong> <a href="https://github.com/runnelhq/plugin-faker"><code>plugin-faker</code></a> – an input and a transform with <code>init</code>, its own random generator for repeatable data, release for Windows and Linux.</li>
           </ul>
@@ -269,12 +295,32 @@ runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
               <tr><td>Name</td><td>Not a field: the file name without <code>.plugin.yaml</code>; the folder has the same name and can be anywhere in the project (suggested: <code>plugins/</code>). Lowercase letters, digits and <code>-</code>, starts with a letter. Files in the folder do not count as components of the project, and Runnel looks for no further plugins in it. Errors are: a folder with a different name, two <code>.plugin.yaml</code> in one folder and a <code>.plugin.yaml</code> directly in the project folder</td></tr>
               <tr><td><code>version</code></td><td>SemVer; matches the repository tag and the answer to <code>initialize</code></td></tr>
               <tr><td><code>namespace</code></td><td>Not a built-in one (<code>core</code>, <code>file</code>, <code>http</code> …) and not <code>mcp-…</code>; unique in the project</td></tr>
-              <tr><td><code>executable</code></td><td>Path in the plugin folder (no <code>..</code>), absolute path or a command of the machine (e.g. <code>python</code> with <code>args: [main.py]</code>); per operating system (<code>windows</code>, <code>linux</code>, <code>darwin</code>). Without an entry for the running system the plugin is not loaded</td></tr>
+              <tr><td><code>executable</code></td><td>Path in the plugin folder (no <code>..</code>), absolute path or a command of the machine (e.g. <code>python</code> with <code>args: [main.py]</code>); per operating system (<code>windows</code>, <code>linux</code>, <code>darwin</code>). Without an entry for the running system the plugin is not loaded. Optional: without <code>executable</code> the plugin has only <a href="#building-blocks">building blocks from YAML</a>, and Runnel never starts a process</td></tr>
               <tr><td><code>args</code></td><td>Arguments; files in the plugin folder relative to it</td></tr>
               <tr><td><code>requires</code></td><td>Optional: oldest Runnel version the plugin runs with, e.g. <code>"&gt;=1.2"</code> (in quotes); an older version does not load the plugin and names the version needed</td></tr>
             </tbody>
           </table></div>
-          <p><code>runnel schema plugin</code> prints the file's JSON Schema. Runnel starts a plugin only after <code>runnel plugins trust</code>: the approval applies to the SHA-256 over all files of the plugin folder (at most 1 GB and 10,000 files, no links); any change voids it. Described for users in the <a href="../handbuch/plugins.html#trust">user guide</a>.</p>
+          <p><code>runnel schema plugin</code> prints the file's JSON Schema. Runnel starts a plugin only after <code>runnel plugins trust</code>: the approval applies to the SHA-256 over all files of the plugin folder (at most 1 GB and 10,000 files, no links); any change voids it. Described for users in the <a href="../handbuch/plugins.html#trust">user guide</a>. <code>runnel plugins --json</code> prints the list as JSON (<code>{"plugins": [{"name", "version", "namespace", "program", "status", "types", "error", "composite"}]}</code>).</p>
+
+          <h3 id="building-blocks">Building blocks from YAML</h3>
+          <p>Since Runnel 1.1 a plugin can also ship <a href="../handbuch/actions.html">custom actions</a>: files <code>&lt;name&gt;.action.yaml</code> in its folder (subfolders too), in the same format as in the project. They are the types <code>&lt;namespace&gt;.&lt;name&gt;</code>, e.g. <code>tax.add-vat</code> from <code>plugins/tax/actions/add-vat.action.yaml</code>. A plugin can have only such files (without <code>executable</code>), only a program, or both.</p>
+<pre><code class="lang-yaml" data-caption="plugins/tax/tax.plugin.yaml – without a program">kind: Plugin
+apiVersion: runnel/v1
+version: 1.0.0
+namespace: tax
+requires: "&gt;=1.1"           # older versions don't know plugins without a program</code></pre>
+          <ul>
+            <li><strong>Trust</strong> as for every plugin: the hash covers the YAML files and scripts too. Without trust Runnel doesn't read the building blocks; <code>runnel catalog tax.add-vat</code> describes them without starting a program.</li>
+            <li><strong>Allowed in the content:</strong> the built-in types and those of the plugin's own namespace, including internal building blocks (<code>internal: true</code>). Not allowed: <code>project.*</code>, types of other plugins, <code>core.run-workflow</code>, <code>core.run-pipeline</code> and <code>http.response</code>.</li>
+            <li><strong>Paths:</strong> data relative to the project folder; a fixed path outside it is an error. Code files (<code>file</code> of <code>core.script</code> and <code>shell.powershell</code>) are fixed and live in the plugin folder; Runnel resolves them and <code>require</code> relative to it.</li>
+            <li>A building block sees no secrets, variables or environment variables; values come only from the caller via <code>with:</code>, secrets only in fields with <code>format: secret</code>.</li>
+            <li><strong>Check before trusting:</strong> <code>runnel plugins</code>, <code>runnel plugins trust</code> and the editor read the building blocks from their files without starting anything, and list the types and fixed hosts they use:</li>
+          </ul>
+<pre><code class="lang-text" data-caption="runnel plugins">Composite actions of graph (read from their files):
+  uses:    archive.zip (!), core.start, http.request
+  hosts:   graph.microsoft.com, host from the caller
+  (!) runs programs or code or works with files</code></pre>
+          <p>Highlighted are <code>shell.*</code>, <code>core.script</code>, <code>file.*</code> and <code>archive.*</code>. “host from the caller” means the host is in an expression or comes from a connection. This is a hint for the review; Runnel doesn't enforce it at run time. In the editor the building blocks appear in the palette with the plugin as their source; “Open definition” opens their file read-only, because a change would revoke the trust.</p>
 
           <h2 id="protocol">4. Protocol</h2>
           <p>JSON-RPC 2.0, <strong>one message per line</strong> (UTF-8, <code>\n</code>, a preceding <code>\r</code> is allowed), at most 16 MiB per message. stdin: host → plugin; stdout: plugin → host, protocol <strong>only</strong>; stderr: the plugin's log, one entry per line (<code>DEBUG</code>, <code>INFO</code>, <code>WARN</code>, <code>ERROR</code> at the start set the level). The plugin runs in the project folder with Runnel's environment and <code>RUNNEL_PLUGIN=1</code>.</p>
@@ -283,7 +329,7 @@ runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
             <thead><tr><th>Method</th><th>Answer and rules</th></tr></thead>
             <tbody>
               <tr><td><code>initialize</code></td><td><code>protocolVersion</code> (1), <code>encoding</code> (<code>json</code>), <code>name</code> (the plugin's name, as in the file name), <code>version</code>, optional <code>concurrency</code>; time limit 10 s</td></tr>
-              <tr><td><code>describe</code></td><td><code>actions</code>, optional <code>transforms</code> and <code>connectionTypes</code>: descriptors like the built-in ones (<code>type</code>, <code>label</code>, <code>description</code>, <code>schema</code>, optional <code>category</code>, <code>example</code>); own namespace only; time limit 10 s</td></tr>
+              <tr><td><code>describe</code></td><td><code>actions</code>, optional <code>transforms</code> and <code>connectionTypes</code>: descriptors like the built-in ones (<code>type</code>, <code>label</code>, <code>description</code>, <code>schema</code>, optional <code>category</code>, <code>example</code>, <code>outputs</code>, <code>errors</code>, <code>limits</code>; <code>"external": false</code> for a type that reads or changes nothing outside the run – without it, tests need a mock); own namespace only; time limit 10 s</td></tr>
               <tr><td><code>action.execute</code></td><td><code>{"output": …}</code>, in the workflow <code>result.output</code>; an error is an error response, its <code>message</code> the action's message</td></tr>
               <tr><td><code>connection.test</code></td><td><code>{"ok": true, "message": "…", "version": "…"}</code>; only for types with <code>"test": true</code>, at most 15 s</td></tr>
               <tr><td><code>transform.init</code>, <code>transform.detectFields</code></td><td>Output schema and configuration problems; first records of an input – announced per transform in <code>describe</code></td></tr>
@@ -301,10 +347,14 @@ runnel run D:/flows/workflows/greet.workflow.yaml</code></pre>
           {{snippet:plugin-stream.txt|Stream of a transform}}
           <p>Only <code>transform.open</code> is a request with an answer; everything else is a notification. <strong>Credits:</strong> the host sends at most <code>window</code> batches before the plugin releases new ones with <code>$/ack</code>; the plugin sends at most <code>emitWindow</code> <code>emit</code> messages before the host releases new ones. That keeps memory bounded on both sides, and a slow transform downstream slows the plugin. All transforms of a plugin in a pipeline share one process; <code>stream</code> routes the messages. Throughput with the SDK: about 360,000 records/s (500,000 records with 5 fields, 4 cores).</p>
 
+          <h3 id="transcripts">Protocol transcripts</h3>
+          <p>The 1.0 protocol is described in fixed transcripts: in Runnel under <code>internal/plugin/testdata/protocol/</code>, in the SDKs as unchanged copies under <code>testdata/protocol/</code> – <code>handshake.txt</code>, <code>action.txt</code>, <code>stream.txt</code> and <code>cancel.txt</code>. One message per line, <code>→</code> is sent by the host, <code>←</code> is the answer of the SDKs’ <code>golden</code> plugin. Runnel checks each of its messages against the <code>→</code> line (new keys allowed, missing ones not); the SDKs compare their plugin’s answers with the <code>←</code> lines. The transcripts change only with a new protocol version.</p>
+
           <h2 id="publishing">5. Publishing</h2>
           <ul>
             <li><strong>Official plugins</strong> live in <code>runnelhq/plugin-&lt;name&gt;</code>, SDKs in <code>runnelhq/sdk-&lt;language&gt;</code>. <strong>Your own plugins:</strong> repository <code>runnel-plugin-&lt;name&gt;</code> in your organization, namespace with a company prefix (e.g. <code>contoso-sap</code>); GitHub topic <code>runnel-plugin</code>.</li>
             <li><strong>Release archive:</strong> <code>runnel-plugin-&lt;name&gt;_&lt;version&gt;_&lt;os&gt;_&lt;arch&gt;.zip</code> with the finished folder <code>&lt;name&gt;/</code> (<code>&lt;name&gt;.plugin.yaml</code>, programs, <code>LICENSE</code>, <code>THIRD_PARTY_NOTICES</code>) and <code>SHA256SUMS</code>. The official plugins add an SBOM (CycloneDX) per archive and prove their origin with GitHub attestations.</li>
+            <li><strong>Plugins without a program:</strong> the plugin folder as a subfolder <code>&lt;name&gt;/</code> in the repository, exactly as it goes into the project; tests and CI next to it. One archive for all systems, <code>runnel-plugin-&lt;name&gt;_&lt;version&gt;.zip</code>; files with LF line endings (<code>.gitattributes</code>) so the trust hash is the same on Windows.</li>
             <li><strong>Versions:</strong> SemVer tags, independent of Runnel; the version in <code>&lt;name&gt;.plugin.yaml</code> matches the tag.</li>
             <li><strong>Models:</strong> <a href="https://github.com/runnelhq/plugin-iban"><code>plugin-iban</code></a> (actions and a transform with error link, <code>Init</code>) and <a href="https://github.com/runnelhq/plugin-ldap"><code>plugin-ldap</code></a> (connection type with test, input with “Detect fields”, tests against a real server), in Rust <a href="https://github.com/runnelhq/plugin-faker"><code>plugin-faker</code></a>. Both also show Makefile, license check and release workflow.</li>
           </ul>

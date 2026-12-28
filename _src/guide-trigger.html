@@ -3,8 +3,8 @@
   "section": "guide",
   "title": {"de": "Trigger", "en": "Triggers"},
   "description": {
-    "de": "Trigger in Runnel: Workflows und Pipelines nach Zeitplan, im Intervall, bei neuen Dateien oder per HTTP starten.",
-    "en": "Triggers in Runnel: start workflows and pipelines on a schedule, at intervals, for new files or via HTTP."
+    "de": "Trigger in Runnel: Workflows und Pipelines nach Zeitplan, im Intervall, bei neuen Dateien, per HTTP oder nach einem anderen Lauf starten.",
+    "en": "Triggers in Runnel: start workflows and pipelines on a schedule, at intervals, for new files, via HTTP or after another run."
   },
   "nav": "handbuch/",
   "main_class": "docs-page"
@@ -24,20 +24,20 @@
             <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
             <tbody>
               <tr><td><code>kind</code>, <code>apiVersion</code></td><td><code>Trigger</code>, <code>runnel/v1</code>; der Name ist der Dateiname ohne Endung</td></tr>
-              <tr><td><code>type</code></td><td><code>cron</code>, <code>interval</code>, <code>file</code> oder <code>http</code></td></tr>
+              <tr><td><code>type</code></td><td><code>cron</code>, <code>interval</code>, <code>file</code>, <code>http</code> oder <code>after</code></td></tr>
               <tr><td><code>workflow</code> oder <code>pipeline</code></td><td>Name des Workflows bzw. der Pipeline, die startet (genau eines)</td></tr>
               <tr><td><code>environment</code></td><td>Environment des Laufs; leer: das Environment des Servers (<code>--environment</code>), sonst das Standard-Environment. Läuft der Server mit einem anderen Environment, ist der Trigger geladen, aber nicht aktiv</td></tr>
-              <tr><td><code>params</code></td><td>feste Werte für Parameter des Ziels</td></tr>
+              <tr><td><code>params</code></td><td>feste Werte für Parameter des Ziels; Ausdrücke <code>{{ … }}</code> nur bei <code>after</code></td></tr>
               <tr><td><code>enabled</code></td><td><code>false</code>: bleibt im Projekt, startet aber nichts</td></tr>
               <tr><td><code>with</code></td><td>Einstellungen des Typs (unten); unbekannte Felder sind ein Fehler</td></tr>
             </tbody>
           </table></div>
           <ul>
-            <li>Geänderte Trigger-Dateien übernimmt der Server ohne Neustart.</li>
+            <li>Geänderte Trigger-Dateien übernimmt der Server ohne Neustart. Hatte das Ziel beim Laden Fehler oder fehlte ein Secret, wird der Trigger innerhalb von Sekunden nach der Behebung wieder aktiv.</li>
             <li>Verpasste Zeitpunkte (Server lief nicht) holt nur ein Zeitplan mit <code>catchUp</code> nach (siehe unten).</li>
             <li><code>overlap: skip</code> (Standard) startet keinen Lauf, solange der vorige dieses Triggers noch läuft; <code>allow</code> erlaubt parallele Läufe.</li>
             <li><code>history</code> unter <code>with:</code> legt bei allen Trigger-Arten fest, welche beendeten Läufe in der <a href="betrieb.html#historie">Run-Historie</a> bleiben: <code>all</code> (Standard), <code>errors</code> oder <code>none</code> – z. B. <code>errors</code> für ein Intervall, das alle paar Sekunden läuft.</li>
-            <li>Im Editor öffnen Trigger als Formular mit Schalter für <code>enabled</code>, nächstem und letztem Lauf; „Run target now“ startet das Ziel sofort mit Environment und Parametern des Triggers.</li>
+            <li>Im Editor öffnen Trigger als Formular mit Schalter für <code>enabled</code>, nächstem und letztem Lauf; „▶ Run“ (F5) startet das Ziel sofort mit Environment und Parametern des Triggers.</li>
             <li><code>runnel triggers D:\flows</code> listet alle Trigger mit ihrem nächsten Zeitpunkt, mit <code>--environment prod</code> so wie auf einem Server mit diesem Environment; <code>runnel validate</code> prüft Zeitplan, Ziel, Environment und Parameter.</li>
           </ul>
 <pre><code class="lang-bash" data-caption="runnel triggers">NAME        TYPE      SCHEDULE                      TARGET                   NEXT
@@ -75,7 +75,7 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             <li>Der Ordner wird abgefragt (Polling) – das funktioniert auf Netzlaufwerken und UNC-Pfaden genauso wie lokal.</li>
             <li>Eine Datei gilt als <strong>bereit</strong>, wenn sie bei zwei Abfragen nacheinander unverändert ist. So wird keine Datei verarbeitet, die noch geschrieben wird.</li>
             <li><strong>Verarbeitet</strong> ist eine Datei, sobald ihr Lauf gestartet wurde. Verschieben oder Löschen ist Sache des Workflows, z. B. mit <code>file.move</code> ins Archiv.</li>
-            <li>Welche Dateien verarbeitet sind, weiß nur der laufende Server; nach einem Neustart gilt <code>existing</code> erneut.</li>
+            <li>Welche Dateien verarbeitet sind, weiß nur der laufende Server; nach einem Neustart gilt <code>existing</code> erneut. War die Trigger-Datei oder ihr Ziel zwischendurch fehlerhaft, verarbeitet der Trigger danach keine Datei doppelt: Der Server merkt sich den Stand, bis die Trigger-Datei gelöscht oder der Trigger abgeschaltet wird.</li>
           </ul>
 
           <h2 id="http">HTTP (<code>http</code>)</h2>
@@ -100,6 +100,24 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             <li><strong>Token:</strong> ein zufälliger Wert mit mindestens 32 Zeichen. Bei kürzeren warnen <code>runnel validate</code> und der Editor, im Netz auch das Server-Log; der Trigger bleibt nutzbar, <code>validate --strict</code> endet dann mit Exit-Code 1.</li>
             <li>HTTP-Trigger laufen auf einem eigenen Listener, Standard <code>127.0.0.1:7301</code>. Im Netz nur mit HTTPS – siehe <a href="betrieb.html#netz">Betrieb</a>.</li>
           </ul>
+
+          <h2 id="after">Nach einem anderen Lauf (<code>after</code>)</h2>
+          {{snippet:guide-trigger-after.yaml|triggers/report-after-import.trigger.yaml}}
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
+            <tbody>
+              <tr><td><code>workflow</code> oder <code>pipeline</code></td><td>der Lauf, auf den der Trigger wartet, über den Namen (genau eines, im Projekt)</td></tr>
+              <tr><td><code>status</code></td><td>Liste aus <code>succeeded</code>, <code>failed</code> und <code>cancelled</code>; Standard <code>[succeeded]</code></td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li><strong>Was auslöst:</strong> jeder beendete Lauf eines Triggers im Server oder Dienst – Zeitplan, Intervall, Ordner, HTTP und <code>after</code> selbst. Läufe aus dem Editor, <code>runnel run</code>, Fehler-Workflows und aufgerufene Workflows oder Pipelines lösen nicht aus. Ein Lauf, der nicht starten konnte (z. B. fehlendes Secret), zählt als <code>failed</code>.</li>
+            <li>Der gestartete Lauf trägt den Trigger <code>after:&lt;name&gt;</code> und hat den auslösenden Lauf als Eltern-Lauf; die Liste der Läufe verknüpft beide.</li>
+            <li><strong><code>trigger.run</code> in Ausdrücken:</strong> Das Ziel und die <code>params:</code> des Triggers sehen den auslösenden Lauf, z. B. <code>trigger.run.status</code>, <code>.outputs</code>, <code>.error</code> (nur bei <code>failed</code>), <code>.started</code>, <code>.finished</code> und bei Pipelines <code>.counts</code> je Transform (<code>read</code>, <code>written</code>, <code>errors</code>). Ohne auslösenden Lauf, etwa bei „Run“ im Editor, ist <code>trigger</code> leer – daher <code>?.</code> und <code>??</code> im Beispiel. Auch Fehler-Workflows bekommen den gescheiterten Lauf als <code>trigger.run</code>.</li>
+            <li><strong>Ketten</strong> sind höchstens 10 Läufe lang; der elfte startet nicht, das Server-Log nennt die Kette.</li>
+            <li><strong>Kreise</strong> zwischen <code>after</code>-Triggern sind ein Fehler; die Meldung nennt den Kreis und die Trigger, von denen einer weg muss.</li>
+            <li>Im Editor heißt der Typ „After a run“: Das Formular zeigt den Lauf, auf den der Trigger wartet, den Status als Schalter und die Kette der Läufe (ein Kreis rot). Die Liste der Läufe zeigt den Chip <code>after:&lt;name&gt;</code>.</li>
+          </ul>
         </article>
 
         <!-- ===================== ENGLISH ===================== -->
@@ -112,21 +130,21 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
             <tbody>
-              <tr><td><code>kind</code>, <code>apiVersion</code>, <code>name</code></td><td><code>Trigger</code>, <code>runnel/v1</code> and a name unique in the project</td></tr>
-              <tr><td><code>type</code></td><td><code>cron</code>, <code>interval</code>, <code>file</code> or <code>http</code></td></tr>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td><code>Trigger</code>, <code>runnel/v1</code>; the name is the file name without extension</td></tr>
+              <tr><td><code>type</code></td><td><code>cron</code>, <code>interval</code>, <code>file</code>, <code>http</code> or <code>after</code></td></tr>
               <tr><td><code>workflow</code> or <code>pipeline</code></td><td>Name of the workflow or pipeline to start (exactly one)</td></tr>
               <tr><td><code>environment</code></td><td>Environment of the run; empty: the server's environment (<code>--environment</code>), otherwise the default environment. If the server runs with another environment, the trigger is loaded but inactive</td></tr>
-              <tr><td><code>params</code></td><td>Fixed values for the target's parameters</td></tr>
+              <tr><td><code>params</code></td><td>Fixed values for the target's parameters; expressions <code>{{ … }}</code> only with <code>after</code></td></tr>
               <tr><td><code>enabled</code></td><td><code>false</code>: stays in the project but starts nothing</td></tr>
               <tr><td><code>with</code></td><td>Settings of the type (below); unknown fields are an error</td></tr>
             </tbody>
           </table></div>
           <ul>
-            <li>The server picks up changed trigger files without a restart.</li>
+            <li>The server picks up changed trigger files without a restart. If the target had errors when loading or a secret was missing, the trigger becomes active again within seconds after the fix.</li>
             <li>Missed times (server not running) are only caught up by a schedule with <code>catchUp</code> (see below).</li>
             <li><code>overlap: skip</code> (default) starts no run while the trigger's previous run is still going; <code>allow</code> allows parallel runs.</li>
             <li><code>history</code> under <code>with:</code> decides for every trigger kind which finished runs stay in the <a href="betrieb.html#history-en">run history</a>: <code>all</code> (default), <code>errors</code> or <code>none</code> – e.g. <code>errors</code> for an interval that runs every few seconds.</li>
-            <li>In the editor, triggers open as a form with a switch for <code>enabled</code>, next and last run; “Run target now” starts the target immediately with the trigger's environment and parameters.</li>
+            <li>In the editor, triggers open as a form with a switch for <code>enabled</code>, next and last run; “▶ Run” (F5) starts the target immediately with the trigger's environment and parameters.</li>
             <li><code>runnel triggers D:\flows</code> lists all triggers with their next time, with <code>--environment prod</code> as on a server with that environment; <code>runnel validate</code> checks schedule, target, environment and parameters.</li>
           </ul>
 <pre><code class="lang-bash" data-caption="runnel triggers">NAME        TYPE      SCHEDULE                      TARGET                   NEXT
@@ -164,7 +182,7 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             <li>The folder is polled – this works on network drives and UNC paths just as locally.</li>
             <li>A file is <strong>ready</strong> when it is unchanged across two consecutive checks. So no file is processed while it is still being written.</li>
             <li>A file counts as <strong>processed</strong> as soon as its run has started. Moving or deleting it is up to the workflow, e.g. with <code>file.move</code> into an archive.</li>
-            <li>Only the running server knows which files were processed; after a restart, <code>existing</code> applies again.</li>
+            <li>Only the running server knows which files were processed; after a restart, <code>existing</code> applies again. If the trigger file or its target was faulty in between, the trigger processes no file twice afterwards: the server keeps the state until the trigger file is deleted or the trigger is switched off.</li>
           </ul>
 
           <h2 id="http-en">HTTP (<code>http</code>)</h2>
@@ -188,6 +206,24 @@ nightly     cron      0 2 * * 1-5 (Europe/Berlin)   workflow nightly-import  202
             <li>In expressions the request is available as <code>request</code>: <code>request.method</code>, <code>.path</code>, <code>.headers</code>, <code>.query</code>, <code>.body</code>, <code>.client</code>.</li>
             <li><strong>Token:</strong> a random value of at least 32 characters. For shorter ones, <code>runnel validate</code> and the editor warn, on the network also the server log; the trigger stays usable, <code>validate --strict</code> then ends with exit code 1.</li>
             <li>HTTP triggers run on their own listener, default <code>127.0.0.1:7301</code>. On the network only with HTTPS – see <a href="betrieb.html#network">Operation</a>.</li>
+          </ul>
+
+          <h2 id="after-en">After another run (<code>after</code>)</h2>
+          {{snippet:guide-trigger-after.yaml|triggers/report-after-import.trigger.yaml}}
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>workflow</code> or <code>pipeline</code></td><td>The run the trigger waits for, by name (exactly one, in the project)</td></tr>
+              <tr><td><code>status</code></td><td>List of <code>succeeded</code>, <code>failed</code> and <code>cancelled</code>; default <code>[succeeded]</code></td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li><strong>What triggers it:</strong> every finished run of a trigger in the server or service – schedule, interval, folder, HTTP and <code>after</code> itself. Runs from the editor, <code>runnel run</code>, error workflows and called workflows or pipelines do not trigger. A run that could not start (e.g. missing secret) counts as <code>failed</code>.</li>
+            <li>The started run carries the trigger <code>after:&lt;name&gt;</code> and has the triggering run as parent; the list of runs links both.</li>
+            <li><strong><code>trigger.run</code> in expressions:</strong> the target and the trigger's <code>params:</code> see the triggering run, e.g. <code>trigger.run.status</code>, <code>.outputs</code>, <code>.error</code> (only with <code>failed</code>), <code>.started</code>, <code>.finished</code> and for pipelines <code>.counts</code> per transform (<code>read</code>, <code>written</code>, <code>errors</code>). Without a triggering run, e.g. with “Run” in the editor, <code>trigger</code> is empty – hence <code>?.</code> and <code>??</code> in the example. Error workflows also get the failed run as <code>trigger.run</code>.</li>
+            <li><strong>Chains</strong> are at most 10 runs long; the eleventh does not start, the server log names the chain.</li>
+            <li><strong>Cycles</strong> between <code>after</code> triggers are an error; the message names the cycle and the triggers, one of which has to go.</li>
+            <li>In the editor the type is called “After a run”: the form shows the run the trigger waits for, the status as switches and the chain of runs (a cycle in red). The list of runs shows the chip <code>after:&lt;name&gt;</code>.</li>
           </ul>
         </article>
       </div>

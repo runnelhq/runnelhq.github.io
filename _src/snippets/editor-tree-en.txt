@@ -5,6 +5,7 @@ web/
     main.tsx            # React bootstrap
     Root.tsx            # start page without a project, or the editor
     App.tsx             # shell: header, explorer and palette or reference, tabs, file, status bar
+    app/                # parts of the shell: loading the project, tabs, remembered tabs, shortcuts, start without a file
     api.ts              # API access, connection (server-sent events)
     runs.ts             # list of runs: GET /runs with filters and pages, details
     files.ts            # project tree, loading and saving files, detecting and keeping the encoding
@@ -19,7 +20,14 @@ web/
     theme.ts            # color scheme (system/light/dark, stored in the browser)
     index.css           # Tailwind + design tokens + fonts
     components/         # one file per component; lazy.tsx: parts loaded on demand
-      fileview/         # parts of the file view (text, saving, canvas, runs, preview); FileView.tsx combines them
+      fileview/         # parts of the file view (text, saving, canvas, runs, preview, call of a building block); FileView.tsx combines them
+      explorer/         # parts of the explorer (tree, create, rename, move, context menu); Explorer.tsx combines them
+      datapanel/        # parts of the “Data” tab (step, run, entry, input, output, error); DataPanel.tsx picks the state
+      canvas/           # parts of the canvas (nodes, links, selection, dropping, context menu); Canvas.tsx combines them
+      tryit/            # parts of “Try it” in the large expression editor
+      templates/        # “New from template” dialog with preview, setup and recipe
+      reference/        # field groups in “Fields” of the Reference
+      help/             # parts of the help; HelpPanel.tsx combines the pages
       properties/       # parts of the properties panel; PropertiesPanel.tsx combines them
   e2e/                  # Playwright tests
 internal/webui/         # go:embed of the build (dist/ is not in the repository, only .gitkeep)

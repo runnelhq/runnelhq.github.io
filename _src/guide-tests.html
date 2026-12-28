@@ -1,0 +1,120 @@
+<!-- {
+  "out": "handbuch/tests.html",
+  "section": "guide",
+  "title": {"de": "Tests", "en": "Tests"},
+  "description": {
+    "de": "Tests in Runnel: Pipelines mit Testdaten und erwarteten Datensätzen, Workflows mit Mocks, runnel test auf der Kommandozeile und im Editor.",
+    "en": "Tests in Runnel: pipelines with test data and expected records, workflows with mocks, runnel test on the command line and in the editor."
+  },
+  "nav": "handbuch/",
+  "main_class": "docs-page"
+} -->
+    <div class="wrap docs-layout">
+      {{sidebar}}
+
+      <div class="docs-content">
+        <!-- ===================== DEUTSCH ===================== -->
+        <article class="prose" data-lang-block="de" lang="de">
+          <p class="docs-eyebrow">Handbuch</p>
+          <h1>Tests</h1>
+          <p class="docs-lead">Eine Testdatei <code>&lt;name&gt;.test.yaml</code> prüft eine Pipeline oder einen Workflow, ohne dass etwas nach außen wirkt: Pipelines lesen Testdaten statt ihrer Quellen und schreiben nichts, bei Workflows ersetzen Mocks einzelne Schritte. <code>runnel test</code> vergleicht das Ergebnis mit der Erwartung.</p>
+
+          <h2 id="pipelines">Pipelines testen</h2>
+          <p>Unter <code>inputs</code> stehen Testdaten je Transform-ID, unter <code>expect</code> die Datensätze, die ein Transform weitergeben soll:</p>
+          {{snippet:guide-large-orders.test.yaml|tests/large-orders.test.yaml}}
+          <ul>
+            <li><strong>Testdaten</strong> (<code>inputs</code>): <code>file</code> (CSV mit Kopfzeile oder JSON mit einer Liste von Objekten) oder <code>records</code> direkt in der Testdatei. Die Werte werden in die Typen umgewandelt, die der Transform sonst liefert. Mit <code>path</code> liest eine Dateiquelle wie <code>csv.input</code> oder <code>excel.input</code> stattdessen eine Testdatei mit ihren eigenen Einstellungen (Trennzeichen, Blatt, Formate) – so prüft der Test auch, wie die Datei gelesen wird.</li>
+            <li><strong>Erwartung</strong> (<code>expect</code>): <code>file</code> oder <code>records</code>, dazu <code>order</code> (<code>exact</code> Standard, oder <code>any</code>), <code>tolerance</code> (größte Abweichung bei Zahlen, die noch als gleich gilt) und <code>ignore</code> (Felder, die nicht verglichen werden).</li>
+            <li><strong>Ziele schreiben nie:</strong> Ein Ausgabe-Transform unter <code>expect</code> übergibt seine Datensätze dem Vergleich, alle anderen verwerfen sie. Ein Test schreibt keine Datei, Tabelle oder Mappe.</li>
+            <li><code>params</code>, <code>environment</code> und <code>timeout</code> gelten für den Lauf des Tests.</li>
+          </ul>
+
+          <h2 id="workflows">Workflows testen</h2>
+          <p>Bei Workflows ersetzt <code>mocks</code> Schritte durch einen festen Output oder einen Fehler; <code>expect</code> prüft Status, Outputs und den genommenen Weg:</p>
+          {{snippet:guide-open-orders-many.test.yaml|tests/open-orders-many.test.yaml}}
+          <ul>
+            <li><strong>Mocks:</strong> <code>output</code> wird zu <code>results.&lt;id&gt;.output</code>, mit <code>error</code> scheitert der Schritt mit diesem Text – <code>onError</code> und die Links verhalten sich wie im Lauf. Bei <code>forEach</code> gilt der Mock für jeden Eintrag.</li>
+            <li><strong>Erwartung:</strong> <code>status</code> (<code>success</code>, Standard, oder <code>failed</code>), <code>outputs</code> (fester Wert oder eine Bedingung wie <code>"{{ value &gt; 2 }}"</code>), <code>ran</code> und <code>skipped</code> (Schritte, die gelaufen bzw. übersprungen sein müssen). Alles ist optional.</li>
+          </ul>
+
+          <h2 id="aussen">Wirkung nach außen</h2>
+          <p>Schritte und Transforms, die nach außen wirken oder von außen lesen (Dateien, Netz, Datenbanken, Programme, Mails), brauchen in einem Test Testdaten bzw. einen Mock. Fehlt beides, scheitert der Test vor dem Start und nennt alle betroffenen Schritte. Soll ein Schritt im Test wirklich laufen, gibt <code>allowExternal: [&lt;id&gt;, …]</code> in der Testdatei ihn frei – einen Schalter auf der Kommandozeile gibt es dafür nicht. Typen aus Plugins gelten als „nach außen“, solange das Plugin nichts anderes erklärt.</p>
+          <p>Tests laufen ohne Run-Historie, ohne Trigger und ohne Fehler-Workflow. Secrets und Connections werden nur für Schritte aufgelöst, die wirklich laufen – ein Test mit Mocks und Testdaten braucht keine Secrets.</p>
+
+          <h2 id="ausfuehren">Ausführen</h2>
+<pre><code class="lang-bash" data-caption="PowerShell">runnel test                          # alle *.test.yaml im aktuellen Ordner und darunter
+runnel test D:\flows\tests\large-orders.test.yaml
+runnel test --json D:\flows          # Ergebnis als JSON, z. B. für CI
+runnel test --update D:\flows        # Erhaltenes als neue Erwartung schreiben</code></pre>
+          <ul>
+            <li>Die Ausgabe nennt je Unterschied Transform bzw. Output, Zeile und Feld mit erwartetem und erhaltenem Wert. Das Log eines Laufs erscheint bei gescheiterten Tests, mit <code>-v</code> bei allen.</li>
+            <li>Exit-Codes: <code>0</code> alle Tests bestanden, <code>1</code> ein Test ist gescheitert oder konnte nicht laufen, <code>2</code> nichts getestet (falsche Argumente, Pfad fehlt, keine Testdateien).</li>
+            <li><code>--update</code> schreibt, was gescheiterte Tests erhalten haben: in die Datei unter <code>file</code> (im selben Format) bzw. in <code>records</code> der Testdatei, bei Workflows die abweichenden Outputs als feste Werte. Kommentare bleiben; Bedingungen, <code>status</code>, <code>ran</code> und <code>skipped</code> ändert es nicht. Änderungen vor dem Übernehmen prüfen.</li>
+            <li><code>--environment</code> setzt das Environment aller Tests.</li>
+            <li><code>runnel validate</code> prüft Testdateien mit: Ziel vorhanden, IDs passend, Dateien im Projekt. <code>runnel schema test</code> gibt das JSON Schema der Testdatei aus, z. B. für VS Code.</li>
+          </ul>
+          <p><strong>Grenzen:</strong> Testdaten höchstens 64 MiB je Datei und 100.000 Datensätze je Eintrag; ebenso höchstens 100.000 abgefangene Datensätze je Transform.</p>
+
+          <h2 id="editor">Im Editor</h2>
+          <ul>
+            <li>Testdateien tragen im Explorer einen Kolben und nach dem Lauf ✔, ✖ oder !. Sie öffnen im YAML-Editor mit Vervollständigung und Prüfung beim Tippen.</li>
+            <li>„▶ Run“ (F5) führt den Test aus. Die Ansicht „Result“ zeigt bei Pipelines die erwarteten und erhaltenen Datensätze je Transform nebeneinander (= gleich, ≠ Feld unterscheidet sich, + nicht erwartet, − fehlt), bei Workflows Status, Outputs und den Weg des Laufs auf einem kleinen Canvas. Kann ein Test nicht laufen, nennt sie den Grund mit „Show in YAML“.</li>
+            <li>„Accept actual…“ übernimmt bei einem gescheiterten Test das Erhaltene als Erwartung wie <code>runnel test --update</code> und zeigt die Änderung vorher.</li>
+            <li>Der Tab „Tests“ unter einer Pipeline oder einem Workflow listet deren Tests mit dem letzten Ergebnis; „Run all“ führt sie aus, „New test…“ legt eine Testdatei an. „Run tests in folder“ im Kontextmenü des Explorers führt die Tests eines Ordners aus.</li>
+          </ul>
+          <p>Beispiele mit Pipelines und Workflows liegen unter <code>examples/tests</code> im Repository; zwei davon scheitern absichtlich, um die Ausgabe zu zeigen.</p>
+        </article>
+
+        <!-- ===================== ENGLISH ===================== -->
+        <article class="prose" data-lang-block="en" lang="en">
+          <p class="docs-eyebrow">User guide</p>
+          <h1>Tests</h1>
+          <p class="docs-lead">A test file <code>&lt;name&gt;.test.yaml</code> checks a pipeline or a workflow without any effect outside: pipelines read test data instead of their sources and write nothing; for workflows, mocks replace single steps. <code>runnel test</code> compares the result with the expectation.</p>
+
+          <h2 id="pipelines-en">Testing pipelines</h2>
+          <p><code>inputs</code> holds test data per transform ID, <code>expect</code> the records a transform should pass on:</p>
+          {{snippet:guide-large-orders.test.yaml|tests/large-orders.test.yaml}}
+          <ul>
+            <li><strong>Test data</strong> (<code>inputs</code>): <code>file</code> (CSV with a header line or JSON with a list of objects) or <code>records</code> right in the test file. The values are converted to the types the transform otherwise delivers. With <code>path</code>, a file source such as <code>csv.input</code> or <code>excel.input</code> instead reads a test file with its own settings (delimiter, sheet, formats) – so the test also checks how the file is read.</li>
+            <li><strong>Expectation</strong> (<code>expect</code>): <code>file</code> or <code>records</code>, plus <code>order</code> (<code>exact</code> by default, or <code>any</code>), <code>tolerance</code> (largest difference between numbers that still counts as equal) and <code>ignore</code> (fields that are not compared).</li>
+            <li><strong>Outputs never write:</strong> an output transform under <code>expect</code> hands its records to the comparison, all others discard them. A test writes no file, table or workbook.</li>
+            <li><code>params</code>, <code>environment</code> and <code>timeout</code> apply to the test's run.</li>
+          </ul>
+
+          <h2 id="workflows-en">Testing workflows</h2>
+          <p>For workflows, <code>mocks</code> replaces steps with a fixed output or an error; <code>expect</code> checks status, outputs and the path taken:</p>
+          {{snippet:guide-open-orders-many.test.yaml|tests/open-orders-many.test.yaml}}
+          <ul>
+            <li><strong>Mocks:</strong> <code>output</code> becomes <code>results.&lt;id&gt;.output</code>; with <code>error</code> the step fails with that text – <code>onError</code> and the links behave as in a run. With <code>forEach</code> the mock applies to every entry.</li>
+            <li><strong>Expectation:</strong> <code>status</code> (<code>success</code>, the default, or <code>failed</code>), <code>outputs</code> (a fixed value or a condition such as <code>"{{ value &gt; 2 }}"</code>), <code>ran</code> and <code>skipped</code> (steps that must have run or been skipped). Everything is optional.</li>
+          </ul>
+
+          <h2 id="external">Effects outside</h2>
+          <p>Steps and transforms that act outside or read from outside (files, network, databases, programs, mail) need test data or a mock in a test. Without either, the test fails before the start and names all affected steps. To let a step really run in a test, <code>allowExternal: [&lt;id&gt;, …]</code> in the test file allows it – there is no command line switch for this. Plugin types count as “outside” unless the plugin declares otherwise.</p>
+          <p>Tests run without run history, triggers or error workflow. Secrets and connections are resolved only for steps that really run – a test with mocks and test data needs no secrets.</p>
+
+          <h2 id="running">Running</h2>
+<pre><code class="lang-bash" data-caption="PowerShell">runnel test                          # all *.test.yaml in the current folder and below
+runnel test D:\flows\tests\large-orders.test.yaml
+runnel test --json D:\flows          # result as JSON, e.g. for CI
+runnel test --update D:\flows        # write what was received as the new expectation</code></pre>
+          <ul>
+            <li>The output names each difference with transform or output, row and field, with the expected and received value. The log of a run appears for failed tests, with <code>-v</code> for all.</li>
+            <li>Exit codes: <code>0</code> all tests passed, <code>1</code> a test failed or could not run, <code>2</code> nothing tested (invalid arguments, missing path, no test files).</li>
+            <li><code>--update</code> writes what failed tests received: into the file under <code>file</code> (in the same format) or into <code>records</code> of the test file; for workflows the differing outputs as fixed values. Comments stay; conditions, <code>status</code>, <code>ran</code> and <code>skipped</code> are not changed. Check the changes before keeping them.</li>
+            <li><code>--environment</code> sets the environment of all tests.</li>
+            <li><code>runnel validate</code> also checks test files: target exists, IDs match, files inside the project. <code>runnel schema test</code> prints the JSON Schema of the test file, e.g. for VS Code.</li>
+          </ul>
+          <p><strong>Limits:</strong> test data at most 64 MiB per file and 100,000 records per entry; likewise at most 100,000 captured records per transform.</p>
+
+          <h2 id="editor-en">In the editor</h2>
+          <ul>
+            <li>Test files show a flask in the explorer and ✔, ✖ or ! after a run. They open in the YAML editor with completion and checks while typing.</li>
+            <li>“▶ Run” (F5) runs the test. The “Result” view shows, for pipelines, the expected and received records per transform side by side (= equal, ≠ a field differs, + not expected, − missing), for workflows the status, outputs and the path of the run on a small canvas. If a test cannot run, it gives the reason with “Show in YAML”.</li>
+            <li>“Accept actual…” takes what a failed test received as the expectation, like <code>runnel test --update</code>, and shows the change beforehand.</li>
+            <li>The “Tests” tab below a pipeline or workflow lists its tests with the last result; “Run all” runs them, “New test…” creates a test file. “Run tests in folder” in the explorer's context menu runs the tests of a folder.</li>
+          </ul>
+          <p>Examples with pipelines and workflows are under <code>examples/tests</code> in the repository; two of them fail on purpose to show the output.</p>
+        </article>
+      </div>
+    </div>

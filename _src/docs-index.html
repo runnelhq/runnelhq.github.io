@@ -61,21 +61,21 @@ bin/runnel serve examples/hello   # Editor unter http://127.0.0.1:7300</code></p
               <tr><td>Formatieren</td><td><code>make fmt</code> oder <code>golangci-lint fmt ./...</code></td></tr>
               <tr><td>Fuzzing</td><td><code>make fuzz FUZZTIME=1m</code></td></tr>
               <tr><td>Benchmarks</td><td><code>make bench</code></td></tr>
-              <tr><td>Editor</td><td><code>make web</code> (Build) · <code>make e2e</code> (Playwright) · <code>make lint-web</code> (Oxlint) · in <code>web/</code>: <code>npm run dev</code>, <code>npm run typecheck</code>, <code>npm run lint</code></td></tr>
+              <tr><td>Editor</td><td><code>make web</code> (Build) · <code>make e2e</code> (Playwright) · <code>make lint-web</code> (Oxlint) · <code>make test-web</code> (Unit-Tests mit Vitest) · in <code>web/</code>: <code>npm run dev</code>, <code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run test</code></td></tr>
               <tr><td>Golden-Dateien neu erzeugen</td><td><code>go test ./internal/&lt;paket&gt; -update</code> – nur das betroffene Paket, nie <code>./... -update</code>; danach den Diff prüfen</td></tr>
-              <tr><td>Ausprobieren</td><td><code>bin/runnel catalog core.log</code> · <code>bin/runnel schema trigger</code> · <code>bin/runnel triggers examples/hello</code> · <code>bin/runnel run examples/pipelines/pipelines/numbers.pipeline.yaml</code></td></tr>
+              <tr><td>Ausprobieren</td><td><code>bin/runnel catalog core.log</code> · <code>bin/runnel schema trigger</code> · <code>bin/runnel triggers examples/hello</code> · <code>bin/runnel run examples/pipelines/pipelines/numbers.pipeline.yaml</code> · <code>bin/runnel run -v examples/files/workflows/daily-archive.workflow.yaml</code> · <code>bin/runnel test examples/tests</code></td></tr>
             </tbody>
           </table></div>
-          <p><strong>Vor jedem Push</strong> müssen <code>make lint</code> und <code>make test</code> grün sein; bei Änderungen am Editor zusätzlich <code>npm run typecheck</code>, <code>npm run lint</code> und die betroffenen Playwright-Tests.</p>
+          <p><strong>Vor jedem Push</strong> müssen <code>make lint</code> und <code>make test</code> grün sein; bei Änderungen am Editor zusätzlich <code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run test</code> und die betroffenen Playwright-Tests.</p>
 
           <h2 id="struktur">Projektstruktur</h2>
-          <p>Die wichtigsten Pfade; die vollständige Tabelle steht in <a href="https://github.com/runnelhq/runnel/blob/main/AGENTS.md#struktur">AGENTS.md</a>.</p>
+          <p>Die wichtigsten Pfade; die vollständige Tabelle steht in <a href="https://github.com/runnelhq/runnel/blob/main/AGENTS.md#struktur">AGENTS.md</a>. Die Pakete bilden acht Schichten – von den Grundlagen über Modell, Schnittstellen, Bausteine, Ausführung, Prüfung und Läufe bis zur Oberfläche (Server, CLI); ein Paket importiert nur Pakete seiner oder einer tieferen Schicht, <code>make lint</code> prüft das mit <code>depguard</code>. Wohin ein neues Paket gehört, steht in <a href="https://github.com/runnelhq/runnel/blob/main/docs/dev/ARCHITEKTUR.md">ARCHITEKTUR.md</a>.</p>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Pfad</th><th>Inhalt</th></tr></thead>
             <tbody>
               <tr><td><code>cmd/runnel/</code></td><td>Einstiegspunkt, Signalbehandlung</td></tr>
-              <tr><td><code>internal/cli/</code></td><td>Befehle <code>version</code>, <code>init</code>, <code>validate</code>, <code>run</code>, <code>runs</code>, <code>catalog</code>, <code>schema</code>, <code>serve</code>, <code>health</code>, <code>triggers</code>, <code>service</code>, <code>plugins</code>, <code>secret</code></td></tr>
-              <tr><td><code>internal/model/</code></td><td>Dateiformate (Workflow, Pipeline, Project, Environment, Trigger, Connection, Plugin), Laden, Prüfung, Namensräume</td></tr>
+              <tr><td><code>internal/cli/</code></td><td>Befehle <code>version</code>, <code>init</code>, <code>validate</code>, <code>run</code>, <code>runs</code>, <code>catalog</code>, <code>schema</code>, <code>serve</code>, <code>health</code>, <code>triggers</code>, <code>service</code>, <code>plugins</code>, <code>secret</code>, <code>test</code></td></tr>
+              <tr><td><code>internal/model/</code></td><td>Dateiformate (Workflow, Pipeline, Project, Environment, Trigger, Connection, Plugin, Action, Test), Laden, Prüfung, Namensräume</td></tr>
               <tr><td><code>internal/check/</code></td><td>Statische Prüfungen ohne Lauf für <code>validate</code>, Editor und Trigger</td></tr>
               <tr><td><code>internal/yamledit/</code></td><td>Dateien für den Editor zeilengenau ändern, Kommentare bleiben</td></tr>
               <tr><td><code>internal/stepdata/</code></td><td>Daten je Schritt und Ergebnis der Links des letzten Laufs aus dem Editor, Kontext zum Ausprobieren von Ausdrücken</td></tr>
@@ -85,15 +85,20 @@ bin/runnel serve examples/hello   # Editor unter http://127.0.0.1:7300</code></p
               <tr><td><code>internal/action/</code>, <code>internal/actions/</code></td><td>Schnittstelle Engine ↔ Actions; eingebaute Actions, je Namensraum ein Paket</td></tr>
               <tr><td><code>internal/transform/</code>, <code>internal/transforms/</code></td><td>dasselbe für Transforms</td></tr>
               <tr><td><code>internal/record/</code></td><td>Record: geordnete Felder (ADR 0007)</td></tr>
+              <tr><td><code>internal/composite/</code></td><td>Eigene Actions aus Bausteinen <code>&lt;name&gt;.action.yaml</code> als <code>project.&lt;name&gt;</code> und aus Plugins: Descriptor aus dem Kopf, Prüfung, Ausführung mit der Workflow-Engine (ADR 0034)</td></tr>
+              <tr><td><code>internal/testrun/</code></td><td>Tests von Pipelines und Workflows für <code>runnel test</code> und den Editor: Testdaten statt Quellen, Mocks, Vergleich, <code>--update</code> (ADR 0033)</td></tr>
+              <tr><td><code>internal/fileops/</code></td><td>Gemeinsamer Kern der Datei-Actions <code>file.*</code> und <code>transfer.*</code> (lokal, SFTP, FTP, S3, WebDAV, SMB, Microsoft 365)</td></tr>
               <tr><td><code>internal/connection(s)/</code>, <code>internal/sqldb/</code></td><td>Connections und Datenbanken (ADR 0022)</td></tr>
               <tr><td><code>internal/server/</code></td><td>HTTP-API für den Editor (<a href="api.html">Server-API</a>)</td></tr>
-              <tr><td><code>internal/triggers/</code></td><td>Scheduler, Ordner-Überwachung, HTTP-Trigger mit eigenem Listener</td></tr>
+              <tr><td><code>internal/triggers/</code></td><td>Scheduler, Ordner-Überwachung, HTTP-Trigger mit eigenem Listener, Start nach einem anderen Lauf (<code>after</code>)</td></tr>
               <tr><td><code>internal/winsvc/</code></td><td>Windows-Dienst und Ereignisanzeige</td></tr>
               <tr><td><code>internal/history/</code></td><td>Run-Historie: SQLite-Datei je Projekt im Datenordner, Läufe, Status je Knoten, Log (ADR 0026)</td></tr>
               <tr><td><code>internal/runs/</code></td><td>Läufe im Speicher für Server und <code>runnel run</code>: Starten mit Grenzen, Ereignisse, Historie schreiben, Fehler-Workflows; <code>runs/prepare</code> bereitet Läufe vor (Prüfung, Parameter, Connections, Secrets, Plugins)</td></tr>
               <tr><td><code>internal/secretstore/</code></td><td>Lokaler Secret-Store: eine Datei je Projekt, Werte mit AES-256-GCM, Schlüssel aus <code>RUNNEL_MASTER_KEY</code> oder per DPAPI; eigener Store für den Windows-Dienst</td></tr>
               <tr><td><code>internal/proc/</code>, <code>internal/script/</code></td><td>Programme ohne Shell für <code>shell.*</code> (Timeout mit Prozessbaum, ADR 0023); JavaScript für <code>core.script</code> mit goja, ohne Zugriff auf den Rechner (ADR 0028)</td></tr>
               <tr><td><code>internal/search/</code></td><td>Suche im Projekt für den Editor: Text oder regulärer Ausdruck, Filter, Grenzen für Größe, Treffer und Zeit</td></tr>
+              <tr><td><code>internal/templates/</code></td><td>Vorlagen-Katalog für den Editor: <code>runnelhq/templates</code> (Tag <code>v1</code>) über HTTPS holen, gegen SHA-256 prüfen, zwischenspeichern, mit einem Namen anlegen (ADR 0030)</td></tr>
+              <tr><td><code>internal/msgraph/</code></td><td>Microsoft Graph für die Connection <code>m365</code>: Anfragen mit Token, Wiederholen, Bibliotheken und OneDrive</td></tr>
               <tr><td><code>internal/jsonrpc/</code>, <code>internal/plugin/</code>, <code>internal/plugintrust/</code></td><td>Plugins: JSON-RPC je Zeile, Prozesse, Handshake, Transforms als Strom; Freigabe mit Hash (ADR 0019, <a href="plugins.html">Plugins entwickeln</a>)</td></tr>
               <tr><td><code>web/</code></td><td>Editor (React, Vite, TypeScript, Tailwind) – <a href="editor.html">Editor entwickeln</a></td></tr>
               <tr><td><code>examples/</code></td><td>Beispiele, in den Tests mitgeprüft</td></tr>
@@ -110,6 +115,7 @@ bin/runnel serve examples/hello   # Editor unter http://127.0.0.1:7300</code></p
               <tr><th scope="row">Tests</th><td>Golden-Files für Formate und Ausgaben, <code>t.TempDir()</code> statt echter Pfade, plattformunabhängig (Linux und Windows in der CI); geänderte Golden-Dateien im PR-Text begründen.</td></tr>
               <tr><th scope="row">Fuzzing</th><td>Ein neuer Parser für Dateien oder Netzwerkeingaben bekommt im selben PR ein <code>Fuzz…</code>-Ziel in <code>make fuzz</code>.</td></tr>
               <tr><th scope="row">Leistung</th><td>Für Pfade mit Last je Datensatz oder Anfrage ein Benchmark (<code>-benchmem</code>) im selben PR, Werte vorher/nachher im PR-Text.</td></tr>
+              <tr><th scope="row">Komplexität</th><td>Neuer Code bleibt unter den Grenzen von <code>make lint</code> (<code>gocognit</code> 40, <code>dupl</code> 100) und im Editor unter denen von <code>npm run lint</code> (<code>complexity</code> 40, höchstens 300 Zeilen je Funktion und 800 je Datei); Tests ausgenommen, Ausnahmen nur mit Begründung im PR.</td></tr>
               <tr><th scope="row">Windows-first</th><td>Pfade über <code>path/filepath</code>, UNC-Pfade, Kodierungen (BOM, UTF-16) und CRLF berücksichtigen.</td></tr>
               <tr><th scope="row">Kein Vorgriff</th><td>Nur umsetzen, was der aktuelle Schritt (sein Issue) verlangt. Nicht Unterstütztes klar melden statt still ignorieren.</td></tr>
             </tbody>
@@ -148,7 +154,7 @@ bin/runnel serve examples/hello   # Editor unter http://127.0.0.1:7300</code></p
             <li><strong>Ein Schritt = ein PR,</strong> der sein Issue mit <code>Closes #…</code> schließt; Richtwert höchstens ca. 800 geänderte Zeilen Produktivcode (Go, TS/TSX); Tests, Golden-Dateien, Doku und Beispiele zählen nicht mit. Größere Schritte werden vorher geteilt (<code>S38b1</code>, <code>S38b2</code> …).</li>
             <li><strong>Lauffähig nach jedem PR</strong> – nichts „halb fertig“ freigeschaltet; jeder Schritt nennt, wie man ihn ausprobiert.</li>
             <li><strong>Doku im selben PR:</strong> Konzept, ADRs, README, <code>docs/dev/</code>; für Anwender sichtbare Änderungen ein Eintrag im <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a> unter „Unveröffentlicht“ (Neu, Behoben, Abgekündigt, Bruch).</li>
-            <li><strong>Stabilität (ADR 0029):</strong> Seit <code>v1.0.0</code> nur additive Änderungen an den Zusagen – Dateiformate, Ausdrücke, CLI mit Exit-Codes und <code>--json</code>, Plugin-Protokoll, HTTP-Trigger, öffentliche Endpunkte der API. Umbenennen oder Entfernen nur über Abkündigung bis zur nächsten Major-Version; die PR-Vorlage fragt danach.</li>
+            <li><strong>Stabilität (ADR 0029):</strong> Seit <code>v1.0.0</code> nur additive Änderungen an den Zusagen – Dateiformate, Ausdrücke, CLI mit Exit-Codes und <code>--json</code>, Plugin-Protokoll, HTTP-Trigger, öffentliche Endpunkte der API. Umbenennen oder Entfernen nur über Abkündigung bis zur nächsten Major-Version; die PR-Vorlage fragt danach. Korrekturen kommen mit der nächsten Minor-Version; ein Patch-Release über einen Branch <code>release/1.&lt;n&gt;</code> nur bei Bedarf (Fix auf <code>main</code>, dann Cherry-Pick).</li>
             <li><strong>ADR nötig</strong> bei neuem Dateityp, geänderter Ausführungssemantik, neuer Laufzeitabhängigkeit, neuer Netzwerk- oder Sicherheitsgrenze sowie Namens- oder Sprachregeln – vorher mit dem Maintainer abstimmen.</li>
             <li><strong>Commit-Nachrichten und PR-Titel deutsch</strong> im Format <code>&lt;Art oder Schritt&gt;: &lt;Inhalt&gt;</code>, z. B. <code>S38c: …</code> oder <code>Fix: …</code>.</li>
             <li><strong>Nicht tun:</strong> Tests überspringen oder abschwächen, Golden-Dateien ohne Prüfung überschreiben, Secrets in Code, Tests oder Logs, Release- und CI-Workflows ohne Auftrag ändern.</li>
@@ -216,21 +222,21 @@ bin/runnel serve examples/hello   # editor at http://127.0.0.1:7300</code></pre>
               <tr><td>Format</td><td><code>make fmt</code> or <code>golangci-lint fmt ./...</code></td></tr>
               <tr><td>Fuzzing</td><td><code>make fuzz FUZZTIME=1m</code></td></tr>
               <tr><td>Benchmarks</td><td><code>make bench</code></td></tr>
-              <tr><td>Editor</td><td><code>make web</code> (build) · <code>make e2e</code> (Playwright) · <code>make lint-web</code> (Oxlint) · in <code>web/</code>: <code>npm run dev</code>, <code>npm run typecheck</code>, <code>npm run lint</code></td></tr>
+              <tr><td>Editor</td><td><code>make web</code> (build) · <code>make e2e</code> (Playwright) · <code>make lint-web</code> (Oxlint) · <code>make test-web</code> (unit tests with Vitest) · in <code>web/</code>: <code>npm run dev</code>, <code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run test</code></td></tr>
               <tr><td>Regenerate golden files</td><td><code>go test ./internal/&lt;package&gt; -update</code> – only the affected package, never <code>./... -update</code>; then review the diff</td></tr>
-              <tr><td>Try it out</td><td><code>bin/runnel catalog core.log</code> · <code>bin/runnel schema trigger</code> · <code>bin/runnel triggers examples/hello</code> · <code>bin/runnel run examples/pipelines/pipelines/numbers.pipeline.yaml</code></td></tr>
+              <tr><td>Try it out</td><td><code>bin/runnel catalog core.log</code> · <code>bin/runnel schema trigger</code> · <code>bin/runnel triggers examples/hello</code> · <code>bin/runnel run examples/pipelines/pipelines/numbers.pipeline.yaml</code> · <code>bin/runnel run -v examples/files/workflows/daily-archive.workflow.yaml</code> · <code>bin/runnel test examples/tests</code></td></tr>
             </tbody>
           </table></div>
-          <p><strong>Before every push</strong> <code>make lint</code> and <code>make test</code> must pass; for editor changes also <code>npm run typecheck</code>, <code>npm run lint</code> and the affected Playwright tests.</p>
+          <p><strong>Before every push</strong> <code>make lint</code> and <code>make test</code> must pass; for editor changes also <code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run test</code> and the affected Playwright tests.</p>
 
           <h2 id="structure">Project structure</h2>
-          <p>The most important paths; the full table is in <a href="https://github.com/runnelhq/runnel/blob/main/AGENTS.md#struktur">AGENTS.md</a>.</p>
+          <p>The most important paths; the full table is in <a href="https://github.com/runnelhq/runnel/blob/main/AGENTS.md#struktur">AGENTS.md</a>. The packages form eight layers – from the foundation through model, interfaces, components, execution, checks and runs up to the front ends (server, CLI); a package only imports packages of its own or a lower layer, and <code>make lint</code> checks this with <code>depguard</code>. Where a new package belongs is described in <a href="https://github.com/runnelhq/runnel/blob/main/docs/dev/ARCHITEKTUR.md">ARCHITEKTUR.md</a> (German).</p>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Path</th><th>Contents</th></tr></thead>
             <tbody>
               <tr><td><code>cmd/runnel/</code></td><td>Entry point, signal handling</td></tr>
-              <tr><td><code>internal/cli/</code></td><td>Commands <code>version</code>, <code>init</code>, <code>validate</code>, <code>run</code>, <code>runs</code>, <code>catalog</code>, <code>schema</code>, <code>serve</code>, <code>health</code>, <code>triggers</code>, <code>service</code>, <code>plugins</code>, <code>secret</code></td></tr>
-              <tr><td><code>internal/model/</code></td><td>File formats (workflow, pipeline, project, environment, trigger, connection, plugin), loading, checks, namespaces</td></tr>
+              <tr><td><code>internal/cli/</code></td><td>Commands <code>version</code>, <code>init</code>, <code>validate</code>, <code>run</code>, <code>runs</code>, <code>catalog</code>, <code>schema</code>, <code>serve</code>, <code>health</code>, <code>triggers</code>, <code>service</code>, <code>plugins</code>, <code>secret</code>, <code>test</code></td></tr>
+              <tr><td><code>internal/model/</code></td><td>File formats (workflow, pipeline, project, environment, trigger, connection, plugin, action, test), loading, checks, namespaces</td></tr>
               <tr><td><code>internal/check/</code></td><td>Static checks without a run for <code>validate</code>, editor and triggers</td></tr>
               <tr><td><code>internal/yamledit/</code></td><td>Change files for the editor line by line, comments stay</td></tr>
               <tr><td><code>internal/stepdata/</code></td><td>Data per step and link results of the editor's last run, context for trying expressions</td></tr>
@@ -240,15 +246,20 @@ bin/runnel serve examples/hello   # editor at http://127.0.0.1:7300</code></pre>
               <tr><td><code>internal/action/</code>, <code>internal/actions/</code></td><td>Engine ↔ action interface; built-in actions, one package per namespace</td></tr>
               <tr><td><code>internal/transform/</code>, <code>internal/transforms/</code></td><td>The same for transforms</td></tr>
               <tr><td><code>internal/record/</code></td><td>Record: ordered fields (ADR 0007)</td></tr>
+              <tr><td><code>internal/composite/</code></td><td>Custom actions from building blocks <code>&lt;name&gt;.action.yaml</code> as <code>project.&lt;name&gt;</code> and from plugins: descriptor from the header, checks, execution with the workflow engine (ADR 0034)</td></tr>
+              <tr><td><code>internal/testrun/</code></td><td>Tests of pipelines and workflows for <code>runnel test</code> and the editor: test data instead of sources, mocks, comparison, <code>--update</code> (ADR 0033)</td></tr>
+              <tr><td><code>internal/fileops/</code></td><td>Common core of the file actions <code>file.*</code> and <code>transfer.*</code> (local, SFTP, FTP, S3, WebDAV, SMB, Microsoft 365)</td></tr>
               <tr><td><code>internal/connection(s)/</code>, <code>internal/sqldb/</code></td><td>Connections and databases (ADR 0022)</td></tr>
               <tr><td><code>internal/server/</code></td><td>HTTP API for the editor (<a href="api.html">server API</a>)</td></tr>
-              <tr><td><code>internal/triggers/</code></td><td>Scheduler, folder watching, HTTP triggers with their own listener</td></tr>
+              <tr><td><code>internal/triggers/</code></td><td>Scheduler, folder watching, HTTP triggers with their own listener, start after another run (<code>after</code>)</td></tr>
               <tr><td><code>internal/winsvc/</code></td><td>Windows service and Event Log</td></tr>
               <tr><td><code>internal/history/</code></td><td>Run history: one SQLite file per project in the data folder, runs, status per node, log (ADR 0026)</td></tr>
               <tr><td><code>internal/runs/</code></td><td>Runs in memory for the server and <code>runnel run</code>: starting with limits, events, writing the history, error workflows; <code>runs/prepare</code> prepares runs (checks, parameters, connections, secrets, plugins)</td></tr>
               <tr><td><code>internal/secretstore/</code></td><td>Local secret store: one file per project, values with AES-256-GCM, key from <code>RUNNEL_MASTER_KEY</code> or via DPAPI; a store of its own for the Windows service</td></tr>
               <tr><td><code>internal/proc/</code>, <code>internal/script/</code></td><td>Programs without a shell for <code>shell.*</code> (timeout with the process tree, ADR 0023); JavaScript for <code>core.script</code> with goja, without access to the machine (ADR 0028)</td></tr>
               <tr><td><code>internal/search/</code></td><td>Project search for the editor: text or regular expression, filters, limits for size, matches and time</td></tr>
+              <tr><td><code>internal/templates/</code></td><td>Template catalog for the editor: fetch <code>runnelhq/templates</code> (tag <code>v1</code>) over HTTPS, check against SHA-256, cache, create with a name (ADR 0030)</td></tr>
+              <tr><td><code>internal/msgraph/</code></td><td>Microsoft Graph for the <code>m365</code> connection: requests with a token, retries, libraries and OneDrive</td></tr>
               <tr><td><code>internal/jsonrpc/</code>, <code>internal/plugin/</code>, <code>internal/plugintrust/</code></td><td>Plugins: JSON-RPC per line, processes, handshake, transforms as a stream; trust with a hash (ADR 0019, <a href="plugins.html">Developing plugins</a>)</td></tr>
               <tr><td><code>web/</code></td><td>Editor (React, Vite, TypeScript, Tailwind) – <a href="editor.html">developing the editor</a></td></tr>
               <tr><td><code>examples/</code></td><td>Examples, checked by the tests</td></tr>
@@ -265,6 +276,7 @@ bin/runnel serve examples/hello   # editor at http://127.0.0.1:7300</code></pre>
               <tr><th scope="row">Tests</th><td>Golden files for formats and output, <code>t.TempDir()</code> instead of real paths, platform-independent (Linux and Windows in CI); explain changed golden files in the PR text.</td></tr>
               <tr><th scope="row">Fuzzing</th><td>A new parser for files or network input gets a <code>Fuzz…</code> target in <code>make fuzz</code> in the same PR.</td></tr>
               <tr><th scope="row">Performance</th><td>Paths with load per record or request get a benchmark (<code>-benchmem</code>) in the same PR, with before/after numbers in the PR text.</td></tr>
+              <tr><th scope="row">Complexity</th><td>New code stays below the limits of <code>make lint</code> (<code>gocognit</code> 40, <code>dupl</code> 100) and, in the editor, those of <code>npm run lint</code> (<code>complexity</code> 40, at most 300 lines per function and 800 per file); tests excluded, exceptions only with a reason in the PR.</td></tr>
               <tr><th scope="row">Windows first</th><td>Use <code>path/filepath</code>; handle UNC paths, encodings (BOM, UTF-16) and CRLF.</td></tr>
               <tr><th scope="row">No anticipation</th><td>Only implement what the current step (its issue) requires. Report what is unsupported instead of silently ignoring it.</td></tr>
             </tbody>
@@ -303,7 +315,7 @@ bin/runnel serve examples/hello   # editor at http://127.0.0.1:7300</code></pre>
             <li><strong>One step = one PR,</strong> which closes its issue with <code>Closes #…</code>; roughly 800 changed lines of production code (Go, TS/TSX) at most; tests, golden files, docs and examples don't count. Larger steps are split beforehand (<code>S38b1</code>, <code>S38b2</code> …).</li>
             <li><strong>Runnable after every PR</strong> – nothing “half done” is enabled; every step says how to try it.</li>
             <li><strong>Docs in the same PR:</strong> concept, ADRs, README, <code>docs/dev/</code>; for changes users can see, an entry in the <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a> under “Unveröffentlicht” (new, fixed, deprecated, breaking).</li>
-            <li><strong>Stability (ADR 0029):</strong> since <code>v1.0.0</code>, only additive changes to the commitments – file formats, expressions, CLI with exit codes and <code>--json</code>, plugin protocol, HTTP triggers, public API endpoints. Renaming or removing only via deprecation until the next major version; the PR template asks about it.</li>
+            <li><strong>Stability (ADR 0029):</strong> since <code>v1.0.0</code>, only additive changes to the commitments – file formats, expressions, CLI with exit codes and <code>--json</code>, plugin protocol, HTTP triggers, public API endpoints. Renaming or removing only via deprecation until the next major version; the PR template asks about it. Fixes come with the next minor version; a patch release via a branch <code>release/1.&lt;n&gt;</code> only when needed (fix on <code>main</code>, then cherry-pick).</li>
             <li><strong>An ADR is needed</strong> for a new file type, changed execution semantics, a new runtime dependency, a new network or security boundary, and naming or language rules – agreed with the maintainer first.</li>
             <li><strong>Commit messages and PR titles in German</strong> in the format <code>&lt;kind or step&gt;: &lt;content&gt;</code>, e.g. <code>S38c: …</code> or <code>Fix: …</code>.</li>
             <li><strong>Don't:</strong> skip or weaken tests, overwrite golden files without review, put secrets in code, tests or logs, change release or CI workflows without being asked.</li>

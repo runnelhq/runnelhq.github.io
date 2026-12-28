@@ -16,6 +16,7 @@ fn main() {
     p.action(Action::new("hello.greet", "Greet", "Returns a greeting for a name", |call, c: GreetConfig| {
         call.log.info(format_args!("greeting {}", c.name));
         Ok(serde_json::json!({ "message": format!("Hello, {}!", c.name) }))
-    }));
+    })
+    .external(false)); // needs nothing outside the run: tests run it without a mock
     p.main();
 }

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="de" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eigene Actions – Runnel</title>
+  <meta name="description" content="Eigene Actions in Runnel: wiederkehrende Schritte als Datei &lt;name&gt;.action.yaml zusammenfassen, mit Feldern, Ergebnissen und Hilfe, und in Workflows als project.&lt;name&gt; nutzen.">
+  <meta name="title-en" content="Actions of your own – Runnel">
+  <meta name="description-en" content="Actions of your own in Runnel: combine recurring steps into a file &lt;name&gt;.action.yaml with fields, results and help, and use it in workflows as project.&lt;name&gt;.">
+  <meta name="theme-color" content="#0A6DA6">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/img/runnel-icon-180.png">
+  <link rel="preload" href="../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/runnel.css">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<!-- Erzeugt von tools/build.py aus _src/guide-actions.html – nicht von Hand bearbeiten. -->
+<!-- Wiederverwendbare Symbole -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></g></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="logo" viewBox="0 0 204 64"><rect width="64" height="64" rx="15" fill="#0A6DA6"/><circle cx="14.5" cy="22" r="6.5" fill="#FFFFFF"/><path d="M25 22C33.5 22 30.5 42 37.5 42" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/><circle cx="48.5" cy="42" r="5.25" fill="none" stroke="#7CC5EB" stroke-width="4.75"/><path transform="translate(80 43.25) scale(0.020134)" fill="currentColor" d="M138 0V-1118H390V-931H402Q432 -1028 507 -1080.5Q582 -1133 678 -1133Q700 -1133 727 -1131Q754 -1129 773 -1126V-887Q757 -892 721 -896Q685 -900 650 -900Q578 -900 520.5 -869Q463 -838 430.5 -783.5Q398 -729 398 -658V0Z M1293 14Q1178 14 1091.5 -35Q1005 -84 957.5 -178.5Q910 -273 910 -407V-1118H1170V-447Q1170 -335 1228.5 -271Q1287 -207 1389 -207Q1458 -207 1512 -237Q1566 -267 1596.5 -325Q1627 -383 1627 -463V-1118H1888V0H1641L1638 -276H1658Q1611 -130 1519 -58Q1427 14 1293 14Z M2383.1 -655V0H2123.1V-1118H2369.1L2373.1 -842H2352.1Q2399.1 -987 2490.1 -1059.5Q2581.1 -1132 2718.1 -1132Q2833.1 -1132 2919.1 -1083Q3005.1 -1034 3052.6 -940Q3100.1 -846 3100.1 -711V0H2840.1V-671Q2840.1 -783 2782.1 -847Q2724.1 -911 2622.1 -911Q2553.1 -911 2499.1 -881Q2445.1 -851 2414.1 -793.5Q2383.1 -736 2383.1 -655Z M3595.1 -655V0H3335.1V-1118H3581.1L3585.1 -842H3564.1Q3611.1 -987 3702.1 -1059.5Q3793.1 -1132 3930.1 -1132Q4045.1 -1132 4131.1 -1083Q4217.1 -1034 4264.6 -940Q4312.1 -846 4312.1 -711V0H4052.1V-671Q4052.1 -783 3994.1 -847Q3936.1 -911 3834.1 -911Q3765.1 -911 3711.1 -881Q3657.1 -851 3626.1 -793.5Q3595.1 -736 3595.1 -655Z M5041.2 23Q4872.2 23 4750.7 -48Q4629.2 -119 4563.7 -248Q4498.2 -377 4498.2 -552Q4498.2 -725 4562.7 -855Q4627.2 -985 4745.7 -1058.5Q4864.2 -1132 5024.2 -1132Q5126.2 -1132 5218.7 -1099Q5311.2 -1066 5382.7 -997Q5454.2 -928 5494.7 -821.5Q5535.2 -715 5535.2 -568V-486H4621.2V-663H5406.2L5284.2 -611Q5284.2 -705 5255.2 -776.5Q5226.2 -848 5168.7 -888Q5111.2 -928 5025.2 -928Q4939.2 -928 4879.2 -887.5Q4819.2 -847 4787.7 -779.5Q4756.2 -712 4756.2 -629V-507Q4756.2 -401 4792.2 -328Q4828.2 -255 4893.2 -218Q4958.2 -181 5044.2 -181Q5101.2 -181 5147.7 -197.5Q5194.2 -214 5228.2 -246.5Q5262.2 -279 5279.2 -326L5518.2 -277Q5491.2 -187 5426.2 -119.5Q5361.2 -52 5263.7 -14.5Q5166.2 23 5041.2 23Z M5977.2 -1490V0H5717.2V-1490Z"/></symbol>
+  <!-- Strömungslinien (Gestaltungselement aus dem Corporate Design) -->
+  <symbol id="flow" viewBox="0 0 640 640" preserveAspectRatio="xMaxYMin meet">
+    <g fill="none" stroke-linecap="round">
+      <path d="M120 -40 C 340 -40 300 300 520 300 S 700 260 760 260" stroke="#0A6DA6" stroke-width="28" opacity=".55"/>
+      <path d="M60 120 C 280 120 240 460 460 460 S 660 420 760 420" stroke="#1688C6" stroke-width="18" opacity=".45"/>
+      <path d="M200 300 C 360 300 340 620 500 620 S 680 600 760 600" stroke="#3FA6DD" stroke-width="10" opacity=".35"/>
+    </g>
+    <circle cx="520" cy="300" r="34" fill="none" stroke="#7CC5EB" stroke-width="22"/>
+  </symbol>
+</svg>
+
+<a class="sr-only" href="#main" data-i18n="a11y.skip">Zum Inhalt springen</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html#top" aria-label="Runnel">
+      <svg viewBox="0 0 204 64" aria-hidden="true"><use href="#logo"/></svg>
+    </a>
+    <nav class="nav" aria-label="Hauptnavigation" data-i18n-attr="aria-label:nav.label">
+      <a href="../index.html#features" data-i18n="nav.features">Funktionen</a>
+      <a href="../index.html#model" data-i18n="nav.model">Modell</a>
+      <a href="../index.html#plugins" data-i18n="nav.plugins">Plugins</a>
+      <a href="../index.html#modes" data-i18n="nav.modes">Betrieb</a>
+      <a href="../vergleich.html" data-i18n="nav.compare">Vergleich</a>
+      <a href="../handbuch/" aria-current="page" data-i18n="nav.guide">Handbuch</a>
+      <a href="../docs/" data-i18n="nav.docs">Doku</a>
+    </nav>
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Sprache" data-i18n-attr="aria-label:lang.label">
+        <button type="button" data-lang="de" aria-pressed="true" lang="de" title="Deutsch">DE</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
+      </div>
+      <a class="icon-btn gh-link" href="https://github.com/runnelhq/runnel" aria-label="GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
+      <a class="btn btn--primary btn--sm" href="https://github.com/runnelhq/runnel/releases" data-i18n="cta.download">Herunterladen</a>
+      <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menü öffnen" data-i18n-attr="aria-label:nav.open">
+        <svg aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobile-nav" data-open="false">
+    <div class="wrap">
+      <ul>
+        <li><a href="../index.html#features" data-i18n="nav.features">Funktionen</a></li>
+        <li><a href="../index.html#model" data-i18n="nav.model">Modell</a></li>
+        <li><a href="../index.html#plugins" data-i18n="nav.plugins">Plugins</a></li>
+        <li><a href="../index.html#modes" data-i18n="nav.modes">Betrieb</a></li>
+        <li><a href="../vergleich.html" data-i18n="nav.compare">Vergleich</a></li>
+        <li><a href="../handbuch/" aria-current="page" data-i18n="nav.guide">Handbuch</a></li>
+        <li><a href="../docs/" data-i18n="nav.docs">Doku</a></li>
+      </ul>
+      <div class="mobile-ctas">
+        <a class="btn btn--primary" href="https://github.com/runnelhq/runnel/releases"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="cta.download">Herunterladen</span></a>
+        <a class="btn btn--outline" href="https://github.com/runnelhq/runnel"><svg aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="docs-page">
+<div class="wrap docs-layout">
+      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/actions.html" aria-current="page"><span data-lang-block="de">Eigene Actions</span><span data-lang-block="en" hidden>Actions of your own</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/tests.html"><span data-lang-block="de">Tests</span><span data-lang-block="en" hidden>Tests</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#beispiel">Beispiel</a></li><li><a href="#aufbau">Aufbau der Datei</a></li><li><a href="#regeln">Was im Inhalt gilt</a></li><li><a href="#editor">Im Editor</a></li><li><a href="#plugins">Für mehrere Projekte</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#example">Example</a></li><li><a href="#file">File layout</a></li><li><a href="#rules">What applies inside</a></li><li><a href="#editor-en">In the editor</a></li><li><a href="#plugins-en">For several projects</a></li></ul></details>
+<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/actions.html" aria-current="page"><span data-lang-block="de">Eigene Actions</span><span data-lang-block="en" hidden>Actions of your own</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/tests.html"><span data-lang-block="de">Tests</span><span data-lang-block="en" hidden>Tests</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#beispiel">Beispiel</a></li><li><a href="#aufbau">Aufbau der Datei</a></li><li><a href="#regeln">Was im Inhalt gilt</a></li><li><a href="#editor">Im Editor</a></li><li><a href="#plugins">Für mehrere Projekte</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#example">Example</a></li><li><a href="#file">File layout</a></li><li><a href="#rules">What applies inside</a></li><li><a href="#editor-en">In the editor</a></li><li><a href="#plugins-en">For several projects</a></li></ul></aside>
+
+      <div class="docs-content">
+        <!-- ===================== DEUTSCH ===================== -->
+        <article class="prose" data-lang-block="de" lang="de">
+          <p class="docs-eyebrow">Handbuch</p>
+          <h1>Eigene Actions</h1>
+          <p class="docs-lead">Kehren dieselben Schritte in mehreren Workflows wieder, fasst eine Datei <code>&lt;name&gt;.action.yaml</code> sie zu einer Action zusammen – mit eigenen Feldern, Ergebnissen und Hilfe. Workflows nutzen sie als <code>project.&lt;name&gt;</code> wie eine eingebaute Action.</p>
+
+          <h2 id="beispiel">Beispiel</h2>
+          <p>Die Action kopiert Dateien in einen Ordner des Tages. Sie besteht aus einem Kopf (Label, Beschreibung, Felder unter <code>with</code>, <code>outputs</code>) und einem Inhalt wie ein Workflow (<code>actions</code>, <code>links</code>):</p>
+          <div class="code">
+  <div class="code-head"><span>actions/archive-day.action.yaml</span><button class="copy-btn" type="button" data-copy-from="code-75"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-75"><code class="lang-yaml"><span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">kind</span>: Action
+<span class="tok-t">label</span>: Archive Files of the Day
+<span class="tok-t">description</span>: Copies files into a folder of the day in an archive folder
+<span class="tok-t">category</span>: files
+<span class="tok-t">with</span>:
+  <span class="tok-t">source</span>:
+    <span class="tok-t">type</span>: string
+    <span class="tok-t">required</span>: true
+    <span class="tok-t">description</span>: Files to archive, relative to the project folder; wildcards in the name, e.g. inbox/*.csv
+    <span class="tok-t">example</span>: inbox/*.csv
+  <span class="tok-t">archive</span>:
+    <span class="tok-t">type</span>: string
+    <span class="tok-t">default</span>: out/archive
+    <span class="tok-t">description</span>: Archive folder; a subfolder per day is created in it
+<span class="tok-t">outputs</span>:
+  <span class="tok-t">folder</span>:
+    <span class="tok-t">type</span>: string
+    <span class="tok-t">description</span>: The folder of the day
+    <span class="tok-t">value</span>: <span class="tok-s">"{{ results.folder.output.folder }}"</span>
+  <span class="tok-t">files</span>:
+    <span class="tok-t">type</span>: integer
+    <span class="tok-t">description</span>: Number of copied files
+    <span class="tok-t">value</span>: <span class="tok-s">"{{ len(results.copy.output) }}"</span>
+<span class="tok-t">errors</span>: Fails when no file matches source.
+<span class="tok-t">example</span>: |
+  <span class="tok-t">type</span>: project.archive-day
+  <span class="tok-t">with</span>:
+    <span class="tok-t">source</span>: inbox/*.csv
+<span class="tok-t">actions</span>:
+  - <span class="tok-t">id</span>: start
+    <span class="tok-t">type</span>: core.start
+  - <span class="tok-t">id</span>: folder
+    <span class="tok-t">type</span>: project.day-folder
+    <span class="tok-t">with</span>:
+      <span class="tok-t">parent</span>: <span class="tok-s">"{{ with.archive }}"</span>
+  - <span class="tok-t">id</span>: copy
+    <span class="tok-t">type</span>: file.copy
+    <span class="tok-t">with</span>:
+      <span class="tok-t">source</span>: <span class="tok-s">"{{ with.source }}"</span>
+      <span class="tok-t">target</span>: <span class="tok-s">"{{ results.folder.output.folder }}"</span>
+      <span class="tok-t">ifExists</span>: replace
+  - <span class="tok-t">id</span>: report
+    <span class="tok-t">type</span>: core.log
+    <span class="tok-t">with</span>:
+      <span class="tok-t">message</span>: <span class="tok-s">"{{ len(results.copy.output) }} files in {{ results.folder.output.folder }}"</span>
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: folder }
+  - { <span class="tok-t">from</span>: folder, <span class="tok-t">to</span>: copy }
+  - { <span class="tok-t">from</span>: copy, <span class="tok-t">to</span>: report }</code></pre>
+</div>
+<div class="code">
+  <div class="code-head"><span>workflows/daily-archive.workflow.yaml (Ausschnitt)</span><button class="copy-btn" type="button" data-copy-from="code-77"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-77"><code class="lang-yaml">  - <span class="tok-t">id</span>: orders
+    <span class="tok-t">type</span>: project.archive-day
+    <span class="tok-t">with</span>:
+      <span class="tok-t">source</span>: inbox/*.csv
+  - <span class="tok-t">id</span>: settings
+    <span class="tok-t">type</span>: project.archive-day
+    <span class="tok-t">with</span>:
+      <span class="tok-t">source</span>: config/*.json
+      <span class="tok-t">archive</span>: out/archive-config</code></pre>
+</div>
+          <p>Der Aufrufer liest die Ergebnisse wie bei jeder Action, z. B. <code>{{ results.orders.output.files }}</code>. Das vollständige Beispiel liegt unter <code>examples/files</code> im Repository.</p>
+
+          <h2 id="aufbau">Aufbau der Datei</h2>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
+            <tbody>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Pflicht: <code>Action</code> und <code>runnel/v1</code>. Der Typ ist <code>project.</code> und der Name aus dem Dateinamen (<code>archive-day.action.yaml</code> heißt <code>project.archive-day</code>); der Ordner spielt keine Rolle, <code>actions/</code> ist nur ein Vorschlag</td></tr>
+              <tr><td><code>label</code>, <code>description</code>, <code>category</code></td><td>Name und Beschreibung in Palette und Hilfe; <code>category</code> ist eine der Gruppen der Palette (<code>general</code>, <code>execution</code>, <code>files</code>, <code>network</code>, <code>database</code>), ohne Angabe die Gruppe „Project“</td></tr>
+              <tr><td><code>with</code></td><td>die Felder des Aufrufs: je Feld <code>type</code> (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>), <code>description</code>, <code>required</code>, <code>default</code>, <code>enum</code>, <code>example</code> und <code>format</code> (<code>connection</code> mit <code>connectionTypes</code>, <code>secret</code>, <code>text</code> für mehrzeiligen Text)</td></tr>
+              <tr><td><code>outputs</code></td><td>die Ergebnisse nach Namen: <code>type</code>, <code>description</code> und <code>value</code>, meist ein Ausdruck auf die Ergebnisse der inneren Schritte</td></tr>
+              <tr><td><code>errors</code>, <code>limits</code>, <code>example</code></td><td>Texte für die Hilfe, wie bei eingebauten Bausteinen</td></tr>
+              <tr><td><code>internal</code></td><td><code>true</code>: nur andere eigene Actions des Projekts dürfen diese nutzen; Workflows bekommen einen Fehler, Palette und <code>runnel catalog</code> zeigen sie nicht</td></tr>
+              <tr><td><code>actions</code>, <code>links</code>, <code>layout</code></td><td>der Inhalt, wie in einem Workflow; <code>settings</code>, <code>parameters</code> und eine Liste <code>outputs</code> gibt es hier nicht</td></tr>
+            </tbody>
+          </table></div>
+
+          <h2 id="regeln">Was im Inhalt gilt</h2>
+          <ul>
+            <li><strong>Alles kommt über <code>with</code>:</strong> Im Inhalt stehen die Felder des Aufrufs als <code>{{ with.&lt;feld&gt; }}</code>. <code>params</code>, <code>vars</code>, <code>env</code> und <code>${…}</code> gibt es hier nicht; eine eigene Action sieht nur, was der Aufrufer übergibt.</li>
+            <li><strong>Secrets</strong> kommen nur über eine Connection oder über ein Feld mit <code>format: secret</code>, das der Aufrufer mit <code>${secret:NAME}</code> füllt; der Wert bleibt maskiert.</li>
+            <li><strong>Kein eigener Lauf:</strong> Der Inhalt läuft in der aufrufenden Action. Deren <code>timeout</code>, <code>retry</code>, <code>forEach</code> und <code>onError</code> gelten für den ganzen Inhalt; <code>core.abort</code> und <code>core.success</code> beenden nur die eigene Action. Meldungen im Log tragen den inneren Schritt als Präfix.</li>
+            <li><strong>Pfade</strong> sind relativ zum Projektordner. Ein fester Pfad außerhalb des Projekts ergibt eine Warnung – besser als Feld unter <code>with</code> übergeben.</li>
+            <li><strong>Erlaubt</strong> sind alle Actions, die ein Workflow des Projekts nutzen kann, außer <code>http.response</code>. Eigene Actions dürfen andere aufrufen, höchstens 10 Ebenen tief; ein Kreis ist ein Fehler.</li>
+            <li><code>runnel validate</code> prüft die Datei mit Zeile und Spalte und beim Aufrufer die Felder unter <code>with</code>. <code>runnel catalog project.&lt;name&gt;</code> zeigt die Beschreibung wie bei einer eingebauten Action.</li>
+          </ul>
+
+          <h2 id="editor">Im Editor</h2>
+          <ul>
+            <li><strong>Anlegen:</strong> „New → Building block“ legt <code>actions/&lt;name&gt;.action.yaml</code> an. Oder Actions eines Workflows auswählen und im Kontextmenü „Save as building block…“ wählen: Der Dialog schlägt Felder unter <code>with</code>, Outputs und Links vor, zeigt beide Dateien als Vorschau und setzt beim Speichern einen Schritt <code>project.&lt;name&gt;</code> an die Stelle der Auswahl.</li>
+            <li><strong>Bearbeiten:</strong> Die Datei öffnet auf dem Canvas wie ein Workflow; ohne Auswahl zeigt das Panel „Properties“ den Kopf mit Feldern, Outputs, Fehlern und Beispiel. Unter „Used by“ stehen die Workflows und Actions, die sie aufrufen; beim Umbenennen der Datei passt der Editor auf Wunsch <code>type: project.&lt;name&gt;</code> dort an.</li>
+            <li><strong>Nutzen:</strong> Eigene Actions stehen in der Palette mit eigenem Symbol und der Quelle „Project“ und haben ein Formular aus ihrem Kopf. „Open definition“ in der Hilfe oder im Kontextmenü, F12 oder ein Doppelklick auf den Schritt öffnet die Datei.</li>
+            <li><strong>Nach einem Lauf</strong> öffnet „Open definition“ im Tab „Data“ die Action mit diesem Lauf: Status und Daten an ihren inneren Schritten, bei mehreren Aufrufen oder <code>forEach</code> mit Auswahl des Aufrufs.</li>
+          </ul>
+
+          <h2 id="plugins">Für mehrere Projekte</h2>
+          <p>Eine eigene Action gehört zu ihrem Projekt. Soll sie in mehreren Projekten laufen, bringt ein <a href="plugins.html">Plugin</a> sie mit: dieselbe Datei im Ordner des Plugins, nutzbar als <code>&lt;namensraum&gt;.&lt;name&gt;</code>, auch ganz ohne Programm. Wie jedes Plugin braucht es eine Freigabe.</p>
+          <div class="callout">
+            <strong>Version</strong>
+            <p>Eigene Actions gibt es ab Runnel 1.1. Ein Projekt, das sie nutzt, trägt in <code>project.yaml</code> <code>requires: "&gt;=1.1"</code> ein; ältere Versionen lehnen es dann mit einer klaren Meldung ab.</p>
+          </div>
+        </article>
+
+        <!-- ===================== ENGLISH ===================== -->
+        <article class="prose" data-lang-block="en" hidden lang="en">
+          <p class="docs-eyebrow">User guide</p>
+          <h1>Actions of your own</h1>
+          <p class="docs-lead">If the same steps recur in several workflows, a file <code>&lt;name&gt;.action.yaml</code> combines them into one action – with its own fields, results and help. Workflows use it as <code>project.&lt;name&gt;</code> like a built-in action.</p>
+
+          <h2 id="example">Example</h2>
+          <p>The action copies files into a folder of the day. It consists of a header (label, description, fields under <code>with</code>, <code>outputs</code>) and a content like a workflow (<code>actions</code>, <code>links</code>):</p>
+          <div class="code">
+  <div class="code-head"><span>actions/archive-day.action.yaml</span><button class="copy-btn" type="button" data-copy-from="code-76"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-76"><code class="lang-yaml"><span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">kind</span>: Action
+<span class="tok-t">label</span>: Archive Files of the Day
+<span class="tok-t">description</span>: Copies files into a folder of the day in an archive folder
+<span class="tok-t">category</span>: files
+<span class="tok-t">with</span>:
+  <span class="tok-t">source</span>:
+    <span class="tok-t">type</span>: string
+    <span class="tok-t">required</span>: true
+    <span class="tok-t">description</span>: Files to archive, relative to the project folder; wildcards in the name, e.g. inbox/*.csv
+    <span class="tok-t">example</span>: inbox/*.csv
+  <span class="tok-t">archive</span>:
+    <span class="tok-t">type</span>: string
+    <span class="tok-t">default</span>: out/archive
+    <span class="tok-t">description</span>: Archive folder; a subfolder per day is created in it
+<span class="tok-t">outputs</span>:
+  <span class="tok-t">folder</span>:
+    <span class="tok-t">type</span>: string
+    <span class="tok-t">description</span>: The folder of the day
+    <span class="tok-t">value</span>: <span class="tok-s">"{{ results.folder.output.folder }}"</span>
+  <span class="tok-t">files</span>:
+    <span class="tok-t">type</span>: integer
+    <span class="tok-t">description</span>: Number of copied files
+    <span class="tok-t">value</span>: <span class="tok-s">"{{ len(results.copy.output) }}"</span>
+<span class="tok-t">errors</span>: Fails when no file matches source.
+<span class="tok-t">example</span>: |
+  <span class="tok-t">type</span>: project.archive-day
+  <span class="tok-t">with</span>:
+    <span class="tok-t">source</span>: inbox/*.csv
+<span class="tok-t">actions</span>:
+  - <span class="tok-t">id</span>: start
+    <span class="tok-t">type</span>: core.start
+  - <span class="tok-t">id</span>: folder
+    <span class="tok-t">type</span>: project.day-folder
+    <span class="tok-t">with</span>:
+      <span class="tok-t">parent</span>: <span class="tok-s">"{{ with.archive }}"</span>
+  - <span class="tok-t">id</span>: copy
+    <span class="tok-t">type</span>: file.copy
+    <span class="tok-t">with</span>:
+      <span class="tok-t">source</span>: <span class="tok-s">"{{ with.source }}"</span>
+      <span class="tok-t">target</span>: <span class="tok-s">"{{ results.folder.output.folder }}"</span>
+      <span class="tok-t">ifExists</span>: replace
+  - <span class="tok-t">id</span>: report
+    <span class="tok-t">type</span>: core.log
+    <span class="tok-t">with</span>:
+      <span class="tok-t">message</span>: <span class="tok-s">"{{ len(results.copy.output) }} files in {{ results.folder.output.folder }}"</span>
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: folder }
+  - { <span class="tok-t">from</span>: folder, <span class="tok-t">to</span>: copy }
+  - { <span class="tok-t">from</span>: copy, <span class="tok-t">to</span>: report }</code></pre>
+</div>
+<div class="code">
+  <div class="code-head"><span>workflows/daily-archive.workflow.yaml (excerpt)</span><button class="copy-btn" type="button" data-copy-from="code-78"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-78"><code class="lang-yaml">  - <span class="tok-t">id</span>: orders
+    <span class="tok-t">type</span>: project.archive-day
+    <span class="tok-t">with</span>:
+      <span class="tok-t">source</span>: inbox/*.csv
+  - <span class="tok-t">id</span>: settings
+    <span class="tok-t">type</span>: project.archive-day
+    <span class="tok-t">with</span>:
+      <span class="tok-t">source</span>: config/*.json
+      <span class="tok-t">archive</span>: out/archive-config</code></pre>
+</div>
+          <p>The caller reads the results as with any action, e.g. <code>{{ results.orders.output.files }}</code>. The complete example is under <code>examples/files</code> in the repository.</p>
+
+          <h2 id="file">File layout</h2>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Required: <code>Action</code> and <code>runnel/v1</code>. The type is <code>project.</code> plus the name from the file name (<code>archive-day.action.yaml</code> is <code>project.archive-day</code>); the folder does not matter, <code>actions/</code> is only a suggestion</td></tr>
+              <tr><td><code>label</code>, <code>description</code>, <code>category</code></td><td>Name and description in the palette and help; <code>category</code> is one of the palette groups (<code>general</code>, <code>execution</code>, <code>files</code>, <code>network</code>, <code>database</code>), without it the group “Project”</td></tr>
+              <tr><td><code>with</code></td><td>The fields of the call: per field <code>type</code> (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>), <code>description</code>, <code>required</code>, <code>default</code>, <code>enum</code>, <code>example</code> and <code>format</code> (<code>connection</code> with <code>connectionTypes</code>, <code>secret</code>, <code>text</code> for multi-line text)</td></tr>
+              <tr><td><code>outputs</code></td><td>The results by name: <code>type</code>, <code>description</code> and <code>value</code>, usually an expression on the results of the inner steps</td></tr>
+              <tr><td><code>errors</code>, <code>limits</code>, <code>example</code></td><td>Texts for the help, as with built-in components</td></tr>
+              <tr><td><code>internal</code></td><td><code>true</code>: only other actions of your own in the project may use it; workflows get an error, the palette and <code>runnel catalog</code> do not show it</td></tr>
+              <tr><td><code>actions</code>, <code>links</code>, <code>layout</code></td><td>The content, as in a workflow; <code>settings</code>, <code>parameters</code> and a list <code>outputs</code> do not exist here</td></tr>
+            </tbody>
+          </table></div>
+
+          <h2 id="rules">What applies inside</h2>
+          <ul>
+            <li><strong>Everything comes via <code>with</code>:</strong> inside, the fields of the call are <code>{{ with.&lt;field&gt; }}</code>. <code>params</code>, <code>vars</code>, <code>env</code> and <code>${…}</code> are not available; an action of your own sees only what the caller passes.</li>
+            <li><strong>Secrets</strong> come only via a connection or a field with <code>format: secret</code> that the caller fills with <code>${secret:NAME}</code>; the value stays masked.</li>
+            <li><strong>No run of its own:</strong> the content runs within the calling action. Its <code>timeout</code>, <code>retry</code>, <code>forEach</code> and <code>onError</code> apply to the whole content; <code>core.abort</code> and <code>core.success</code> end only the action itself. Log messages carry the inner step as a prefix.</li>
+            <li><strong>Paths</strong> are relative to the project folder. A fixed path outside the project gives a warning – better pass it as a field under <code>with</code>.</li>
+            <li><strong>Allowed</strong> are all actions a workflow of the project can use, except <code>http.response</code>. Actions of your own may call others, at most 10 levels deep; a cycle is an error.</li>
+            <li><code>runnel validate</code> checks the file with line and column, and the fields under <code>with</code> at the caller. <code>runnel catalog project.&lt;name&gt;</code> shows the description as for a built-in action.</li>
+          </ul>
+
+          <h2 id="editor-en">In the editor</h2>
+          <ul>
+            <li><strong>Create:</strong> “New → Building block” creates <code>actions/&lt;name&gt;.action.yaml</code>. Or select actions of a workflow and choose “Save as building block…” in the context menu: the dialog proposes fields under <code>with</code>, outputs and links, previews both files and on saving puts a step <code>project.&lt;name&gt;</code> in place of the selection.</li>
+            <li><strong>Edit:</strong> the file opens on the canvas like a workflow; without a selection the “Properties” panel shows the header with fields, outputs, errors and example. “Used by” lists the workflows and actions that call it; when the file is renamed, the editor offers to adjust <code>type: project.&lt;name&gt;</code> there.</li>
+            <li><strong>Use:</strong> actions of your own appear in the palette with their own icon and the source “Project”, and have a form made from their header. “Open definition” in the help or the context menu, F12 or a double-click on the step opens the file.</li>
+            <li><strong>After a run</strong>, “Open definition” in the “Data” tab opens the action with that run: status and data on its inner steps, with a choice of the call for several calls or <code>forEach</code>.</li>
+          </ul>
+
+          <h2 id="plugins-en">For several projects</h2>
+          <p>An action of your own belongs to its project. To use it in several projects, a <a href="plugins.html">plugin</a> brings it along: the same file in the plugin's folder, usable as <code>&lt;namespace&gt;.&lt;name&gt;</code>, even without any program. Like every plugin, it needs to be trusted.</p>
+          <div class="callout">
+            <strong>Version</strong>
+            <p>Actions of your own exist from Runnel 1.1. A project that uses them sets <code>requires: "&gt;=1.1"</code> in <code>project.yaml</code>; older versions then reject it with a clear message.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <svg viewBox="0 0 204 64" role="img" aria-label="Runnel"><use href="#logo"/></svg>
+        <p data-i18n="footer.claim">Leicht. Lokal. Im Fluss. Workflows und Datenintegration für Windows.</p>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer.product">Produkt</h4>
+        <ul>
+          <li><a href="../index.html#features" data-i18n="nav.features">Funktionen</a></li>
+          <li><a href="../vergleich.html" data-i18n="nav.compare">Vergleich</a></li>
+          <li><a href="../handbuch/" data-i18n="footer.guide">Handbuch</a></li>
+          <li><a href="https://github.com/runnelhq/runnel/releases" data-i18n="footer.releases">Releases</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer.docs">Dokumentation</h4>
+        <ul>
+          <li><a href="../docs/" data-i18n="footer.devdocs">Entwicklerdoku</a></li>
+          <li><a href="https://github.com/runnelhq/runnel/blob/main/docs/KONZEPT.md" data-i18n="footer.concept">Konzept</a></li>
+          <li><a href="https://github.com/runnelhq/runnel/tree/main/docs/adr" data-i18n="footer.adr">Entscheidungen (ADR)</a></li>
+          <li><a href="https://github.com/runnelhq/runnel/tree/main/design" data-i18n="footer.design">Corporate Design</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer.project">Projekt</h4>
+        <ul>
+          <li><a href="https://github.com/runnelhq/runnel">GitHub</a></li>
+          <li><a href="https://github.com/runnelhq/runnel/issues" data-i18n="footer.issues">Fehler melden</a></li>
+          <li><a href="../impressum.html" data-i18n="footer.imprint">Impressum</a></li>
+          <li><a href="../datenschutz.html" data-i18n="footer.privacy">Datenschutz</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-i18n="footer.copy">© 2026 The Runnel authors · MIT-Lizenz</span>
+      <span data-i18n="footer.local">Mit KI entwickelt (Vibe Coding) · Diese Seite lädt keine externen Schriften oder Tracker.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
