@@ -18,6 +18,7 @@ func main() {
 		Type:        "hello.greet",
 		Label:       "Greet",
 		Description: "Returns a greeting for a name",
+		Inside:      true, // needs nothing outside the run: tests run it without a mock
 		Run: func(ctx context.Context, call *runnel.Call, c greetConfig) (any, error) {
 			call.Log.Info("greeting %s", c.Name)
 			return map[string]any{"message": fmt.Sprintf("Hello, %s!", c.Name)}, nil

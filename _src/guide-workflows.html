@@ -3,8 +3,8 @@
   "section": "guide",
   "title": {"de": "Workflows", "en": "Workflows"},
   "description": {
-    "de": "Workflows in Runnel: Aufbau der Datei, Actions, Links und Bedingungen, Fehlerbehandlung, Join, Wiederholung je Eintrag, Ergebnisse und Sub-Workflows.",
-    "en": "Workflows in Runnel: file layout, actions, links and conditions, error handling, join, repetition per entry, results and sub-workflows."
+    "de": "Workflows in Runnel: Aufbau der Datei, Actions, Links und Bedingungen, Fehlerbehandlung, Join, Wiederholung je Eintrag, Ergebnisse, benannte Werte und Sub-Workflows.",
+    "en": "Workflows in Runnel: file layout, actions, links and conditions, error handling, join, repetition per entry, results, named values and sub-workflows."
   },
   "nav": "handbuch/",
   "main_class": "docs-page"
@@ -104,6 +104,26 @@
           </ul>
           <p>Was <code>output</code> enthält, steht in der Beschreibung jedes Bausteins in der <a href="bausteine.html">Referenz</a>.</p>
 
+          <h2 id="werte">Benannte Werte (<code>core.set</code>)</h2>
+          <p>Wird derselbe Wert in mehreren Actions gebraucht, rechnet <code>core.set</code> ihn einmal aus und gibt ihn mit Namen und Typ weiter, statt einen langen Ausdruck in jeder Action zu wiederholen:</p>
+          <pre><code class="lang-yaml" data-caption="workflows/monthly-report.workflow.yaml (Ausschnitt)">  - id: period
+    type: core.set
+    with:
+      values:
+        - name: from
+          type: date
+          value: "{{ parseDate(params.MONTH + '-01', 'yyyy-MM-dd') }}"
+        - name: until
+          type: date
+          value: "{{ addDays(addMonths(values.from, 1), -1) }}"
+        - name: file
+          value: "out/report-{{ formatDate(values.from, 'yyyy-MM') }}.xlsx"</code></pre>
+          <ul>
+            <li>Typen: <code>string</code> (Standard), <code>int</code>, <code>decimal</code>, <code>float</code>, <code>bool</code>, <code>date</code>, <code>datetime</code>, <code>json</code>. Passt ein Wert nicht zu seinem Typ, scheitert die Action mit Name und Wert.</li>
+            <li>Ein Wert darf die Werte darüber nutzen (<code>values.from</code>).</li>
+            <li>Die folgenden Actions lesen sie als <code>{{ results.period.output.until }}</code>. <code>runnel validate</code> meldet unbekannte Namen und Verweise auf Werte darunter an der Zeile, mit Vorschlag; der Editor schlägt die Namen vor und zeigt beim Zeigen den Typ.</li>
+          </ul>
+
           <h2 id="foreach">Wiederholung je Eintrag (<code>forEach</code>)</h2>
           <p>Jede Action kann für jeden Eintrag einer Liste laufen – etwa eine Pipeline je Datei. Der aktuelle Eintrag heißt <code>row</code>.</p>
           {{snippet:guide-each.workflow.yaml|workflows/each.workflow.yaml}}
@@ -119,6 +139,7 @@
             <li><code>core.run-pipeline</code> startet eine Pipeline; Ergebnis sind die Zähler je Transform (<code>output.transforms.&lt;id&gt;.read/written/errors</code>) und <code>output.errors</code>. Mit <code>records</code> gehen Datensätze hinein, mit <code>core.to-result</code> kommen sie als <code>output.records</code> zurück.</li>
             <li>Das Ziel steht als <strong>Name</strong> da (<code>workflow: import</code>, <code>pipeline: count</code>), nicht als Pfad – wo die Datei im Projekt liegt, spielt keine Rolle. Ist der Name dynamisch (<code>${…}</code> oder <code>{{ … }}</code>), schränkt <code>allowedTargets</code> mit Mustern wie <code>import-*</code> die erlaubten Ziele ein.</li>
             <li>Übergeben werden nur die genannten Parameter; der aufgerufene Workflow sieht seine eigenen Standardwerte und die Variablen des Projekts.</li>
+            <li>Kehren dieselben Schritte in mehreren Workflows wieder, lassen sie sich zu einer <a href="actions.html">eigenen Action</a> <code>project.&lt;name&gt;</code> zusammenfassen – mit eigenen Feldern und Ergebnissen, im Editor wie eine eingebaute Action.</li>
           </ul>
         </article>
 
@@ -213,6 +234,26 @@
           </ul>
           <p>What <code>output</code> contains is stated in each component's description in the <a href="bausteine.html">reference</a>.</p>
 
+          <h2 id="values">Named values (<code>core.set</code>)</h2>
+          <p>If several actions need the same value, <code>core.set</code> computes it once and passes it on with a name and type, instead of repeating a long expression in every action:</p>
+          <pre><code class="lang-yaml" data-caption="workflows/monthly-report.workflow.yaml (excerpt)">  - id: period
+    type: core.set
+    with:
+      values:
+        - name: from
+          type: date
+          value: "{{ parseDate(params.MONTH + '-01', 'yyyy-MM-dd') }}"
+        - name: until
+          type: date
+          value: "{{ addDays(addMonths(values.from, 1), -1) }}"
+        - name: file
+          value: "out/report-{{ formatDate(values.from, 'yyyy-MM') }}.xlsx"</code></pre>
+          <ul>
+            <li>Types: <code>string</code> (default), <code>int</code>, <code>decimal</code>, <code>float</code>, <code>bool</code>, <code>date</code>, <code>datetime</code>, <code>json</code>. If a value does not fit its type, the action fails with name and value.</li>
+            <li>A value may use the values above it (<code>values.from</code>).</li>
+            <li>The following actions read them as <code>{{ results.period.output.until }}</code>. <code>runnel validate</code> reports unknown names and references to values further down at the line, with a suggestion; the editor suggests the names and shows the type on hover.</li>
+          </ul>
+
           <h2 id="foreach-en">Repetition per entry (<code>forEach</code>)</h2>
           <p>Any action can run for each entry of a list – e.g. a pipeline per file. The current entry is called <code>row</code>.</p>
           {{snippet:guide-each.workflow.yaml|workflows/each.workflow.yaml}}
@@ -228,6 +269,7 @@
             <li><code>core.run-pipeline</code> starts a pipeline; the result is the counts per transform (<code>output.transforms.&lt;id&gt;.read/written/errors</code>) and <code>output.errors</code>. Records go in with <code>records</code> and come back as <code>output.records</code> via <code>core.to-result</code>.</li>
             <li>The target is given by <strong>name</strong> (<code>workflow: import</code>, <code>pipeline: count</code>), not by path – where the file lives in the project does not matter. If the name is dynamic (<code>${…}</code> or <code>{{ … }}</code>), <code>allowedTargets</code> restricts the allowed targets with patterns such as <code>import-*</code>.</li>
             <li>Only the named parameters are passed; the called workflow sees its own defaults and the project's variables.</li>
+            <li>If the same steps recur in several workflows, they can be combined into an <a href="actions.html">action of your own</a> <code>project.&lt;name&gt;</code> – with its own fields and results, in the editor like a built-in action.</li>
           </ul>
         </article>
       </div>

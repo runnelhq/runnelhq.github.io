@@ -5,6 +5,7 @@ web/
     main.tsx            # React-Start
     Root.tsx            # Startseite ohne Projekt oder der Editor
     App.tsx             # Gerüst: Kopfzeile, Explorer und Palette bzw. Reference, Tabs, Datei, Statusleiste
+    app/                # Teile des Gerüsts: Projekt laden, Tabs, gemerkte Tabs, Tastenkürzel, Start ohne Datei
     api.ts              # API-Zugriff, Verbindung (Server-Sent Events)
     runs.ts             # Liste der Läufe: GET /runs mit Filtern und Seiten, Details
     files.ts            # Projektbaum, Dateien laden und speichern, Kodierung erkennen und erhalten
@@ -19,7 +20,14 @@ web/
     theme.ts            # Farbschema (System/Light/Dark, gespeichert im Browser)
     index.css           # Tailwind + Design-Tokens + Schriften
     components/         # eine Datei je Komponente; lazy.tsx: Teile, die erst bei Bedarf geladen werden
-      fileview/         # Teile der Dateiansicht (Text, Speichern, Canvas, Läufe, Vorschau); FileView.tsx setzt sie zusammen
+      fileview/         # Teile der Dateiansicht (Text, Speichern, Canvas, Läufe, Vorschau, Aufruf eines Bausteins); FileView.tsx setzt sie zusammen
+      explorer/         # Teile des Explorers (Baum, Anlegen, Umbenennen, Verschieben, Kontextmenü); Explorer.tsx setzt sie zusammen
+      datapanel/        # Teile des Tabs „Data“ (Schritt, Lauf, Eintrag, Input, Output, Fehler); DataPanel.tsx wählt den Zustand
+      canvas/           # Teile des Canvas (Knoten, Links, Auswahl, Ablegen, Kontextmenü); Canvas.tsx setzt sie zusammen
+      tryit/            # Teile von „Try it“ im großen Ausdruckseditor
+      templates/        # Dialog „New from template“ mit Vorschau, Einrichtung und Rezept
+      reference/        # Gruppen der Felder in „Fields“ der Reference
+      help/             # Bausteine der Hilfe; HelpPanel.tsx setzt die Seiten zusammen
       properties/       # Teile des Eigenschaften-Panels; PropertiesPanel.tsx setzt sie zusammen
   e2e/                  # Playwright-Tests
 internal/webui/         # go:embed des Builds (dist/ ist nicht im Repository, nur .gitkeep)

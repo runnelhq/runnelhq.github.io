@@ -1,0 +1,10 @@
+kind: Test
+apiVersion: runnel/v1
+description: Keeps orders from 100 and adds the gross amount
+pipeline: orders
+inputs:
+  read:
+    file: tests/data/orders.csv
+expect:
+  write:
+    file: tests/data/large-orders.csv

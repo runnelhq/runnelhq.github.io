@@ -3,8 +3,8 @@
   "section": "guide",
   "title": {"de": "Pipelines", "en": "Pipelines"},
   "description": {
-    "de": "Pipelines in Runnel: Transforms, Datensätze und Typen, Fehler-Links, Parallelität, Einstellungen und Aufruf aus Workflows.",
-    "en": "Pipelines in Runnel: transforms, records and types, error links, parallelism, settings and calling from workflows."
+    "de": "Pipelines in Runnel: Transforms, Datensätze und Typen, Fehler-Links, Parallelität, Aufrufe anderer Pipelines und Workflows, Einstellungen und Aufruf aus Workflows.",
+    "en": "Pipelines in Runnel: transforms, records and types, error links, parallelism, calling other pipelines and workflows, settings and calling from workflows."
   },
   "nav": "handbuch/",
   "main_class": "docs-page"
@@ -57,7 +57,7 @@ INFO  pipeline "customers" succeeded in 1ms</code></pre>
               <tr><td><code>json</code></td><td>verschachtelte Werte (Objekte, Listen)</td></tr>
             </tbody>
           </table></div>
-          <p>Formate beschreiben Text: Zahlen wie <code>#.##0,00</code> (deutsch) oder <code>#,##0.00</code>, Daten wie <code>dd.MM.yyyy</code>. Ohne Format gelten <code>1234.5</code> und ISO-Daten. Eingabedateien dürfen UTF-8 (mit oder ohne BOM), UTF-16 oder Windows-1252 sein (<code>encoding</code>). Im Editor schlägt „Detect fields…“ Felder und Typen aus einer Beispieldatei vor.</p>
+          <p>Formate beschreiben Text: Zahlen wie <code>#.##0,00</code> (deutsch) oder <code>#,##0.00</code>, Daten wie <code>dd.MM.yyyy</code>. Ohne Format gelten <code>1234.5</code> und ISO-Daten. Passt ein Wert nicht zum Format, ist das ein Fehler des Datensatzes (Fehler-Link oder Abbruch): Mit <code>#.##0,00</code> wird <code>1234.56</code> nicht still zu 123456; für Werte mit Punkt passt <code>0.00</code>. Eingabedateien dürfen UTF-8 (mit oder ohne BOM), UTF-16 oder Windows-1252 sein (<code>encoding</code>). Im Editor schlägt „Detect fields…“ Felder und Typen aus einer Beispieldatei vor.</p>
           <p><code>runnel validate</code> prüft, ob die Felder, die ein Transform liest, am Link davor bekannt sind – mit Vorschlag bei Tippfehlern.</p>
 
           <h2 id="dateiformate">Dateiformate</h2>
@@ -88,13 +88,50 @@ INFO  pipeline "customers" succeeded in 1ms</code></pre>
 
           <h2 id="parallel">Parallelität</h2>
           <p>Alle Transforms laufen ohnehin gleichzeitig. Mit <code>copies: n</code> (1–64) läuft ein Transform zusätzlich in n Instanzen, die sich die eingehenden Datensätze teilen – sinnvoll für teure Schritte je Datensatz. Nicht für Ein- und Ausgaben, und die Reihenfolge der Datensätze ist danach nicht mehr garantiert.</p>
+          <p><strong>Reihenfolge:</strong> Auf einem Weg ohne zusammengeführte Links und ohne <code>copies</code> bleiben die Datensätze in ihrer Reihenfolge, auch in jedem Zweig nach einer Verzweigung. Darauf ist Verlass.</p>
+
+          <h2 id="pipelines-aufrufen">Pipelines und Workflows aus Pipelines</h2>
+          <p>Drei Transforms rufen andere Pipelines bzw. Workflows des Projekts auf, jeweils über ihren Namen:</p>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Transform</th><th>Was er tut</th></tr></thead>
+            <tbody>
+              <tr><td><code>core.run-pipeline</code> (Mapping)</td><td>gibt die Datensätze als Strom durch eine andere Pipeline – wie ein Schritt dieser Pipeline, mit Backpressure und ohne Grenze für die Zahl der Datensätze</td></tr>
+              <tr><td><code>core.pipeline-executor</code></td><td>startet eine Pipeline einmal je Datensatz oder je Gruppe, mit Parametern aus dem Datensatz</td></tr>
+              <tr><td><code>core.workflow-executor</code></td><td>startet einen Workflow einmal je Datensatz oder je Gruppe, mit Parametern aus dem Datensatz</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>Mapping:</strong> Die aufgerufene Pipeline empfängt die Datensätze mit <code>core.from-result</code> („Records from Caller“) und gibt sie mit <code>core.to-result</code> („Records to Caller“) zurück. <code>input</code> und <code>output</code> benennen Felder am Ein- und Ausgang um, jedes an seinem Platz; alle anderen Felder bleiben, wie sie sind. <code>params</code> gibt Parameter mit. So wird eine Bereinigung, die mehrere Pipelines brauchen, nur einmal geschrieben:</p>
+          <pre><code class="lang-yaml" data-caption="pipelines/customers-city.pipeline.yaml (Ausschnitt)">  - id: city
+    type: core.run-pipeline
+    with:
+      pipeline: clean-city
+      params:
+        COUNTRY: DE
+      input:
+        - { name: ort, as: city }
+      output:
+        - { name: city, as: ort }
+        - { name: valid, as: hasCity }</code></pre>
+          <p><code>runnel validate</code> und der Editor prüfen die Felder durch die aufgerufene Pipeline hindurch, dazu Parameter, genau ein <code>core.from-result</code> und Selbstaufrufe; Pipelines rufen sich höchstens 10 Ebenen tief auf. Das Log der Pipeline steht beim Transform mit <code>&lt;pipeline&gt;/&lt;transform&gt;: </code> davor.</p>
+          <p><strong>Executors:</strong> <code>params</code> mit <code>{{ record.… }}</code> werden je Datensatz ausgewertet. Die Ausgänge wählt man über die Links:</p>
+          <ul>
+            <li><code>core.pipeline-executor</code>: Was die Pipeline an <code>core.to-result</code> gibt, geht an den Transform unter <code>rows</code>. <code>input</code> und <code>output</code> wie beim Mapping.</li>
+            <li><code>core.workflow-executor</code>: Die Outputs eines erfolgreichen Laufs gehen als ein Datensatz an den Transform unter <code>outputs</code>; der Workflow selbst bekommt keine Datensätze.</li>
+            <li>Bei beiden: ein Datensatz je Lauf (<code>runId</code>, <code>status</code>, <code>durationMs</code>, <code>error</code> und die Parameter, beim Pipeline-Executor auch <code>rows</code>) an den Transform unter <code>results</code>; die übrigen Daten-Links bekommen den Datensatz unverändert, sobald sein Lauf erfolgreich war; gescheiterte Läufe gehen auf den Fehler-Link.</li>
+            <li><code>groupBy: size</code> mit <code>groupSize</code> startet einen Lauf je Gruppe von Datensätzen, <code>groupBy: field</code> mit <code>groupField</code> einen je Folge von Datensätzen mit demselben Wert; <code>params</code> sehen den ersten Datensatz der Gruppe, eine gescheiterte Gruppe geht ganz auf den Fehler-Link. Eine Gruppe hält höchstens 100.000 Datensätze im Speicher.</li>
+            <li><code>copies: n</code> startet n Läufe gleichzeitig.</li>
+          </ul>
+          <p>Im Editor stehen die aufgerufene Pipeline bzw. der Workflow als Chip über dem Knoten; ein Doppelklick, F12 oder „Open pipeline“ öffnet sie. Die Links eines Executors tragen ihren Ausgang als Beschriftung (<code>rows</code>, <code>outputs</code>, <code>results</code>). Nach einem Lauf zeigt das Panel eines Mappings die Zähler der aufgerufenen Pipeline. Das Panel von <code>core.from-result</code> nennt unter „Callers“, wer die Pipeline aufruft, und die Felder, die dort ankommen. Beispiele: <code>customers-city</code> (Mapping), <code>customer-letters</code> (Pipeline-Executor) und <code>customer-checks</code> (Workflow-Executor) unter <code>examples/pipelines</code> im Repository.</p>
+
 
           <h2 id="ausfuehren">Ausführen und testen</h2>
           <ul>
             <li><strong>Direkt:</strong> <code>runnel run pipelines/customers.pipeline.yaml</code> – am Ende stehen die Zähler je Transform.</li>
-            <li><strong>Aus einem Workflow:</strong> <code>core.run-pipeline</code> mit <code>params</code>; die Zähler stehen im Ergebnis (<code>output.transforms.&lt;id&gt;.written</code>, <code>output.errors</code>). Datensätze gehen mit <code>rows</code> hinein und über <code>core.to-result</code> zurück.</li>
+            <li><strong>Aus einem Workflow:</strong> <code>core.run-pipeline</code> mit <code>params</code>; die Zähler stehen im Ergebnis (<code>output.transforms.&lt;id&gt;.written</code>, <code>output.errors</code>). Datensätze gehen mit <code>records</code> hinein und über <code>core.to-result</code> zurück.</li>
+            <li><strong>Aus einer Pipeline:</strong> als Mapping oder je Datensatz, siehe <a href="#pipelines-aufrufen">oben</a>.</li>
             <li><strong>Per Trigger:</strong> Trigger starten Pipelines wie Workflows, z. B. eine je neuer Datei.</li>
             <li><strong>Im Editor:</strong> „Preview data“ zeigt die Datensätze bis zu einem Transform als Tabelle oder JSON, ohne zu schreiben.</li>
+            <li><strong>Mit Tests:</strong> <code>runnel test</code> lässt die Pipeline Testdaten lesen statt ihrer Quellen und vergleicht die Datensätze mit den erwarteten, ohne etwas zu schreiben – siehe <a href="tests.html">Tests</a>.</li>
           </ul>
           <div class="callout">
             <strong>Ausgabeordner</strong>
@@ -146,7 +183,7 @@ INFO  pipeline "customers" succeeded in 1ms</code></pre>
               <tr><td><code>json</code></td><td>Nested values (objects, lists)</td></tr>
             </tbody>
           </table></div>
-          <p>Formats describe text: numbers like <code>#.##0,00</code> (German) or <code>#,##0.00</code>, dates like <code>dd.MM.yyyy</code>. Without a format, <code>1234.5</code> and ISO dates apply. Input files may be UTF-8 (with or without BOM), UTF-16 or Windows-1252 (<code>encoding</code>). In the editor, “Detect fields…” proposes fields and types from a sample file.</p>
+          <p>Formats describe text: numbers like <code>#.##0,00</code> (German) or <code>#,##0.00</code>, dates like <code>dd.MM.yyyy</code>. Without a format, <code>1234.5</code> and ISO dates apply. A value that does not match the format is an error of the record (error link or stop): with <code>#.##0,00</code>, <code>1234.56</code> does not silently become 123456; for values with a point, <code>0.00</code> fits. Input files may be UTF-8 (with or without BOM), UTF-16 or Windows-1252 (<code>encoding</code>). In the editor, “Detect fields…” proposes fields and types from a sample file.</p>
           <p><code>runnel validate</code> checks that the fields a transform reads are known on the link before it – with a suggestion for typos.</p>
 
           <h2 id="file-formats">File formats</h2>
@@ -177,13 +214,50 @@ INFO  pipeline "customers" succeeded in 1ms</code></pre>
 
           <h2 id="parallelism">Parallelism</h2>
           <p>All transforms run concurrently anyway. With <code>copies: n</code> (1–64) a transform that allows it (marked “copies” in the reference) additionally runs as n instances sharing the incoming records – useful for expensive per-record steps. Not for inputs and outputs, and record order is no longer guaranteed afterwards.</p>
+          <p><strong>Order:</strong> on a path without merged links and without <code>copies</code>, records keep their order, also in every branch after a fork. You can rely on this.</p>
+
+          <h2 id="calling">Pipelines and workflows from pipelines</h2>
+          <p>Three transforms call other pipelines or workflows of the project, each by its name:</p>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Transform</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>core.run-pipeline</code> (mapping)</td><td>streams the records through another pipeline – like a step of this pipeline, with backpressure and no limit on the number of records</td></tr>
+              <tr><td><code>core.pipeline-executor</code></td><td>starts a pipeline once per record or per group, with parameters from the record</td></tr>
+              <tr><td><code>core.workflow-executor</code></td><td>starts a workflow once per record or per group, with parameters from the record</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>Mapping:</strong> the called pipeline receives the records with <code>core.from-result</code> (“Records from Caller”) and returns them with <code>core.to-result</code> (“Records to Caller”). <code>input</code> and <code>output</code> rename fields at the entry and exit, each in its place; all other fields stay as they are. <code>params</code> passes parameters. A clean-up that several pipelines need is written only once:</p>
+          <pre><code class="lang-yaml" data-caption="pipelines/customers-city.pipeline.yaml (excerpt)">  - id: city
+    type: core.run-pipeline
+    with:
+      pipeline: clean-city
+      params:
+        COUNTRY: DE
+      input:
+        - { name: ort, as: city }
+      output:
+        - { name: city, as: ort }
+        - { name: valid, as: hasCity }</code></pre>
+          <p><code>runnel validate</code> and the editor check the fields through the called pipeline, plus parameters, exactly one <code>core.from-result</code> and self-calls; pipelines call each other at most 10 levels deep. The pipeline's log appears with the transform, prefixed with <code>&lt;pipeline&gt;/&lt;transform&gt;: </code>.</p>
+          <p><strong>Executors:</strong> <code>params</code> with <code>{{ record.… }}</code> are evaluated per record. The outputs are chosen via the links:</p>
+          <ul>
+            <li><code>core.pipeline-executor</code>: what the pipeline passes to <code>core.to-result</code> goes to the transform under <code>rows</code>. <code>input</code> and <code>output</code> as with the mapping.</li>
+            <li><code>core.workflow-executor</code>: the outputs of a successful run go as one record to the transform under <code>outputs</code>; the workflow itself gets no records.</li>
+            <li>Both: one record per run (<code>runId</code>, <code>status</code>, <code>durationMs</code>, <code>error</code> and the parameters, for the pipeline executor also <code>rows</code>) to the transform under <code>results</code>; the other data links get the record unchanged once its run has succeeded; failed runs go to the error link.</li>
+            <li><code>groupBy: size</code> with <code>groupSize</code> starts one run per group of records, <code>groupBy: field</code> with <code>groupField</code> one per sequence of records with the same value; <code>params</code> see the first record of the group, and a failed group goes to the error link as a whole. A group holds at most 100,000 records in memory.</li>
+            <li><code>copies: n</code> starts n runs at once.</li>
+          </ul>
+          <p>In the editor the called pipeline or workflow appears as a chip above the node; a double-click, F12 or “Open pipeline” opens it. The links of an executor are labelled with their output (<code>rows</code>, <code>outputs</code>, <code>results</code>). After a run, the panel of a mapping shows the counts of the called pipeline. The panel of <code>core.from-result</code> lists under “Callers” who calls the pipeline, and the fields that arrive there. Examples: <code>customers-city</code> (mapping), <code>customer-letters</code> (pipeline executor) and <code>customer-checks</code> (workflow executor) under <code>examples/pipelines</code> in the repository.</p>
+
 
           <h2 id="running">Running and testing</h2>
           <ul>
             <li><strong>Directly:</strong> <code>runnel run pipelines/customers.pipeline.yaml</code> – the counts per transform are shown at the end.</li>
-            <li><strong>From a workflow:</strong> <code>core.run-pipeline</code> with <code>params</code>; the counts are in the result (<code>output.transforms.&lt;id&gt;.written</code>, <code>output.errors</code>). Records go in with <code>rows</code> and come back via <code>core.to-result</code>.</li>
+            <li><strong>From a workflow:</strong> <code>core.run-pipeline</code> with <code>params</code>; the counts are in the result (<code>output.transforms.&lt;id&gt;.written</code>, <code>output.errors</code>). Records go in with <code>records</code> and come back via <code>core.to-result</code>.</li>
+            <li><strong>From a pipeline:</strong> as a mapping or per record, see <a href="#calling">above</a>.</li>
             <li><strong>Via a trigger:</strong> triggers start pipelines like workflows, e.g. one per new file.</li>
             <li><strong>In the editor:</strong> “Preview data” shows the records up to a transform as a table or JSON, without writing.</li>
+            <li><strong>With tests:</strong> <code>runnel test</code> lets the pipeline read test data instead of its sources and compares the records with the expected ones, without writing anything – see <a href="tests.html">Tests</a>.</li>
           </ul>
           <div class="callout">
             <strong>Output folders</strong>

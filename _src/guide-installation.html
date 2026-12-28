@@ -96,6 +96,15 @@ C:\Tools\Runnel\runnel.exe version</code></pre>
             <li><strong>Anderer Ordner:</strong> Liegt die neue Version woanders, den Dienst mit ihr erneut einrichten: <code>service install</code> mit denselben Optionen, aufgerufen mit der neuen <code>runnel.exe</code>, passt den vorhandenen Dienst an.</li>
           </ul>
 
+          <h2 id="umstieg-1-1">Umstieg von 1.0 auf 1.1</h2>
+          <p>Projekte aus 1.0 laufen mit 1.1 ohne Änderung weiter. In drei Fällen verhält sich 1.1 durch eine Korrektur anders:</p>
+          <ul>
+            <li><strong>Zahlen in falscher Schreibweise sind ein Fehler:</strong> Mit einem Format wie <code>#.##0,00</code> las 1.0 <code>1234.56</code> still als 123456. Tausender-Trennzeichen müssen jetzt an der richtigen Stelle stehen (<code>1.234,56</code>); andere Werte gehen an den Fehler-Link oder halten die Pipeline an. Enthalten die Dateien Werte mit Punkt, passt das Format <code>0.00</code>.</li>
+            <li><strong>SQLite-Dateien in Ordnern mit <code>#</code>, <code>?</code> oder <code>%</code>:</strong> 1.0 schrieb in eine Datei mit abgeschnittenem Namen, z. B. <code>C</code> statt <code>C#/app.db</code>. Wer eine solche Connection nutzt, benennt die Datei um. Die Run-Historie eines Projekts in einem solchen Ordner beginnt neu.</li>
+            <li><strong>Zahlen in Objekten und Listen</strong> stehen in JSON als Zahl statt als Text (<code>19.99</code> statt <code>"19.99"</code>), z. B. in <code>json.output</code> und <code>http.response</code>.</li>
+          </ul>
+          <p>Wer Neues aus 1.1 nutzt, trägt in <code>project.yaml</code> <code>requires: "&gt;=1.1"</code> ein; Runnel 1.0 lehnt das Projekt dann mit einer klaren Meldung ab. Alle Änderungen stehen im <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a> unter <code>v1.1.0</code>.</p>
+
           <h2 id="umstieg">Umstieg von einer Vorabversion</h2>
           <p>Vor 1.0 haben sich Dateiformate und Namen noch ohne Übergang geändert. Ein Projekt aus einer Vorabversion stellt man einmal von Hand um; <code>runnel validate</code> zeigt die Stellen mit Datei und Zeile. Die wichtigsten Änderungen:</p>
           <ul>
@@ -195,6 +204,15 @@ C:\Tools\Runnel\runnel.exe version</code></pre>
             <li><strong>Going back:</strong> stop the service, rename <code>runnel-old.exe</code> back to <code>runnel.exe</code>, start the service.</li>
             <li><strong>Other folder:</strong> if the new version lives elsewhere, set up the service again with it: <code>service install</code> with the same options, run with the new <code>runnel.exe</code>, adapts the existing service.</li>
           </ul>
+
+          <h2 id="upgrade-1-1">Upgrading from 1.0 to 1.1</h2>
+          <p>Projects from 1.0 keep running with 1.1 without changes. In three cases 1.1 behaves differently because of a fix:</p>
+          <ul>
+            <li><strong>Numbers in the wrong notation are an error:</strong> with a format such as <code>#.##0,00</code>, 1.0 silently read <code>1234.56</code> as 123456. Thousands separators must now be in the right place (<code>1.234,56</code>); other values go to the error link or stop the pipeline. If the files contain values with a decimal point, the format <code>0.00</code> fits.</li>
+            <li><strong>SQLite files in folders with <code>#</code>, <code>?</code> or <code>%</code>:</strong> 1.0 wrote to a file with a truncated name, e.g. <code>C</code> instead of <code>C#/app.db</code>. If you use such a connection, rename the file. The run history of a project in such a folder starts anew.</li>
+            <li><strong>Numbers in objects and lists</strong> appear in JSON as numbers instead of text (<code>19.99</code> instead of <code>"19.99"</code>), e.g. in <code>json.output</code> and <code>http.response</code>.</li>
+          </ul>
+          <p>If you use something new in 1.1, enter <code>requires: "&gt;=1.1"</code> in <code>project.yaml</code>; Runnel 1.0 then rejects the project with a clear message. All changes are in the <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a> (German) under <code>v1.1.0</code>.</p>
 
           <h2 id="upgrade">Upgrading from a pre-release</h2>
           <p>Before 1.0, file formats and names still changed without a transition. A project from a pre-release is converted once by hand; <code>runnel validate</code> shows the places with file and line. The main changes:</p>

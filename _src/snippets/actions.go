@@ -8,6 +8,7 @@ var namespaces = []func(*action.Registry){
 	http.Register,
 	mail.Register,
 	shell.Register,
+	transfer.Register,
 }
 
 // Builtin returns a new registry with all built-in actions.

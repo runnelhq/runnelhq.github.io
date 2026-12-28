@@ -14,11 +14,15 @@ import (
 var waitDefinition = action.Definition{
 	Type:        "core.wait",
 	Category:    action.CategoryGeneral,
+	Reach:       action.Inside,
 	Label:       "Wait",
 	Description: "Waits for a given time",
 	Example:     "duration: 30s\n",
 	Config:      wait{},
 	New:         newWait,
+	Reference: action.Reference{
+		Errors: "Fails for an empty or invalid duration; ends early, as failed, when the run is cancelled or the timeout of the action is reached.",
+	},
 }
 
 type wait struct {

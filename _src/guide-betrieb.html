@@ -25,15 +25,16 @@
               <tr><td><code>runnel init [ordner]</code></td><td>neues Projekt mit Beispiel-Workflow anlegen; mit <code>--force</code> auch in einem Ordner, der nicht leer ist (vorhandene Dateien bleiben)</td></tr>
               <tr><td><code>runnel validate &lt;pfad…&gt;</code></td><td>Workflows, Pipelines, Trigger und Projektdateien prüfen</td></tr>
               <tr><td><code>runnel run &lt;datei&gt;</code></td><td>einen Workflow oder eine Pipeline einmal ausführen</td></tr>
+              <tr><td><code>runnel test [pfad]</code></td><td><a href="tests.html">Tests</a> von Pipelines und Workflows ausführen; <code>--update</code> übernimmt das Erhaltene als Erwartung, <code>--json</code> für CI</td></tr>
               <tr><td><code>runnel serve [projektordner]</code></td><td>Editor im Browser und Trigger starten</td></tr>
               <tr><td><code>runnel triggers [projektordner]</code></td><td>Trigger mit Zeitplan und nächstem Zeitpunkt auflisten</td></tr>
               <tr><td><code>runnel runs [projektordner] [lauf-id]</code></td><td>Läufe aus der <a href="#historie">Run-Historie</a> auflisten oder einen mit Log zeigen</td></tr>
-              <tr><td><code>runnel plugins [trust|untrust] [projektordner]</code></td><td><a href="plugins.html">Plugins</a> anzeigen und freigeben</td></tr>
+              <tr><td><code>runnel plugins [trust|untrust] [projektordner]</code></td><td><a href="plugins.html">Plugins</a> anzeigen und freigeben; <code>--json</code> gibt die Liste als JSON aus</td></tr>
               <tr><td><code>runnel secret set|list|delete|missing|copy</code></td><td>Secrets im <a href="projekt.html#secret-store">lokalen Store</a> pflegen, mit <code>copy --to-service</code> in den Store des Dienstes übernehmen</td></tr>
               <tr><td><code>runnel health</code></td><td><a href="#zustand">Zustand</a> des laufenden Servers oder Dienstes, für Monitoring</td></tr>
               <tr><td><code>runnel service …</code></td><td>Windows-Dienst einrichten und steuern</td></tr>
               <tr><td><code>runnel catalog [typ]</code></td><td>Bausteine nachschlagen, mit <code>--json</code> als JSON Schema; <code>--expressions</code> listet die Funktionen der Ausdrücke</td></tr>
-              <tr><td><code>runnel schema &lt;art&gt;</code></td><td>JSON Schema einer Dateiart: <code>project</code>, <code>environment</code>, <code>connection</code>, <code>trigger</code>, <code>plugin</code></td></tr>
+              <tr><td><code>runnel schema &lt;art&gt;</code></td><td>JSON Schema einer Dateiart: <code>project</code>, <code>environment</code>, <code>connection</code>, <code>trigger</code>, <code>plugin</code>, <code>test</code></td></tr>
               <tr><td><code>runnel version</code></td><td>Version, Commit und Plattform</td></tr>
             </tbody>
           </table></div>
@@ -42,6 +43,7 @@
 <pre><code class="lang-bash" data-caption="PowerShell">runnel validate D:\flows
 runnel validate --environment prod --strict D:\flows\workflows\import.workflow.yaml</code></pre>
           <p>Ordner werden rekursiv durchsucht. Geprüft werden Syntax und Felder, Links und Zyklen, unerreichbare Actions, Variablen gegen jedes Environment (oder nur gegen <code>--environment</code>), Ausdrücke, Action- und Transform-Typen mit ihrer Konfiguration sowie Trigger und Connections. Meldungen erscheinen als <code>datei:zeile:spalte: error|warning: text</code>, oft mit Vorschlag („did you mean …?“). Bei Fehlern ist der Exit-Code 1, mit <code>--strict</code> auch bei Warnungen; 2, wenn der Aufruf falsch war oder nichts zu prüfen gefunden wurde – passend als Schritt in einer CI.</p>
+          <p><strong>Größe des Projektordners:</strong> Ein Lauf durchsucht den Projektordner nach seinen Dateien. Ab 50.000 Dateien und Ordnern warnen <code>runnel validate</code>, das Server-Log (einmal am Tag) und <code>runnel health</code> und nennen den größten Ordner; ab 100.000 startet kein Lauf mehr. Archive und Ausgaben, die wachsen, gehören deshalb in einen Ordner außerhalb des Projekts.</p>
 
           <h2 id="ausfuehren">Ausführen</h2>
 <pre><code class="lang-bash" data-caption="PowerShell">runnel run D:\flows\workflows\import.workflow.yaml
@@ -80,6 +82,12 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
 # Editor: http://127.0.0.1:7300</code></pre>
           <p>Der Editor zeigt Workflows und Pipelines als Canvas und als YAML, prüft beim Tippen, startet Läufe und zeigt sie live. Ein Schritt lässt sich aus der Palette direkt auf einen Link ziehen, um ihn zwischen zwei Schritte einzufügen. Der Tab „Runs“ zeigt die Run-Historie mit Filtern; „Open on canvas“ zeigt einen früheren Lauf mit Status und Log auf dem Canvas. Nach einem Lauf aus dem Editor zeigt der Tab „Data“ je Schritt, was ihn erreicht hat und was er geliefert hat – als Baum, JSON oder Tabelle, bei <code>forEach</code> je Eintrag; „Copy path“ übernimmt den Pfad eines Werts für Ausdrücke. Jeder Link zeigt danach, ob er gefolgt ist (durchgezogen, gestrichelt mit ⊘ oder gepunktet, wenn nicht ausgewertet); ein Klick auf das Zeichen nennt die Werte der Bedingung. Secrets erscheinen als <code>***</code>; die Daten bleiben nur im Speicher, bis zum nächsten Lauf aus dem Editor. Er arbeitet auf denselben Dateien wie die CLI – Änderungen aus Git oder einem Texteditor erkennt er beim Speichern (Konfliktdialog). Solange <code>serve</code> läuft, starten auch die Trigger des Projekts.</p>
           <p>Zum Arbeiten mit der Tastatur: <strong>Strg+P</strong> öffnet eine Datei über ihren Namen, <strong>Strg+Umschalt+F</strong> sucht im ganzen Projekt (Treffer im Tab „Search“, F4 springt zum nächsten). <strong>Strg+B</strong>, <strong>Strg+J</strong> und <strong>Strg+Umschalt+B</strong> blenden Explorer, unteres Panel und Eigenschaften aus und ein, <strong>Strg+Umschalt+Enter</strong> maximiert den Canvas. Tabs lassen sich mit der Maus ziehen oder mit <strong>Alt+Umschalt+←/→</strong> verschieben; der Editor merkt sich die offenen Tabs je Projekt. <strong>?</strong> zeigt alle Tastenkürzel.</p>
+          <ul>
+            <li><strong>Neu aus Vorlage:</strong> „From template…“ oben im Menü „New“ des Explorers öffnet den <a href="kochbuch.html">Katalog der Vorlagen</a> mit Suche und Vorschau: Rezept, alle Dateien so, wie sie mit dem gewählten Namen geschrieben werden, neue Variablen in <code>project.yaml</code> und was die Vorlage braucht (Secrets je Environment, Connections, Trigger, Schritte, die Programme starten). Angelegt wird ganz oder gar nicht, ohne etwas zu überschreiben; Trigger sind danach aus. Das Rezept mit den nächsten Schritten steht neben dem Canvas, fehlende Secrets nennt der Tab „Problems“ mit „Set secret…“. Ohne Netz gelten die zwischengespeicherten Vorlagen.</li>
+            <li><strong>Tests:</strong> Eine Testdatei öffnet mit der Ansicht „Result“; „▶ Run“ (F5) führt sie aus und zeigt erwartete und erhaltene Datensätze bzw. Outputs. Der Tab „Tests“ unter einer Pipeline oder einem Workflow listet deren Tests mit „Run all“ und „New test…“ – siehe <a href="tests.html">Tests</a>.</li>
+            <li><strong>Run (F5)</strong> startet auch Trigger (ihr Ziel mit Environment und Parametern des Triggers) und Tests.</li>
+            <li><strong>„New → Connection“</strong> zeigt die Typen nach Zweck gruppiert mit Suche, Beschreibung, vorbelegten Feldern und Hilfe (F1).</li>
+          </ul>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Option</th><th>Bedeutung</th></tr></thead>
             <tbody>
@@ -90,6 +98,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
               <tr><td><code>--history-dir &lt;ordner&gt;</code></td><td>anderer Ordner für die Run-Historie, z. B. portabel neben der exe</td></tr>
               <tr><td><code>--no-triggers</code></td><td>keine Trigger starten und keinen Listener öffnen – zum Bearbeiten, während der Windows-Dienst die Trigger ausführt</td></tr>
               <tr><td><code>--environment &lt;name&gt;</code></td><td>Environment dieses Servers: gilt für jeden Lauf ohne eigenes Environment (Trigger ohne <code>environment:</code>, Läufe aus dem Editor); Trigger eines anderen Environments sind geladen, aber nicht aktiv</td></tr>
+              <tr><td><code>--templates-url &lt;adresse&gt;</code></td><td>Katalog der Vorlagen für den Editor: ein Spiegel (nur <code>https://</code>) oder <code>off</code>; ohne Angabe <code>RUNNEL_TEMPLATES_URL</code>, sonst der Tag <code>v1</code> von <code>runnelhq/templates</code> auf GitHub. Geprüft wird höchstens einmal am Tag, jede Datei gegen ihre SHA-256</td></tr>
             </tbody>
           </table></div>
           <p>Der Editor ist nur vom eigenen Rechner aus erreichbar. Eine Benutzerverwaltung gibt es bewusst nicht; mehrere Browser können gleichzeitig arbeiten.</p>
@@ -148,7 +157,7 @@ runnel health --json</code></pre>
             <thead><tr><th>Exit-Code</th><th>Zustand</th></tr></thead>
             <tbody>
               <tr><td><code>0</code></td><td><code>ok</code></td></tr>
-              <tr><td><code>1</code></td><td><code>degraded</code> – z. B. Trigger-Datei mit Fehlern, letzter Lauf eines aktiven Triggers fehlgeschlagen, weniger als 1 GiB bzw. 5 % frei, Listener nicht offen, Zertifikat endet in weniger als 14 Tagen</td></tr>
+              <tr><td><code>1</code></td><td><code>degraded</code> – z. B. Trigger-Datei mit Fehlern, letzter Lauf eines aktiven Triggers fehlgeschlagen, weniger als 1 GiB bzw. 5 % frei, Listener nicht offen, Zertifikat endet in weniger als 14 Tagen, mehr als 50.000 Dateien im Projektordner (Prüfung <code>folder</code>)</td></tr>
               <tr><td><code>2</code></td><td><code>fail</code> – Scheduler läuft nicht oder die Run-Historie ist nicht schreibbar</td></tr>
               <tr><td><code>3</code></td><td>nicht erreichbar oder falscher Aufruf</td></tr>
             </tbody>
@@ -207,15 +216,16 @@ runnel runs D:\flows 01M8A0J23JPQ51SMYGQSCD41PR</code></pre>
               <tr><td><code>runnel init [folder]</code></td><td>Create a new project with an example workflow; with <code>--force</code> also in a folder that is not empty (existing files are kept)</td></tr>
               <tr><td><code>runnel validate &lt;path…&gt;</code></td><td>Check workflows, pipelines, triggers and project files</td></tr>
               <tr><td><code>runnel run &lt;file&gt;</code></td><td>Run a workflow or a pipeline once</td></tr>
+              <tr><td><code>runnel test [path]</code></td><td>Run the <a href="tests.html">tests</a> of pipelines and workflows; <code>--update</code> takes what was received as the expectation, <code>--json</code> for CI</td></tr>
               <tr><td><code>runnel serve [project folder]</code></td><td>Start the browser-based editor and the triggers</td></tr>
               <tr><td><code>runnel triggers [project folder]</code></td><td>List triggers with schedule and next time</td></tr>
               <tr><td><code>runnel runs [project folder] [run id]</code></td><td>List runs from the <a href="#history-en">run history</a> or show one with its log</td></tr>
-              <tr><td><code>runnel plugins [trust|untrust] [project folder]</code></td><td>List and trust <a href="plugins.html">plugins</a></td></tr>
+              <tr><td><code>runnel plugins [trust|untrust] [project folder]</code></td><td>List and trust <a href="plugins.html">plugins</a>; <code>--json</code> prints the list as JSON</td></tr>
               <tr><td><code>runnel secret set|list|delete|missing|copy</code></td><td>Maintain secrets in the <a href="projekt.html#secret-store-en">local store</a>, take them over into the service's store with <code>copy --to-service</code></td></tr>
               <tr><td><code>runnel health</code></td><td><a href="#health">Health</a> of the running server or service, for monitoring</td></tr>
               <tr><td><code>runnel service …</code></td><td>Set up and control the Windows service</td></tr>
               <tr><td><code>runnel catalog [type]</code></td><td>Look up components, with <code>--json</code> as JSON Schema; <code>--expressions</code> lists the functions of expressions</td></tr>
-              <tr><td><code>runnel schema &lt;kind&gt;</code></td><td>JSON Schema of a file kind: <code>project</code>, <code>environment</code>, <code>connection</code>, <code>trigger</code>, <code>plugin</code></td></tr>
+              <tr><td><code>runnel schema &lt;kind&gt;</code></td><td>JSON Schema of a file kind: <code>project</code>, <code>environment</code>, <code>connection</code>, <code>trigger</code>, <code>plugin</code>, <code>test</code></td></tr>
               <tr><td><code>runnel version</code></td><td>Version, commit and platform</td></tr>
             </tbody>
           </table></div>
@@ -224,6 +234,7 @@ runnel runs D:\flows 01M8A0J23JPQ51SMYGQSCD41PR</code></pre>
 <pre><code class="lang-bash" data-caption="PowerShell">runnel validate D:\flows
 runnel validate --environment prod --strict D:\flows\workflows\import.workflow.yaml</code></pre>
           <p>Folders are searched recursively. Checked are syntax and fields, links and cycles, unreachable actions, variables against every environment (or only <code>--environment</code>), expressions, action and transform types with their configuration, as well as triggers and connections. Messages appear as <code>file:line:column: error|warning: text</code>, often with a suggestion (“did you mean …?”). On errors the exit code is 1, with <code>--strict</code> also on warnings; 2 if the call was wrong or nothing was found to check – suitable as a CI step.</p>
+          <p><strong>Size of the project folder:</strong> a run searches the project folder for its files. From 50,000 files and folders, <code>runnel validate</code>, the server log (once a day) and <code>runnel health</code> warn and name the largest folder; from 100,000 no run starts any more. Archives and outputs that grow therefore belong in a folder outside the project.</p>
 
           <h2 id="run">Running</h2>
 <pre><code class="lang-bash" data-caption="PowerShell">runnel run D:\flows\workflows\import.workflow.yaml
@@ -262,6 +273,12 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
 # editor: http://127.0.0.1:7300</code></pre>
           <p>The editor shows workflows and pipelines as a canvas and as YAML, checks while you type, starts runs and shows them live. A step can be dragged from the palette straight onto a link to insert it between two steps. The “Runs” tab shows the run history with filters; “Open on canvas” shows an earlier run with status and log on the canvas. After a run from the editor the “Data” tab shows per step what reached it and what it delivered – as a tree, JSON or table, per entry for <code>forEach</code>; “Copy path” takes a value's path for expressions. Afterwards every link shows whether it was followed (solid, dashed with ⊘, or dotted when not evaluated); a click on the sign shows the values of its condition. Secrets appear as <code>***</code>; the data stays in memory only, until the next run from the editor. It works on the same files as the CLI – changes from Git or a text editor are detected when saving (conflict dialog). While <code>serve</code> runs, the project's triggers start too.</p>
           <p>For working with the keyboard: <strong>Ctrl+P</strong> opens a file by its name, <strong>Ctrl+Shift+F</strong> searches the whole project (matches in the “Search” tab, F4 jumps to the next). <strong>Ctrl+B</strong>, <strong>Ctrl+J</strong> and <strong>Ctrl+Shift+B</strong> hide and show the explorer, bottom panel and properties, <strong>Ctrl+Shift+Enter</strong> maximizes the canvas. Tabs can be dragged with the mouse or moved with <strong>Alt+Shift+←/→</strong>; the editor remembers the open tabs per project. <strong>?</strong> shows all keyboard shortcuts.</p>
+          <ul>
+            <li><strong>New from template:</strong> “From template…” at the top of the explorer's “New” menu opens the <a href="kochbuch.html">template catalog</a> with search and preview: recipe, all files as they are written with the chosen name, new variables in <code>project.yaml</code> and what the template needs (secrets per environment, connections, triggers, steps that start programs). It is created all or nothing, without overwriting anything; triggers are off afterwards. The recipe with the next steps appears next to the canvas, missing secrets are named in the “Problems” tab with “Set secret…”. Without a network, the cached templates apply.</li>
+            <li><strong>Tests:</strong> a test file opens with the “Result” view; “▶ Run” (F5) runs it and shows expected and received records or outputs. The “Tests” tab under a pipeline or workflow lists its tests with “Run all” and “New test…” – see <a href="tests.html">Tests</a>.</li>
+            <li><strong>Run (F5)</strong> also starts triggers (their target with the trigger's environment and parameters) and tests.</li>
+            <li><strong>“New → Connection”</strong> shows the types grouped by purpose with search, description, prefilled fields and help (F1).</li>
+          </ul>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
             <tbody>
@@ -272,6 +289,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
               <tr><td><code>--history-dir &lt;folder&gt;</code></td><td>Another folder for the run history, e.g. portable next to the executable</td></tr>
               <tr><td><code>--no-triggers</code></td><td>Start no triggers and open no listener – for editing while the Windows service runs the triggers</td></tr>
               <tr><td><code>--environment &lt;name&gt;</code></td><td>Environment of this server: applies to every run without an environment of its own (triggers without <code>environment:</code>, runs from the editor); triggers of another environment are loaded but inactive</td></tr>
+              <tr><td><code>--templates-url &lt;address&gt;</code></td><td>Template catalog for the editor: a mirror (<code>https://</code> only) or <code>off</code>; if omitted, <code>RUNNEL_TEMPLATES_URL</code>, otherwise the tag <code>v1</code> of <code>runnelhq/templates</code> on GitHub. Checked at most once a day, each file against its SHA-256</td></tr>
             </tbody>
           </table></div>
           <p>The editor is reachable from the same machine only. There is deliberately no user management; several browsers can work at the same time.</p>
@@ -330,7 +348,7 @@ runnel health --json</code></pre>
             <thead><tr><th>Exit code</th><th>State</th></tr></thead>
             <tbody>
               <tr><td><code>0</code></td><td><code>ok</code></td></tr>
-              <tr><td><code>1</code></td><td><code>degraded</code> – e.g. a trigger file with errors, the last run of an active trigger failed, less than 1 GiB or 5 % free, listener not open, certificate ends in less than 14 days</td></tr>
+              <tr><td><code>1</code></td><td><code>degraded</code> – e.g. a trigger file with errors, the last run of an active trigger failed, less than 1 GiB or 5 % free, listener not open, certificate ends in less than 14 days, more than 50,000 files in the project folder (check <code>folder</code>)</td></tr>
               <tr><td><code>2</code></td><td><code>fail</code> – the scheduler is not running or the run history cannot be written</td></tr>
               <tr><td><code>3</code></td><td>Not reachable or wrong call</td></tr>
             </tbody>

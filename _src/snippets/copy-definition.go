@@ -2,6 +2,7 @@
 var copyDefinition = action.Definition{
 	Type:        "file.copy",
 	Category:    action.CategoryFiles,
+	Reach:       action.Outside,
 	Label:       "Copy Files",
 	Description: "Copies files or folders",
 	Config:      copyAction{},

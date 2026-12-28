@@ -1,0 +1,136 @@
+<!-- {
+  "out": "handbuch/actions.html",
+  "section": "guide",
+  "title": {"de": "Eigene Actions", "en": "Actions of your own"},
+  "description": {
+    "de": "Eigene Actions in Runnel: wiederkehrende Schritte als Datei <name>.action.yaml zusammenfassen, mit Feldern, Ergebnissen und Hilfe, und in Workflows als project.<name> nutzen.",
+    "en": "Actions of your own in Runnel: combine recurring steps into a file <name>.action.yaml with fields, results and help, and use it in workflows as project.<name>."
+  },
+  "nav": "handbuch/",
+  "main_class": "docs-page"
+} -->
+    <div class="wrap docs-layout">
+      {{sidebar}}
+
+      <div class="docs-content">
+        <!-- ===================== DEUTSCH ===================== -->
+        <article class="prose" data-lang-block="de" lang="de">
+          <p class="docs-eyebrow">Handbuch</p>
+          <h1>Eigene Actions</h1>
+          <p class="docs-lead">Kehren dieselben Schritte in mehreren Workflows wieder, fasst eine Datei <code>&lt;name&gt;.action.yaml</code> sie zu einer Action zusammen – mit eigenen Feldern, Ergebnissen und Hilfe. Workflows nutzen sie als <code>project.&lt;name&gt;</code> wie eine eingebaute Action.</p>
+
+          <h2 id="beispiel">Beispiel</h2>
+          <p>Die Action kopiert Dateien in einen Ordner des Tages. Sie besteht aus einem Kopf (Label, Beschreibung, Felder unter <code>with</code>, <code>outputs</code>) und einem Inhalt wie ein Workflow (<code>actions</code>, <code>links</code>):</p>
+          {{snippet:guide-archive-day.action.yaml|actions/archive-day.action.yaml}}
+<pre><code class="lang-yaml" data-caption="workflows/daily-archive.workflow.yaml (Ausschnitt)">  - id: orders
+    type: project.archive-day
+    with:
+      source: inbox/*.csv
+  - id: settings
+    type: project.archive-day
+    with:
+      source: config/*.json
+      archive: out/archive-config</code></pre>
+          <p>Der Aufrufer liest die Ergebnisse wie bei jeder Action, z. B. <code>{{ results.orders.output.files }}</code>. Das vollständige Beispiel liegt unter <code>examples/files</code> im Repository.</p>
+
+          <h2 id="aufbau">Aufbau der Datei</h2>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
+            <tbody>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Pflicht: <code>Action</code> und <code>runnel/v1</code>. Der Typ ist <code>project.</code> und der Name aus dem Dateinamen (<code>archive-day.action.yaml</code> heißt <code>project.archive-day</code>); der Ordner spielt keine Rolle, <code>actions/</code> ist nur ein Vorschlag</td></tr>
+              <tr><td><code>label</code>, <code>description</code>, <code>category</code></td><td>Name und Beschreibung in Palette und Hilfe; <code>category</code> ist eine der Gruppen der Palette (<code>general</code>, <code>execution</code>, <code>files</code>, <code>network</code>, <code>database</code>), ohne Angabe die Gruppe „Project“</td></tr>
+              <tr><td><code>with</code></td><td>die Felder des Aufrufs: je Feld <code>type</code> (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>), <code>description</code>, <code>required</code>, <code>default</code>, <code>enum</code>, <code>example</code> und <code>format</code> (<code>connection</code> mit <code>connectionTypes</code>, <code>secret</code>, <code>text</code> für mehrzeiligen Text)</td></tr>
+              <tr><td><code>outputs</code></td><td>die Ergebnisse nach Namen: <code>type</code>, <code>description</code> und <code>value</code>, meist ein Ausdruck auf die Ergebnisse der inneren Schritte</td></tr>
+              <tr><td><code>errors</code>, <code>limits</code>, <code>example</code></td><td>Texte für die Hilfe, wie bei eingebauten Bausteinen</td></tr>
+              <tr><td><code>internal</code></td><td><code>true</code>: nur andere eigene Actions des Projekts dürfen diese nutzen; Workflows bekommen einen Fehler, Palette und <code>runnel catalog</code> zeigen sie nicht</td></tr>
+              <tr><td><code>actions</code>, <code>links</code>, <code>layout</code></td><td>der Inhalt, wie in einem Workflow; <code>settings</code>, <code>parameters</code> und eine Liste <code>outputs</code> gibt es hier nicht</td></tr>
+            </tbody>
+          </table></div>
+
+          <h2 id="regeln">Was im Inhalt gilt</h2>
+          <ul>
+            <li><strong>Alles kommt über <code>with</code>:</strong> Im Inhalt stehen die Felder des Aufrufs als <code>{{ with.&lt;feld&gt; }}</code>. <code>params</code>, <code>vars</code>, <code>env</code> und <code>${…}</code> gibt es hier nicht; eine eigene Action sieht nur, was der Aufrufer übergibt.</li>
+            <li><strong>Secrets</strong> kommen nur über eine Connection oder über ein Feld mit <code>format: secret</code>, das der Aufrufer mit <code>${secret:NAME}</code> füllt; der Wert bleibt maskiert.</li>
+            <li><strong>Kein eigener Lauf:</strong> Der Inhalt läuft in der aufrufenden Action. Deren <code>timeout</code>, <code>retry</code>, <code>forEach</code> und <code>onError</code> gelten für den ganzen Inhalt; <code>core.abort</code> und <code>core.success</code> beenden nur die eigene Action. Meldungen im Log tragen den inneren Schritt als Präfix.</li>
+            <li><strong>Pfade</strong> sind relativ zum Projektordner. Ein fester Pfad außerhalb des Projekts ergibt eine Warnung – besser als Feld unter <code>with</code> übergeben.</li>
+            <li><strong>Erlaubt</strong> sind alle Actions, die ein Workflow des Projekts nutzen kann, außer <code>http.response</code>. Eigene Actions dürfen andere aufrufen, höchstens 10 Ebenen tief; ein Kreis ist ein Fehler.</li>
+            <li><code>runnel validate</code> prüft die Datei mit Zeile und Spalte und beim Aufrufer die Felder unter <code>with</code>. <code>runnel catalog project.&lt;name&gt;</code> zeigt die Beschreibung wie bei einer eingebauten Action.</li>
+          </ul>
+
+          <h2 id="editor">Im Editor</h2>
+          <ul>
+            <li><strong>Anlegen:</strong> „New → Building block“ legt <code>actions/&lt;name&gt;.action.yaml</code> an. Oder Actions eines Workflows auswählen und im Kontextmenü „Save as building block…“ wählen: Der Dialog schlägt Felder unter <code>with</code>, Outputs und Links vor, zeigt beide Dateien als Vorschau und setzt beim Speichern einen Schritt <code>project.&lt;name&gt;</code> an die Stelle der Auswahl.</li>
+            <li><strong>Bearbeiten:</strong> Die Datei öffnet auf dem Canvas wie ein Workflow; ohne Auswahl zeigt das Panel „Properties“ den Kopf mit Feldern, Outputs, Fehlern und Beispiel. Unter „Used by“ stehen die Workflows und Actions, die sie aufrufen; beim Umbenennen der Datei passt der Editor auf Wunsch <code>type: project.&lt;name&gt;</code> dort an.</li>
+            <li><strong>Nutzen:</strong> Eigene Actions stehen in der Palette mit eigenem Symbol und der Quelle „Project“ und haben ein Formular aus ihrem Kopf. „Open definition“ in der Hilfe oder im Kontextmenü, F12 oder ein Doppelklick auf den Schritt öffnet die Datei.</li>
+            <li><strong>Nach einem Lauf</strong> öffnet „Open definition“ im Tab „Data“ die Action mit diesem Lauf: Status und Daten an ihren inneren Schritten, bei mehreren Aufrufen oder <code>forEach</code> mit Auswahl des Aufrufs.</li>
+          </ul>
+
+          <h2 id="plugins">Für mehrere Projekte</h2>
+          <p>Eine eigene Action gehört zu ihrem Projekt. Soll sie in mehreren Projekten laufen, bringt ein <a href="plugins.html">Plugin</a> sie mit: dieselbe Datei im Ordner des Plugins, nutzbar als <code>&lt;namensraum&gt;.&lt;name&gt;</code>, auch ganz ohne Programm. Wie jedes Plugin braucht es eine Freigabe.</p>
+          <div class="callout">
+            <strong>Version</strong>
+            <p>Eigene Actions gibt es ab Runnel 1.1. Ein Projekt, das sie nutzt, trägt in <code>project.yaml</code> <code>requires: "&gt;=1.1"</code> ein; ältere Versionen lehnen es dann mit einer klaren Meldung ab.</p>
+          </div>
+        </article>
+
+        <!-- ===================== ENGLISH ===================== -->
+        <article class="prose" data-lang-block="en" lang="en">
+          <p class="docs-eyebrow">User guide</p>
+          <h1>Actions of your own</h1>
+          <p class="docs-lead">If the same steps recur in several workflows, a file <code>&lt;name&gt;.action.yaml</code> combines them into one action – with its own fields, results and help. Workflows use it as <code>project.&lt;name&gt;</code> like a built-in action.</p>
+
+          <h2 id="example">Example</h2>
+          <p>The action copies files into a folder of the day. It consists of a header (label, description, fields under <code>with</code>, <code>outputs</code>) and a content like a workflow (<code>actions</code>, <code>links</code>):</p>
+          {{snippet:guide-archive-day.action.yaml|actions/archive-day.action.yaml}}
+<pre><code class="lang-yaml" data-caption="workflows/daily-archive.workflow.yaml (excerpt)">  - id: orders
+    type: project.archive-day
+    with:
+      source: inbox/*.csv
+  - id: settings
+    type: project.archive-day
+    with:
+      source: config/*.json
+      archive: out/archive-config</code></pre>
+          <p>The caller reads the results as with any action, e.g. <code>{{ results.orders.output.files }}</code>. The complete example is under <code>examples/files</code> in the repository.</p>
+
+          <h2 id="file">File layout</h2>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>kind</code>, <code>apiVersion</code></td><td>Required: <code>Action</code> and <code>runnel/v1</code>. The type is <code>project.</code> plus the name from the file name (<code>archive-day.action.yaml</code> is <code>project.archive-day</code>); the folder does not matter, <code>actions/</code> is only a suggestion</td></tr>
+              <tr><td><code>label</code>, <code>description</code>, <code>category</code></td><td>Name and description in the palette and help; <code>category</code> is one of the palette groups (<code>general</code>, <code>execution</code>, <code>files</code>, <code>network</code>, <code>database</code>), without it the group “Project”</td></tr>
+              <tr><td><code>with</code></td><td>The fields of the call: per field <code>type</code> (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>), <code>description</code>, <code>required</code>, <code>default</code>, <code>enum</code>, <code>example</code> and <code>format</code> (<code>connection</code> with <code>connectionTypes</code>, <code>secret</code>, <code>text</code> for multi-line text)</td></tr>
+              <tr><td><code>outputs</code></td><td>The results by name: <code>type</code>, <code>description</code> and <code>value</code>, usually an expression on the results of the inner steps</td></tr>
+              <tr><td><code>errors</code>, <code>limits</code>, <code>example</code></td><td>Texts for the help, as with built-in components</td></tr>
+              <tr><td><code>internal</code></td><td><code>true</code>: only other actions of your own in the project may use it; workflows get an error, the palette and <code>runnel catalog</code> do not show it</td></tr>
+              <tr><td><code>actions</code>, <code>links</code>, <code>layout</code></td><td>The content, as in a workflow; <code>settings</code>, <code>parameters</code> and a list <code>outputs</code> do not exist here</td></tr>
+            </tbody>
+          </table></div>
+
+          <h2 id="rules">What applies inside</h2>
+          <ul>
+            <li><strong>Everything comes via <code>with</code>:</strong> inside, the fields of the call are <code>{{ with.&lt;field&gt; }}</code>. <code>params</code>, <code>vars</code>, <code>env</code> and <code>${…}</code> are not available; an action of your own sees only what the caller passes.</li>
+            <li><strong>Secrets</strong> come only via a connection or a field with <code>format: secret</code> that the caller fills with <code>${secret:NAME}</code>; the value stays masked.</li>
+            <li><strong>No run of its own:</strong> the content runs within the calling action. Its <code>timeout</code>, <code>retry</code>, <code>forEach</code> and <code>onError</code> apply to the whole content; <code>core.abort</code> and <code>core.success</code> end only the action itself. Log messages carry the inner step as a prefix.</li>
+            <li><strong>Paths</strong> are relative to the project folder. A fixed path outside the project gives a warning – better pass it as a field under <code>with</code>.</li>
+            <li><strong>Allowed</strong> are all actions a workflow of the project can use, except <code>http.response</code>. Actions of your own may call others, at most 10 levels deep; a cycle is an error.</li>
+            <li><code>runnel validate</code> checks the file with line and column, and the fields under <code>with</code> at the caller. <code>runnel catalog project.&lt;name&gt;</code> shows the description as for a built-in action.</li>
+          </ul>
+
+          <h2 id="editor-en">In the editor</h2>
+          <ul>
+            <li><strong>Create:</strong> “New → Building block” creates <code>actions/&lt;name&gt;.action.yaml</code>. Or select actions of a workflow and choose “Save as building block…” in the context menu: the dialog proposes fields under <code>with</code>, outputs and links, previews both files and on saving puts a step <code>project.&lt;name&gt;</code> in place of the selection.</li>
+            <li><strong>Edit:</strong> the file opens on the canvas like a workflow; without a selection the “Properties” panel shows the header with fields, outputs, errors and example. “Used by” lists the workflows and actions that call it; when the file is renamed, the editor offers to adjust <code>type: project.&lt;name&gt;</code> there.</li>
+            <li><strong>Use:</strong> actions of your own appear in the palette with their own icon and the source “Project”, and have a form made from their header. “Open definition” in the help or the context menu, F12 or a double-click on the step opens the file.</li>
+            <li><strong>After a run</strong>, “Open definition” in the “Data” tab opens the action with that run: status and data on its inner steps, with a choice of the call for several calls or <code>forEach</code>.</li>
+          </ul>
+
+          <h2 id="plugins-en">For several projects</h2>
+          <p>An action of your own belongs to its project. To use it in several projects, a <a href="plugins.html">plugin</a> brings it along: the same file in the plugin's folder, usable as <code>&lt;namespace&gt;.&lt;name&gt;</code>, even without any program. Like every plugin, it needs to be trusted.</p>
+          <div class="callout">
+            <strong>Version</strong>
+            <p>Actions of your own exist from Runnel 1.1. A project that uses them sets <code>requires: "&gt;=1.1"</code> in <code>project.yaml</code>; older versions then reject it with a clear message.</p>
+          </div>
+        </article>
+      </div>
+    </div>
