@@ -1,0 +1,304 @@
+<!-- {
+  "out": "handbuch/kochbuch-sharepoint-list.html",
+  "section": "guide",
+  "title": {
+    "de": "Kochbuch: SharePoint list to Excel (Microsoft Graph)",
+    "en": "Cookbook: SharePoint list to Excel (Microsoft Graph)"
+  },
+  "description": {
+    "de": "Reads all items of a SharePoint list with Microsoft Graph and writes their columns to an Excel workbook (http.request with an m365 connection → excel.output). The request goes with the token of an application registered in Microsoft Entra; no user signs in. A test checks the pipeline without Graph and without a workbook.",
+    "en": "Reads all items of a SharePoint list with Microsoft Graph and writes their columns to an Excel workbook (http.request with an m365 connection → excel.output). The request goes with the token of an application registered in Microsoft Entra; no user signs in. A test checks the pipeline without Graph and without a workbook."
+  },
+  "nav": "handbuch/",
+  "main_class": "docs-page"
+} -->
+<!-- Erzeugt von tools/kochbuch.py aus _src/templates/sharepoint-list/recipe.md – nicht von Hand bearbeiten. -->
+    <div class="wrap docs-layout">
+      {{sidebar}}
+
+      <div class="docs-content">
+          <article class="prose" data-lang-block="de" lang="de">
+          <p class="docs-eyebrow">Handbuch · Kochbuch</p>
+          <h1 lang="en">SharePoint list to Excel (Microsoft Graph)</h1>
+          <p class="docs-lead" lang="en">Reads all items of a SharePoint list with Microsoft Graph and writes their columns to an Excel workbook (<code>http.request</code> with an <code>m365</code> connection → <code>excel.output</code>). The request goes with the token of an application registered in Microsoft Entra; no user signs in. A test checks the pipeline without Graph and without a workbook.</p>
+          <dl class="recipe-meta"><dt>Art</dt><dd>Lösung aus mehreren Dateien</dd><dt>Quelle</dt><dd><a href="https://github.com/runnelhq/templates/tree/v1/sharepoint-list"><code>runnelhq/templates/sharepoint-list</code></a></dd><dt>Braucht</dt><dd>Runnel 1.1 oder neuer</dd></dl>
+          <div class="callout"><p>Rezepte gibt es nur auf Englisch. Die Dateien sind mit dem Beispielnamen <code>sharepoint-list</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen. Im Editor legt <em>New → From template…</em> im Explorer die Dateien mit einem eigenen Namen an und ergänzt fehlende Variablen in <code>project.yaml</code>; Trigger sind danach ausgeschaltet.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates">What it creates</h2>
+          <ul><li><code>sharepoint-list/sharepoint-list.connection.yaml</code> – an <code>m365</code> connection to the SharePoint site with the list. <code>http.request</code> takes addresses relative to Microsoft Graph, and <code>{{ connection.site }}</code> is the site as Graph names it.</li><li><code>sharepoint-list/sharepoint-list.workflow.yaml</code> – reads the items of the list in the parameter <code>LIST</code> page by page (<code>@odata.nextLink</code>) with the columns in <code>$expand</code>, and gives the columns of each item to the pipeline. The output <code>ROWS</code> counts the items.</li><li><code>sharepoint-list/sharepoint-list.pipeline.yaml</code> – keeps and renames the columns, reads <code>Modified</code> as a time and writes <code>out/sharepoint-list.xlsx</code> with a bold header.</li><li><code>sharepoint-list/sharepoint-list.test.yaml</code> – gives the pipeline two items as Graph returns them and compares the rows that reach <code>write</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="sharepoint-list/sharepoint-list.connection.yaml"># Microsoft Graph for the SharePoint site with the list. Needs an application registered
+# in Microsoft Entra with the application permission Sites.Selected (read access granted
+# to this site, recommended) or Sites.Read.All, and its client secret M365_CLIENT_SECRET.
+kind: Connection
+apiVersion: runnel/v1
+description: SharePoint site over Microsoft Graph
+type: m365
+with:
+  tenant: ${M365_TENANT}
+  clientId: ${M365_CLIENT_ID}
+  clientSecret: ${secret:M365_CLIENT_SECRET}
+  site: ${M365_SITE}</code></pre>
+          <pre><code class="lang-yaml" data-caption="sharepoint-list/sharepoint-list.workflow.yaml"># Reads all items of the SharePoint list LIST with Microsoft Graph, page by page (the
+# next page is in @odata.nextLink), and gives their columns to the pipeline, which
+# writes out/sharepoint-list.xlsx.
+#   runnel run sharepoint-list/sharepoint-list.workflow.yaml
+#   runnel run --param LIST=Customers sharepoint-list/sharepoint-list.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: LIST
+    description: Name of the list as shown in SharePoint, or its ID
+    default: Contacts
+outputs:
+  - name: ROWS
+    type: int
+    value: "{{ results.items.output.count }}"
+actions:
+  - id: start
+    type: core.start
+  - id: items
+    type: http.request
+    with:
+      connection: "sharepoint-list"
+      url: "{{ connection.site }}/lists/${LIST}/items"
+      query:
+        $expand: fields($select=Title,FirstName,Company,Email,Modified)
+        $top: "500"
+      paginate:
+        style: url
+        items: value
+        next: "@odata.nextLink"
+        maxPages: 50
+  - id: out
+    type: file.mkdir
+    with:
+      path: out
+  - id: workbook
+    type: core.run-pipeline
+    with:
+      pipeline: "sharepoint-list"
+      records: "{{ map(results.items.output.items, #.fields) }}"
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.items.output.count }} items of the list ${LIST} written to out/sharepoint-list.xlsx"
+links:
+  - { from: start, to: items }
+  - { from: items, to: out }
+  - { from: out, to: workbook }
+  - { from: workbook, to: report }</code></pre>
+          <pre><code class="lang-yaml" data-caption="sharepoint-list/sharepoint-list.pipeline.yaml"># Receives the columns of the list items from the workflow (records), keeps and renames
+# them for the sheet, reads the time of the last change and writes out/sharepoint-list.xlsx.
+# Columns are named as in Microsoft Graph (internal names, e.g. Title for the last name
+# in a contact list). The sheet is replaced on every run.
+kind: Pipeline
+apiVersion: runnel/v1
+transforms:
+  - id: items
+    type: core.from-result
+  - id: columns
+    type: core.select-fields
+    with:
+      fields:
+        - { name: Title, as: LastName }
+        - { name: FirstName }
+        - { name: Company }
+        - { name: Email }
+        - { name: Modified }
+  - id: types
+    type: core.convert
+    with:
+      fields:
+        - { name: Modified, type: datetime }
+  - id: write
+    type: excel.output
+    with:
+      path: out/sharepoint-list.xlsx
+      sheet: Items
+      fields:
+        - { name: LastName, as: Last name }
+        - { name: FirstName, as: First name }
+        - { name: Company }
+        - { name: Email }
+        - { name: Modified, format: dd.MM.yyyy HH:mm }
+links:
+  - { from: items, to: columns }
+  - { from: columns, to: types }
+  - { from: types, to: write }</code></pre>
+          <pre><code class="lang-yaml" data-caption="sharepoint-list/sharepoint-list.test.yaml"># Test of the pipeline sharepoint-list without Microsoft Graph and without a workbook: "items"
+# gives the columns of two list items as Graph returns them, and the rows that reach
+# "write" are compared with those expected; out/sharepoint-list.xlsx is not written.
+#   runnel test sharepoint-list/
+kind: Test
+apiVersion: runnel/v1
+description: Keeps and renames the columns and reads the time of the last change
+pipeline: "sharepoint-list"
+inputs:
+  items:
+    records:
+      - { "@odata.etag": '"1"', Title: Müller, FirstName: Anna, Company: Müller GmbH, Email: anna@mueller.example, Modified: "2026-11-02T08:15:00Z" }
+      - { "@odata.etag": '"4"', Title: Huber, FirstName: Jonas, Company: Huber KG, Email: jonas@huber.example, Modified: "2026-12-01T16:40:00Z" }
+expect:
+  write:
+    records:
+      - { LastName: Müller, FirstName: Anna, Company: Müller GmbH, Email: anna@mueller.example, Modified: "2026-11-02T08:15:00Z" }
+      - { LastName: Huber, FirstName: Jonas, Company: Huber KG, Email: jonas@huber.example, Modified: "2026-12-01T16:40:00Z" }</code></pre>
+          <h2 id="setup">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>M365_TENANT</code></td><td>Variable</td><td>Tenant, e.g. <code>contoso.onmicrosoft.com</code>, or its ID</td></tr><tr><td><code>M365_CLIENT_ID</code></td><td>Variable</td><td>Application (client) ID of the registered application</td></tr><tr><td><code>M365_SITE</code></td><td>Variable</td><td>Site as host and path, e.g. <code>contoso.sharepoint.com/sites/finance</code> (the address from the browser works, too)</td></tr><tr><td><code>M365_CLIENT_SECRET</code></td><td>Secret</td><td>Client secret of the application</td></tr></tbody></table></div>
+          <ol><li>Register an application in Microsoft Entra and give it the application permission <code>Sites.Selected</code> with read access granted to this site (recommended) or <code>Sites.Read.All</code>; create a client secret.</li><li>Replace the example values of <code>M365_TENANT</code>, <code>M365_CLIENT_ID</code> and <code>M365_SITE</code> in <code>project.yaml</code>.</li><li>Set the secret in the editor on the connection <code>sharepoint-list</code>, or with <code>runnel secret set M365_CLIENT_SECRET</code>. <strong>Test connection</strong> on the connection checks the token and the access to the site.</li><li>Set the columns of your list: in the workflow in <code>$expand</code>, in the pipeline in <code>columns</code>, <code>types</code> and <code>write</code>. Graph uses the internal names of the columns, which can differ from what SharePoint shows, e.g. <code>Title</code> for the last name in a contact list. The settings of a column in SharePoint show its internal name at the end of the address (<code>Field=…</code>).</li></ol>
+          <h2 id="try-it">Try it</h2>
+          <p>The test needs no access to Microsoft 365. Open <code>sharepoint-list/sharepoint-list.test.yaml</code> in the editor and press <strong>Run test</strong> (F5), or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel test sharepoint-list/</code></pre>
+          <pre><code class="lang-text">PASSED sharepoint-list/sharepoint-list.test.yaml (pipeline sharepoint-list)
+1 test: 1 passed, 0 failed, 0 with errors</code></pre>
+          <p>With the setup done, run the workflow in the editor with the name of your list in <code>LIST</code>, or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run --param LIST=Contacts sharepoint-list/sharepoint-list.workflow.yaml</code></pre>
+          <p>The log shows <code>&lt;n&gt; items of the list Contacts written to out/sharepoint-list.xlsx</code>. A list or a site that does not exist, or a missing permission, fails the step <code>items</code> with the answer of Graph.</p>
+          <h2 id="adapt-it">Adapt it</h2>
+          <ul><li><strong>More columns:</strong> add them to <code>$expand</code> and to the pipeline; with <code>runnel run -v</code> the log shows the columns Graph returns. Columns of type person or lookup come as <code>&lt;name&gt;LookupId</code>.</li><li><strong>Filter:</strong> <code>$filter</code> in <code>query</code>, e.g. <code>fields/Status eq 'Open'</code>, needs the header <code>Prefer: HonorNonIndexedQueriesWarningMayFailRandomly</code> for columns without an index.</li><li><strong>Large lists:</strong> <code>maxPages</code> limits the pages of 500 items; <code>http.request</code> reads at most 10,000 items.</li><li><strong>OneDrive or another site:</strong> the same connection serves other Graph requests whose application permissions it has, e.g. <code>{{ connection.site }}/drives</code> for the document libraries of the site.</li></ul>
+          </div>
+          </article>
+
+          <article class="prose" data-lang-block="en" lang="en">
+          <p class="docs-eyebrow">User guide · Cookbook</p>
+          <h1 lang="en">SharePoint list to Excel (Microsoft Graph)</h1>
+          <p class="docs-lead" lang="en">Reads all items of a SharePoint list with Microsoft Graph and writes their columns to an Excel workbook (<code>http.request</code> with an <code>m365</code> connection → <code>excel.output</code>). The request goes with the token of an application registered in Microsoft Entra; no user signs in. A test checks the pipeline without Graph and without a workbook.</p>
+          <dl class="recipe-meta"><dt>Kind</dt><dd>Solution of several files</dd><dt>Source</dt><dd><a href="https://github.com/runnelhq/templates/tree/v1/sharepoint-list"><code>runnelhq/templates/sharepoint-list</code></a></dd><dt>Requires</dt><dd>Runnel 1.1 or newer</dd></dl>
+          <div class="callout"><p>The files are shown with the example name <code>sharepoint-list</code>; choose your own name when you take them over and replace it everywhere. In the editor, <em>New → From template…</em> in the explorer creates the files with a name of your choice and adds missing variables to <code>project.yaml</code>; triggers are switched off afterwards.</p></div>
+          <div lang="en">
+          <h2 id="what-it-creates-en">What it creates</h2>
+          <ul><li><code>sharepoint-list/sharepoint-list.connection.yaml</code> – an <code>m365</code> connection to the SharePoint site with the list. <code>http.request</code> takes addresses relative to Microsoft Graph, and <code>{{ connection.site }}</code> is the site as Graph names it.</li><li><code>sharepoint-list/sharepoint-list.workflow.yaml</code> – reads the items of the list in the parameter <code>LIST</code> page by page (<code>@odata.nextLink</code>) with the columns in <code>$expand</code>, and gives the columns of each item to the pipeline. The output <code>ROWS</code> counts the items.</li><li><code>sharepoint-list/sharepoint-list.pipeline.yaml</code> – keeps and renames the columns, reads <code>Modified</code> as a time and writes <code>out/sharepoint-list.xlsx</code> with a bold header.</li><li><code>sharepoint-list/sharepoint-list.test.yaml</code> – gives the pipeline two items as Graph returns them and compares the rows that reach <code>write</code>.</li></ul>
+          <pre><code class="lang-yaml" data-caption="sharepoint-list/sharepoint-list.connection.yaml"># Microsoft Graph for the SharePoint site with the list. Needs an application registered
+# in Microsoft Entra with the application permission Sites.Selected (read access granted
+# to this site, recommended) or Sites.Read.All, and its client secret M365_CLIENT_SECRET.
+kind: Connection
+apiVersion: runnel/v1
+description: SharePoint site over Microsoft Graph
+type: m365
+with:
+  tenant: ${M365_TENANT}
+  clientId: ${M365_CLIENT_ID}
+  clientSecret: ${secret:M365_CLIENT_SECRET}
+  site: ${M365_SITE}</code></pre>
+          <pre><code class="lang-yaml" data-caption="sharepoint-list/sharepoint-list.workflow.yaml"># Reads all items of the SharePoint list LIST with Microsoft Graph, page by page (the
+# next page is in @odata.nextLink), and gives their columns to the pipeline, which
+# writes out/sharepoint-list.xlsx.
+#   runnel run sharepoint-list/sharepoint-list.workflow.yaml
+#   runnel run --param LIST=Customers sharepoint-list/sharepoint-list.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: LIST
+    description: Name of the list as shown in SharePoint, or its ID
+    default: Contacts
+outputs:
+  - name: ROWS
+    type: int
+    value: "{{ results.items.output.count }}"
+actions:
+  - id: start
+    type: core.start
+  - id: items
+    type: http.request
+    with:
+      connection: "sharepoint-list"
+      url: "{{ connection.site }}/lists/${LIST}/items"
+      query:
+        $expand: fields($select=Title,FirstName,Company,Email,Modified)
+        $top: "500"
+      paginate:
+        style: url
+        items: value
+        next: "@odata.nextLink"
+        maxPages: 50
+  - id: out
+    type: file.mkdir
+    with:
+      path: out
+  - id: workbook
+    type: core.run-pipeline
+    with:
+      pipeline: "sharepoint-list"
+      records: "{{ map(results.items.output.items, #.fields) }}"
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.items.output.count }} items of the list ${LIST} written to out/sharepoint-list.xlsx"
+links:
+  - { from: start, to: items }
+  - { from: items, to: out }
+  - { from: out, to: workbook }
+  - { from: workbook, to: report }</code></pre>
+          <pre><code class="lang-yaml" data-caption="sharepoint-list/sharepoint-list.pipeline.yaml"># Receives the columns of the list items from the workflow (records), keeps and renames
+# them for the sheet, reads the time of the last change and writes out/sharepoint-list.xlsx.
+# Columns are named as in Microsoft Graph (internal names, e.g. Title for the last name
+# in a contact list). The sheet is replaced on every run.
+kind: Pipeline
+apiVersion: runnel/v1
+transforms:
+  - id: items
+    type: core.from-result
+  - id: columns
+    type: core.select-fields
+    with:
+      fields:
+        - { name: Title, as: LastName }
+        - { name: FirstName }
+        - { name: Company }
+        - { name: Email }
+        - { name: Modified }
+  - id: types
+    type: core.convert
+    with:
+      fields:
+        - { name: Modified, type: datetime }
+  - id: write
+    type: excel.output
+    with:
+      path: out/sharepoint-list.xlsx
+      sheet: Items
+      fields:
+        - { name: LastName, as: Last name }
+        - { name: FirstName, as: First name }
+        - { name: Company }
+        - { name: Email }
+        - { name: Modified, format: dd.MM.yyyy HH:mm }
+links:
+  - { from: items, to: columns }
+  - { from: columns, to: types }
+  - { from: types, to: write }</code></pre>
+          <pre><code class="lang-yaml" data-caption="sharepoint-list/sharepoint-list.test.yaml"># Test of the pipeline sharepoint-list without Microsoft Graph and without a workbook: "items"
+# gives the columns of two list items as Graph returns them, and the rows that reach
+# "write" are compared with those expected; out/sharepoint-list.xlsx is not written.
+#   runnel test sharepoint-list/
+kind: Test
+apiVersion: runnel/v1
+description: Keeps and renames the columns and reads the time of the last change
+pipeline: "sharepoint-list"
+inputs:
+  items:
+    records:
+      - { "@odata.etag": '"1"', Title: Müller, FirstName: Anna, Company: Müller GmbH, Email: anna@mueller.example, Modified: "2026-11-02T08:15:00Z" }
+      - { "@odata.etag": '"4"', Title: Huber, FirstName: Jonas, Company: Huber KG, Email: jonas@huber.example, Modified: "2026-12-01T16:40:00Z" }
+expect:
+  write:
+    records:
+      - { LastName: Müller, FirstName: Anna, Company: Müller GmbH, Email: anna@mueller.example, Modified: "2026-11-02T08:15:00Z" }
+      - { LastName: Huber, FirstName: Jonas, Company: Huber KG, Email: jonas@huber.example, Modified: "2026-12-01T16:40:00Z" }</code></pre>
+          <h2 id="setup-en">Setup</h2>
+          <div class="table-scroll"><table class="doc-table"><thead><tr><th>Name</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>M365_TENANT</code></td><td>Variable</td><td>Tenant, e.g. <code>contoso.onmicrosoft.com</code>, or its ID</td></tr><tr><td><code>M365_CLIENT_ID</code></td><td>Variable</td><td>Application (client) ID of the registered application</td></tr><tr><td><code>M365_SITE</code></td><td>Variable</td><td>Site as host and path, e.g. <code>contoso.sharepoint.com/sites/finance</code> (the address from the browser works, too)</td></tr><tr><td><code>M365_CLIENT_SECRET</code></td><td>Secret</td><td>Client secret of the application</td></tr></tbody></table></div>
+          <ol><li>Register an application in Microsoft Entra and give it the application permission <code>Sites.Selected</code> with read access granted to this site (recommended) or <code>Sites.Read.All</code>; create a client secret.</li><li>Replace the example values of <code>M365_TENANT</code>, <code>M365_CLIENT_ID</code> and <code>M365_SITE</code> in <code>project.yaml</code>.</li><li>Set the secret in the editor on the connection <code>sharepoint-list</code>, or with <code>runnel secret set M365_CLIENT_SECRET</code>. <strong>Test connection</strong> on the connection checks the token and the access to the site.</li><li>Set the columns of your list: in the workflow in <code>$expand</code>, in the pipeline in <code>columns</code>, <code>types</code> and <code>write</code>. Graph uses the internal names of the columns, which can differ from what SharePoint shows, e.g. <code>Title</code> for the last name in a contact list. The settings of a column in SharePoint show its internal name at the end of the address (<code>Field=…</code>).</li></ol>
+          <h2 id="try-it-en">Try it</h2>
+          <p>The test needs no access to Microsoft 365. Open <code>sharepoint-list/sharepoint-list.test.yaml</code> in the editor and press <strong>Run test</strong> (F5), or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel test sharepoint-list/</code></pre>
+          <pre><code class="lang-text">PASSED sharepoint-list/sharepoint-list.test.yaml (pipeline sharepoint-list)
+1 test: 1 passed, 0 failed, 0 with errors</code></pre>
+          <p>With the setup done, run the workflow in the editor with the name of your list in <code>LIST</code>, or in the project folder:</p>
+          <pre><code class="lang-bash" data-caption="PowerShell">runnel run --param LIST=Contacts sharepoint-list/sharepoint-list.workflow.yaml</code></pre>
+          <p>The log shows <code>&lt;n&gt; items of the list Contacts written to out/sharepoint-list.xlsx</code>. A list or a site that does not exist, or a missing permission, fails the step <code>items</code> with the answer of Graph.</p>
+          <h2 id="adapt-it-en">Adapt it</h2>
+          <ul><li><strong>More columns:</strong> add them to <code>$expand</code> and to the pipeline; with <code>runnel run -v</code> the log shows the columns Graph returns. Columns of type person or lookup come as <code>&lt;name&gt;LookupId</code>.</li><li><strong>Filter:</strong> <code>$filter</code> in <code>query</code>, e.g. <code>fields/Status eq 'Open'</code>, needs the header <code>Prefer: HonorNonIndexedQueriesWarningMayFailRandomly</code> for columns without an index.</li><li><strong>Large lists:</strong> <code>maxPages</code> limits the pages of 500 items; <code>http.request</code> reads at most 10,000 items.</li><li><strong>OneDrive or another site:</strong> the same connection serves other Graph requests whose application permissions it has, e.g. <code>{{ connection.site }}/drives</code> for the document libraries of the site.</li></ul>
+          </div>
+          </article>
+      </div>
+    </div>

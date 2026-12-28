@@ -125,8 +125,9 @@ python3 tools/build.py                # Navigation und Liste der Rezepte aus _sr
 danach als Ganzes (Commit in `_src/templates/SOURCE.json`). `--local <ordner>` nimmt einen ausgecheckten Katalog.
 Geprüft werden die Rezepte in der CI des Katalogs (`runnel validate --strict`, YAML im Rezept gleich den Dateien).
 
-`{name}` ersetzt `kochbuch.py` durch die `id` der Vorlage als Beispielnamen. `EDITOR = True` in `tools/kochbuch.py`
-schaltet den Hinweis „New → From template“ ein, sobald ein Release von Runnel Vorlagen im Editor anbietet (E32).
+`{name}` ersetzt `kochbuch.py` durch die `id` der Vorlage als Beispielnamen. Seit Runnel 1.1 bietet der Editor die
+Vorlagen an (E32); `EDITOR = True` in `tools/kochbuch.py` zeigt deshalb den Hinweis „New → From template…“. Verlangt
+eine Vorlage Runnel 1.1 oder neuer (`minVersion`), nennt die Rezeptseite das unter „Braucht“.
 
 ## Entwicklerdoku
 
