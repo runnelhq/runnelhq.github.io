@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "_src"
 TEMPLATES = SRC / "templates"
 CATALOG_URL = "https://github.com/runnelhq/templates"
-# Erst einschalten, wenn ein Release von Runnel Vorlagen im Editor anbietet (E32).
-EDITOR = False
+# Seit Runnel 1.1 bietet der Editor die Vorlagen an (E32).
+EDITOR = True
 REF = "v1"  # aus _src/templates/SOURCE.json
 
 PLACEHOLDER = re.compile(r"(?<!\{)\{name\}(?!\})")
@@ -35,12 +35,14 @@ T = {
     "de": dict(eyebrow="Handbuch · Kochbuch", kind="Art", files="Dateien", source="Quelle",
                lang="Rezepte gibt es nur auf Englisch.",
                example="Die Dateien sind mit dem Beispielnamen <code>{n}</code> gezeigt; beim Übernehmen einen eigenen Namen wählen und überall ersetzen.",
-               editor="Im Editor legt <em>New → From template</em> die Dateien mit einem eigenen Namen an.",
+               editor="Im Editor legt <em>New → From template…</em> im Explorer die Dateien mit einem eigenen Namen an und ergänzt fehlende Variablen in <code>project.yaml</code>; Trigger sind danach ausgeschaltet.",
+               requires="Braucht", newer="Runnel {v} oder neuer",
                copy="Zum Übernehmen die Dateien unten in ein bestehendes Projekt kopieren – Pfade relativ zum Projektordner."),
     "en": dict(eyebrow="User guide · Cookbook", kind="Kind", files="Files", source="Source",
                lang="",
                example="The files are shown with the example name <code>{n}</code>; choose your own name when you take them over and replace it everywhere.",
-               editor="In the editor, <em>New → From template</em> creates the files with a name of your choice.",
+               editor="In the editor, <em>New → From template…</em> in the explorer creates the files with a name of your choice and adds missing variables to <code>project.yaml</code>; triggers are switched off afterwards.",
+               requires="Requires", newer="Runnel {v} or newer",
                copy="To take it over, copy the files below into an existing project – paths are relative to the project folder."),
 }
 
@@ -146,6 +148,14 @@ def markdown(md, sfx):
 
 
 # ---------- Seiten ----------
+def min_version(t):
+    """Mindestversion ab 1.1 als „1.1“; ältere (Vorabversionen, 1.0) nennt die Seite nicht."""
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.\d+(?:-.*)?", t.get("minVersion", ""))
+    if not m or (int(m.group(1)), int(m.group(2))) < (1, 1):
+        return ""
+    return f"{m.group(1)}.{m.group(2)}"
+
+
 def article(t, title, lead, blocks, lang):
     s, i = T[lang], 0 if lang == "de" else 1
     n = t["id"]
@@ -157,7 +167,8 @@ def article(t, title, lead, blocks, lang):
          f'<h1 lang="en">{inline(title)}</h1>',
          f'<p class="docs-lead" lang="en">{lead}</p>',
          f'<dl class="recipe-meta"><dt>{s["kind"]}</dt><dd>{KIND.get(t["kind"], (t["kind"], t["kind"]))[i]}</dd>'
-         f'<dt>{s["source"]}</dt><dd><a href="{CATALOG_URL}/tree/{REF}/{n}"><code>runnelhq/templates/{n}</code></a></dd></dl>',
+         f'<dt>{s["source"]}</dt><dd><a href="{CATALOG_URL}/tree/{REF}/{n}"><code>runnelhq/templates/{n}</code></a></dd>'
+         + (f'<dt>{s["requires"]}</dt><dd>{s["newer"].format(v=v)}</dd>' if (v := min_version(t)) else "") + '</dl>',
          f'<div class="callout"><p>{" ".join(hint)}</p></div>',
          '<div lang="en">', *blocks, '</div>', '</article>']
     return "\n          ".join(o)
