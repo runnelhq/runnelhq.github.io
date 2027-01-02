@@ -3,7 +3,7 @@
    (Workflow, Pipeline, Action, Transform, Link, Runner, Editor …) bleiben unübersetzt. */
 window.RUNNEL_I18N = {
   en: {
-    "hero.pill": "Version 1.2 · Open source (MIT)",
+    "hero.pill": "Open source (MIT)",
     "f5.text": "Design visually in the browser-based editor, run headless in CI and Task Scheduler – with the same YAML files.",
     "f6.title": "Schedules and HTTP",
     "f6.text": "Triggers start workflows on a schedule, at intervals, for new files in a folder or mails in a mailbox, after another run or via HTTP – over HTTPS on the network, webhooks with signature (HMAC), response from the workflow.",
