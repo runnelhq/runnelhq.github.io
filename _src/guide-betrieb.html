@@ -29,6 +29,7 @@
               <tr><td><code>runnel serve [projektordner]</code></td><td>Editor im Browser und Trigger starten</td></tr>
               <tr><td><code>runnel triggers [projektordner]</code></td><td>Trigger mit Zeitplan und nächstem Zeitpunkt auflisten</td></tr>
               <tr><td><code>runnel runs [projektordner] [lauf-id]</code></td><td>Läufe aus der <a href="#historie">Run-Historie</a> auflisten oder einen mit Log zeigen</td></tr>
+              <tr><td><code>runnel state list|get|set|delete|export|import</code></td><td><a href="#state">Gemerkte Werte</a> aus <code>core.set-state</code> ansehen, ändern und übertragen</td></tr>
               <tr><td><code>runnel plugins [trust|untrust] [projektordner]</code></td><td><a href="plugins.html">Plugins</a> anzeigen und freigeben; <code>--json</code> gibt die Liste als JSON aus</td></tr>
               <tr><td><code>runnel secret set|list|delete|missing|copy</code></td><td>Secrets im <a href="projekt.html#secret-store">lokalen Store</a> pflegen, mit <code>copy --to-service</code> in den Store des Dienstes übernehmen</td></tr>
               <tr><td><code>runnel health</code></td><td><a href="#zustand">Zustand</a> des laufenden Servers oder Dienstes, für Monitoring</td></tr>
@@ -43,7 +44,7 @@
 <pre><code class="lang-bash" data-caption="PowerShell">runnel validate D:\flows
 runnel validate --environment prod --strict D:\flows\workflows\import.workflow.yaml</code></pre>
           <p>Ordner werden rekursiv durchsucht. Geprüft werden Syntax und Felder, Links und Zyklen, unerreichbare Actions, Variablen gegen jedes Environment (oder nur gegen <code>--environment</code>), Ausdrücke, Action- und Transform-Typen mit ihrer Konfiguration sowie Trigger und Connections. Meldungen erscheinen als <code>datei:zeile:spalte: error|warning: text</code>, oft mit Vorschlag („did you mean …?“). Bei Fehlern ist der Exit-Code 1, mit <code>--strict</code> auch bei Warnungen; 2, wenn der Aufruf falsch war oder nichts zu prüfen gefunden wurde – passend als Schritt in einer CI.</p>
-          <p><strong>Größe des Projektordners:</strong> Ein Lauf durchsucht den Projektordner nach seinen Dateien. Ab 50.000 Dateien und Ordnern warnen <code>runnel validate</code>, das Server-Log (einmal am Tag) und <code>runnel health</code> und nennen den größten Ordner; ab 100.000 startet kein Lauf mehr. Archive und Ausgaben, die wachsen, gehören deshalb in einen Ordner außerhalb des Projekts.</p>
+          <p><strong>Größe des Projektordners:</strong> Ein Lauf durchsucht den Projektordner nach seinen Dateien – nur einmal, auch wenn er andere Workflows und Pipelines aufruft (bei 10.000 Dateien rund 8 ms). Ab 50.000 Dateien und Ordnern warnen <code>runnel validate</code>, das Server-Log (einmal am Tag) und <code>runnel health</code> und nennen den größten Ordner; ab 100.000 startet kein Lauf mehr. Archive und Ausgaben, die wachsen, gehören deshalb in einen Ordner außerhalb des Projekts.</p>
 
           <h2 id="ausfuehren">Ausführen</h2>
 <pre><code class="lang-bash" data-caption="PowerShell">runnel run D:\flows\workflows\import.workflow.yaml
@@ -60,6 +61,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
               <tr><td><code>--log-level &lt;stufe&gt;</code></td><td><code>debug</code>, <code>info</code> (Standard), <code>warn</code> oder <code>error</code></td></tr>
               <tr><td><code>--log-format json</code></td><td>jede Zeile als JSON-Objekt, z. B. für Splunk oder ELK; Standard <code>text</code></td></tr>
               <tr><td><code>--history &lt;art&gt;</code></td><td>ob der Lauf in der Run-Historie bleibt: <code>all</code>, <code>errors</code> oder <code>none</code>; ohne Angabe <code>settings.history.cli</code> des Projekts</td></tr>
+              <tr><td><code>--no-state</code></td><td>die Werte von <code>core.set-state</code> nicht für die nächsten Läufe speichern, nur lesen (siehe <a href="#state">State</a>)</td></tr>
               <tr><td><code>--no-on-error</code></td><td>keinen Fehler-Workflow (<code>settings.onError</code>) starten, wenn der Lauf fehlschlägt</td></tr>
             </tbody>
           </table></div>
@@ -87,6 +89,8 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
             <li><strong>Tests:</strong> Eine Testdatei öffnet mit der Ansicht „Result“; „▶ Run“ (F5) führt sie aus und zeigt erwartete und erhaltene Datensätze bzw. Outputs. Der Tab „Tests“ unter einer Pipeline oder einem Workflow listet deren Tests mit „Run all“ und „New test…“ – siehe <a href="tests.html">Tests</a>.</li>
             <li><strong>Run (F5)</strong> startet auch Trigger (ihr Ziel mit Environment und Parametern des Triggers) und Tests.</li>
             <li><strong>„New → Connection“</strong> zeigt die Typen nach Zweck gruppiert mit Suche, Beschreibung, vorbelegten Feldern und Hilfe (F1).</li>
+            <li><strong>Kopfleiste:</strong> „Runs“ und „State“ stehen neben den Schaltern der Panels; Theme, „Keyboard shortcuts“ und „Maximize canvas“ sind im Menü „⋯“. Der Ordner des Projekts steht im Tooltip am Namen und lässt sich mit „Copy project path“ kopieren.</li>
+            <li><strong>Notizen</strong> auf dem Canvas (Taste N) erklären Schritte in Workflows, Pipelines und zusammengesetzten Actions – Markdown mit Links auf Dateien des Projekts, ohne Einfluss auf den Lauf.</li>
           </ul>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Option</th><th>Bedeutung</th></tr></thead>
@@ -104,7 +108,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
           <p>Der Editor ist nur vom eigenen Rechner aus erreichbar. Eine Benutzerverwaltung gibt es bewusst nicht; mehrere Browser können gleichzeitig arbeiten.</p>
 
           <h2 id="dienst">Windows-Dienst</h2>
-          <p>Für den Dauerbetrieb führt ein Dienst die Trigger des Projekts aus, auch ohne angemeldeten Benutzer. Auf <code>--port</code> bietet er nur Zustand und Metriken (<code>runnel health</code>), keinen Editor: Bearbeitet wird daneben mit <code>runnel serve --no-triggers --port 7310</code> unter dem eigenen Konto. Einrichten, Starten, Stoppen und Entfernen brauchen eine Konsole „als Administrator“.</p>
+          <p>Für den Dauerbetrieb führt ein Dienst die Trigger des Projekts aus, auch ohne angemeldeten Benutzer. Auf <code>--port</code> bietet er nur Zustand und Metriken (<code>runnel health</code>), keinen Editor: Bearbeitet wird daneben mit <code>runnel serve --no-triggers --port 7310</code> unter dem eigenen Konto. Einrichten, Starten, Stoppen und Entfernen brauchen eine Konsole „als Administrator“; <code>runnel service status</code> und <code>runnel health --service-name</code> gehen in jeder Konsole.</p>
 <pre><code class="lang-bash" data-caption="PowerShell (als Administrator)">runnel service install D:\flows
 runnel service start
 runnel service status
@@ -135,6 +139,7 @@ runnel service uninstall</code></pre>
             <li><strong>Plugins</strong> braucht der Dienst eigens freigegeben: <code>runnel plugins trust --service</code> als Administrator (siehe <a href="plugins.html#freigabe">Plugins</a>).</li>
             <li>Der Dienst startet die <code>runnel.exe</code>, mit der er eingerichtet wurde. Nach dem Verschieben der exe neu einrichten.</li>
           </ul>
+          <p><strong>Im Editor:</strong> Die Statusleiste zeigt, ob ein Dienst das geöffnete Projekt ausführt und ob er läuft; ein Klick nennt Konto, Environment, Port, Log-Datei und den Befehl zum Starten oder Stoppen. Der Editor warnt, wenn niemand die Trigger startet oder wenn Dienst und Editor sie doppelt starten (dann <code>runnel serve --no-triggers</code>). In <code>project.yaml</code> wählt man Environment, Konto, Start und weitere Optionen und bekommt den passenden Befehl für <code>runnel service install</code>. Der Editor braucht dafür keine Administratorrechte; die Befehle führt man selbst aus.</p>
 
           <h2 id="netz">HTTP-Trigger im Netz</h2>
           <p>HTTP-Trigger lauschen standardmäßig nur lokal. Aus dem Netz erreichbar sind sie nur über HTTPS:</p>
@@ -187,6 +192,23 @@ runnel runs D:\flows 01M8A0J23JPQ51SMYGQSCD41PR</code></pre>
             <li><strong>Abgebrochen:</strong> Endet Runnel während eines Laufs (Absturz, Stromausfall), steht der Lauf als <code>failed</code> mit „runnel stopped while the run was running“ in der Historie, sobald er 2 Minuten kein Lebenszeichen mehr gegeben hat. Läufe, die beim Stoppen des Dienstes abgebrochen werden, stehen dort als <code>cancelled</code>.</li>
             <li><strong>Aufbewahrung</strong> in <code>project.yaml</code> unter <code>settings.history</code>: <code>keepDays</code> (Standard 30), <code>maxRuns</code> (Standard 10.000), <code>cli</code> für <code>runnel run</code> (<code>all</code>, <code>errors</code>, <code>none</code>). An Triggern legt <code>history:</code> fest, welche Läufe bleiben (siehe <a href="trigger.html">Trigger</a>). Ältere Läufe entfernen Server und <code>runnel run</code> selbst.</li>
           </ul>
+          <h3 id="state">Gemerkte Werte (State)</h3>
+          <p>Mit <a href="bausteine.html#a-core-set-state-de"><code>core.set-state</code></a> merkt sich ein Workflow einen Wert für den nächsten Lauf, etwa bis zu welcher ID oder welchem Zeitpunkt Bestellungen geladen sind; <a href="bausteine.html#a-core-get-state-de"><code>core.get-state</code></a> liest ihn. So lädt ein Workflow nur, was neu ist. Der neue Wert gilt erst, wenn der ganze Lauf erfolgreich war, und je Environment getrennt. Tests ändern nichts, ebenso <code>runnel run --no-state</code>; Läufe aus dem Editor lesen die Werte nur, außer man stellt im Run-Dialog unter „State“ ein, dass sie speichern oder mit leerem Stand beginnen.</p>
+<pre><code class="lang-bash" data-caption="PowerShell">runnel state list D:lows
+runnel state get orders.copied-id D:lows --environment prod
+runnel state set orders.changed 2026-12-01T00:00:00Z D:lows --type datetime
+runnel state delete orders.copied-id D:lows
+runnel state export D:lows --output state.json
+runnel state import state.json E:lows</code></pre>
+<pre><code class="lang-text" data-caption="runnel state list">ENVIRONMENT  KEY               TYPE  VALUE  UPDATED              SET BY
+-            orders.copied-id  int   1      2027-01-02 07:16:17  workflows/sync-orders.workflow.yaml</code></pre>
+          <ul>
+            <li><strong>Ändern von Hand:</strong> <code>set</code> behält ohne <code>--type</code> den Typ des vorhandenen Werts (Typen: <code>string</code>, <code>int</code>, <code>decimal</code>, <code>float</code>, <code>bool</code>, <code>date</code>, <code>datetime</code>, <code>json</code>); <code>delete</code> tut so, als hätte noch kein Lauf den Schlüssel gesetzt. Setzt man einen Zeitpunkt zurück, lädt der nächste Lauf von dort an neu. Eine Änderung gilt ab dem nächsten Lauf: Ein Lauf, der den Schlüssel schon gelesen hat und ihn setzt, scheitert, statt die Änderung zu überschreiben.</li>
+            <li><strong>Environment:</strong> <code>get</code>, <code>set</code> und <code>delete</code> nutzen das Standard-Environment oder <code>--environment</code>; <code>list</code>, <code>export</code> und <code>import</code> alle. <code>get</code> gibt nur den Wert aus (Exit-Code 1, wenn es keinen gibt), <code>list</code> und <code>get</code> mit <code>--json</code> als JSON.</li>
+            <li><strong>Umziehen:</strong> <code>export</code> und <code>import</code> übertragen die Werte in ein verschobenes Projekt oder auf einen anderen Rechner; <code>import</code> übernimmt alle oder keinen und ersetzt nur Schlüssel aus der Datei.</li>
+            <li><strong>Ort:</strong> eine Datei <code>state.db</code> neben der Run-Historie, nicht im Projektordner und nicht verschlüsselt – Passwörter und Tokens gehören in <code>runnel secret set</code>. Der Dienst hat seine eigene: <code>--history-dir %ProgramData%\runnel\history</code> als Administrator.</li>
+            <li><strong>Im Editor</strong> zeigt der Knopf „State“ neben „Runs“ die Werte, auch zum Ändern und Löschen, und zu jedem Schlüssel die Schritte, die ihn setzen und lesen – mit Hinweis, wenn mehrere Dateien ihn setzen oder keine. Das Feld <code>key</code> schlägt vorhandene Schlüssel vor.</li>
+          </ul>
           <h3 id="dienst-laeufe">Läufe des Dienstes ansehen</h3>
           <p>Dienst und Benutzer schreiben ihre Läufe in getrennte Historien. <code>runnel serve</code> und <code>runnel runs</code> ohne weitere Angabe lesen die des angemeldeten Benutzers – die Läufe des Dienstes erscheinen dort nicht.</p>
           <div class="table-scroll"><table class="doc-table">
@@ -220,6 +242,7 @@ runnel runs D:\flows 01M8A0J23JPQ51SMYGQSCD41PR</code></pre>
               <tr><td><code>runnel serve [project folder]</code></td><td>Start the browser-based editor and the triggers</td></tr>
               <tr><td><code>runnel triggers [project folder]</code></td><td>List triggers with schedule and next time</td></tr>
               <tr><td><code>runnel runs [project folder] [run id]</code></td><td>List runs from the <a href="#history-en">run history</a> or show one with its log</td></tr>
+              <tr><td><code>runnel state list|get|set|delete|export|import</code></td><td>View, change and carry over the <a href="#state-en">values kept</a> by <code>core.set-state</code></td></tr>
               <tr><td><code>runnel plugins [trust|untrust] [project folder]</code></td><td>List and trust <a href="plugins.html">plugins</a>; <code>--json</code> prints the list as JSON</td></tr>
               <tr><td><code>runnel secret set|list|delete|missing|copy</code></td><td>Maintain secrets in the <a href="projekt.html#secret-store-en">local store</a>, take them over into the service's store with <code>copy --to-service</code></td></tr>
               <tr><td><code>runnel health</code></td><td><a href="#health">Health</a> of the running server or service, for monitoring</td></tr>
@@ -234,7 +257,7 @@ runnel runs D:\flows 01M8A0J23JPQ51SMYGQSCD41PR</code></pre>
 <pre><code class="lang-bash" data-caption="PowerShell">runnel validate D:\flows
 runnel validate --environment prod --strict D:\flows\workflows\import.workflow.yaml</code></pre>
           <p>Folders are searched recursively. Checked are syntax and fields, links and cycles, unreachable actions, variables against every environment (or only <code>--environment</code>), expressions, action and transform types with their configuration, as well as triggers and connections. Messages appear as <code>file:line:column: error|warning: text</code>, often with a suggestion (“did you mean …?”). On errors the exit code is 1, with <code>--strict</code> also on warnings; 2 if the call was wrong or nothing was found to check – suitable as a CI step.</p>
-          <p><strong>Size of the project folder:</strong> a run searches the project folder for its files. From 50,000 files and folders, <code>runnel validate</code>, the server log (once a day) and <code>runnel health</code> warn and name the largest folder; from 100,000 no run starts any more. Archives and outputs that grow therefore belong in a folder outside the project.</p>
+          <p><strong>Size of the project folder:</strong> a run searches the project folder for its files – only once, even when it calls other workflows and pipelines (around 8 ms with 10,000 files). From 50,000 files and folders, <code>runnel validate</code>, the server log (once a day) and <code>runnel health</code> warn and name the largest folder; from 100,000 no run starts any more. Archives and outputs that grow therefore belong in a folder outside the project.</p>
 
           <h2 id="run">Running</h2>
 <pre><code class="lang-bash" data-caption="PowerShell">runnel run D:\flows\workflows\import.workflow.yaml
@@ -251,6 +274,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
               <tr><td><code>--log-level &lt;level&gt;</code></td><td><code>debug</code>, <code>info</code> (default), <code>warn</code> or <code>error</code></td></tr>
               <tr><td><code>--log-format json</code></td><td>Each line as a JSON object, e.g. for Splunk or ELK; default <code>text</code></td></tr>
               <tr><td><code>--history &lt;kind&gt;</code></td><td>Whether the run stays in the run history: <code>all</code>, <code>errors</code> or <code>none</code>; if omitted, <code>settings.history.cli</code> of the project</td></tr>
+              <tr><td><code>--no-state</code></td><td>Do not store the values of <code>core.set-state</code> for the next runs, only read them (see <a href="#state-en">state</a>)</td></tr>
               <tr><td><code>--no-on-error</code></td><td>Start no error workflow (<code>settings.onError</code>) when the run fails</td></tr>
             </tbody>
           </table></div>
@@ -278,6 +302,8 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
             <li><strong>Tests:</strong> a test file opens with the “Result” view; “▶ Run” (F5) runs it and shows expected and received records or outputs. The “Tests” tab under a pipeline or workflow lists its tests with “Run all” and “New test…” – see <a href="tests.html">Tests</a>.</li>
             <li><strong>Run (F5)</strong> also starts triggers (their target with the trigger's environment and parameters) and tests.</li>
             <li><strong>“New → Connection”</strong> shows the types grouped by purpose with search, description, prefilled fields and help (F1).</li>
+            <li><strong>Header:</strong> “Runs” and “State” sit next to the panel switches; theme, “Keyboard shortcuts” and “Maximize canvas” are in the “⋯” menu. The project folder is in the tooltip on its name and can be copied with “Copy project path”.</li>
+            <li><strong>Notes</strong> on the canvas (key N) explain steps in workflows, pipelines and composite actions – Markdown with links to project files, without effect on the run.</li>
           </ul>
           <div class="table-scroll"><table class="doc-table">
             <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
@@ -295,7 +321,7 @@ runnel run -v D:\flows\pipelines\customers.pipeline.yaml</code></pre>
           <p>The editor is reachable from the same machine only. There is deliberately no user management; several browsers can work at the same time.</p>
 
           <h2 id="service">Windows service</h2>
-          <p>For continuous operation, a service runs the project's triggers, even without a logged-on user. On <code>--port</code> it offers only state and metrics (<code>runnel health</code>), no editor: edit alongside it with <code>runnel serve --no-triggers --port 7310</code> under your own account. Installing, starting, stopping and removing require a console “as administrator”.</p>
+          <p>For continuous operation, a service runs the project's triggers, even without a logged-on user. On <code>--port</code> it offers only state and metrics (<code>runnel health</code>), no editor: edit alongside it with <code>runnel serve --no-triggers --port 7310</code> under your own account. Installing, starting, stopping and removing require a console “as administrator”; <code>runnel service status</code> and <code>runnel health --service-name</code> work in any console.</p>
 <pre><code class="lang-bash" data-caption="PowerShell (as administrator)">runnel service install D:\flows
 runnel service start
 runnel service status
@@ -326,6 +352,7 @@ runnel service uninstall</code></pre>
             <li><strong>Plugins</strong> must be trusted for the service separately: <code>runnel plugins trust --service</code> as administrator (see <a href="plugins.html#trust">Plugins</a>).</li>
             <li>The service starts the <code>runnel.exe</code> it was set up with. After moving the executable, set it up again.</li>
           </ul>
+          <p><strong>In the editor:</strong> the status bar shows whether a service runs the open project and whether it is running; a click names account, environment, port, log file and the command to start or stop it. The editor warns when nobody starts the triggers or when service and editor both start them (then use <code>runnel serve --no-triggers</code>). In <code>project.yaml</code> you choose environment, account, start type and further options and get the matching <code>runnel service install</code> command. The editor needs no administrator rights for this; you run the commands yourself.</p>
 
           <h2 id="network">HTTP triggers on the network</h2>
           <p>HTTP triggers listen locally by default. They are reachable from the network over HTTPS only:</p>
@@ -377,6 +404,23 @@ runnel runs D:\flows 01M8A0J23JPQ51SMYGQSCD41PR</code></pre>
             <li><strong>Content:</strong> run, status per action or transform and log (at most 5,000 lines per run); no records, secrets already masked. A history error never holds up a run.</li>
             <li><strong>Interrupted:</strong> if Runnel ends during a run (crash, power loss), the run shows up as <code>failed</code> with “runnel stopped while the run was running” once it has given no sign of life for 2 minutes. Runs cancelled when the service stops show up as <code>cancelled</code>.</li>
             <li><strong>Retention</strong> in <code>project.yaml</code> under <code>settings.history</code>: <code>keepDays</code> (default 30), <code>maxRuns</code> (default 10,000), <code>cli</code> for <code>runnel run</code> (<code>all</code>, <code>errors</code>, <code>none</code>). On triggers, <code>history:</code> decides which runs are kept (see <a href="trigger.html">Triggers</a>). Server and <code>runnel run</code> remove older runs themselves.</li>
+          </ul>
+          <h3 id="state-en">Values kept between runs (state)</h3>
+          <p>With <a href="bausteine.html#a-core-set-state-en"><code>core.set-state</code></a> a workflow keeps a value for the next run, e.g. up to which id or point in time orders were loaded; <a href="bausteine.html#a-core-get-state-en"><code>core.get-state</code></a> reads it. This way a workflow loads only what is new. The new value counts only once the whole run has succeeded, and separately per environment. Tests change nothing, nor does <code>runnel run --no-state</code>; runs from the editor only read the values, unless you set under “State” in the run dialog that they store them or start from an empty state.</p>
+<pre><code class="lang-bash" data-caption="PowerShell">runnel state list D:lows
+runnel state get orders.copied-id D:lows --environment prod
+runnel state set orders.changed 2026-12-01T00:00:00Z D:lows --type datetime
+runnel state delete orders.copied-id D:lows
+runnel state export D:lows --output state.json
+runnel state import state.json E:lows</code></pre>
+<pre><code class="lang-text" data-caption="runnel state list">ENVIRONMENT  KEY               TYPE  VALUE  UPDATED              SET BY
+-            orders.copied-id  int   1      2027-01-02 07:16:17  workflows/sync-orders.workflow.yaml</code></pre>
+          <ul>
+            <li><strong>Changing by hand:</strong> without <code>--type</code>, <code>set</code> keeps the type of the present value (types: <code>string</code>, <code>int</code>, <code>decimal</code>, <code>float</code>, <code>bool</code>, <code>date</code>, <code>datetime</code>, <code>json</code>); <code>delete</code> acts as if no run had set the key yet. If you reset a point in time, the next run loads again from there. A change counts from the next run on: a run that has already read the key and sets it fails instead of overwriting the change.</li>
+            <li><strong>Environment:</strong> <code>get</code>, <code>set</code> and <code>delete</code> use the default environment or <code>--environment</code>; <code>list</code>, <code>export</code> and <code>import</code> all of them. <code>get</code> prints only the value (exit code 1 if there is none), <code>list</code> and <code>get</code> with <code>--json</code> as JSON.</li>
+            <li><strong>Moving:</strong> <code>export</code> and <code>import</code> carry the values to a moved project or another computer; <code>import</code> stores all or none and replaces only the keys in the file.</li>
+            <li><strong>Location:</strong> a file <code>state.db</code> next to the run history, not in the project folder and not encrypted – passwords and tokens belong in <code>runnel secret set</code>. The service has its own: <code>--history-dir %ProgramData%\runnel\history</code> as administrator.</li>
+            <li><strong>In the editor</strong> the “State” button next to “Runs” shows the values, also to change and delete them, and for each key the steps that set and read it – with a note if several files set it or none. The <code>key</code> field suggests existing keys.</li>
           </ul>
           <h3 id="service-runs">Viewing the service's runs</h3>
           <p>The service and users write their runs to separate histories. <code>runnel serve</code> and <code>runnel runs</code> without further options read the logged-on user's – the service's runs do not appear there.</p>

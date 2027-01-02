@@ -176,7 +176,7 @@
               <tr><td><code>outputs</code></td><td>die Ergebnisse nach Namen: <code>type</code>, <code>description</code> und <code>value</code>, meist ein Ausdruck auf die Ergebnisse der inneren Schritte</td></tr>
               <tr><td><code>errors</code>, <code>limits</code>, <code>example</code></td><td>Texte für die Hilfe, wie bei eingebauten Bausteinen</td></tr>
               <tr><td><code>internal</code></td><td><code>true</code>: nur andere eigene Actions des Projekts dürfen diese nutzen; Workflows bekommen einen Fehler, Palette und <code>runnel catalog</code> zeigen sie nicht</td></tr>
-              <tr><td><code>actions</code>, <code>links</code>, <code>layout</code></td><td>der Inhalt, wie in einem Workflow; <code>settings</code>, <code>parameters</code> und eine Liste <code>outputs</code> gibt es hier nicht</td></tr>
+              <tr><td><code>actions</code>, <code>links</code>, <code>layout</code>, <code>notes</code></td><td>der Inhalt, wie in einem Workflow (<code>notes</code>: <a href="workflows.html#notizen">Notizen</a> auf dem Canvas); <code>settings</code>, <code>parameters</code> und eine Liste <code>outputs</code> gibt es hier nicht</td></tr>
             </tbody>
           </table></div>
 
@@ -185,6 +185,7 @@
             <li><strong>Alles kommt über <code>with</code>:</strong> Im Inhalt stehen die Felder des Aufrufs als <code>{{ with.&lt;feld&gt; }}</code>. <code>params</code>, <code>vars</code>, <code>env</code> und <code>${…}</code> gibt es hier nicht; eine eigene Action sieht nur, was der Aufrufer übergibt.</li>
             <li><strong>Secrets</strong> kommen nur über eine Connection oder über ein Feld mit <code>format: secret</code>, das der Aufrufer mit <code>${secret:NAME}</code> füllt; der Wert bleibt maskiert.</li>
             <li><strong>Kein eigener Lauf:</strong> Der Inhalt läuft in der aufrufenden Action. Deren <code>timeout</code>, <code>retry</code>, <code>forEach</code> und <code>onError</code> gelten für den ganzen Inhalt; <code>core.abort</code> und <code>core.success</code> beenden nur die eigene Action. Meldungen im Log tragen den inneren Schritt als Präfix.</li>
+            <li><strong>Werte nie in SQL, Programme und Skripte einsetzen:</strong> Ein <code>{{ … }}</code> in <code>sql</code>, im <code>program</code> von <code>shell.run</code> oder in einem PowerShell-Skript ist wie in Workflows ein Fehler. Werte gehören in <code>params</code> (im SQL als <code>@name</code>, z. B. <code>id: "{{ with.id }}"</code>) bzw. <code>args</code>. Bis Version 1.1 wurden solche Stellen wörtlich übergeben; <code>runnel validate</code> zeigt sie.</li>
             <li><strong>Pfade</strong> sind relativ zum Projektordner. Ein fester Pfad außerhalb des Projekts ergibt eine Warnung – besser als Feld unter <code>with</code> übergeben.</li>
             <li><strong>Erlaubt</strong> sind alle Actions, die ein Workflow des Projekts nutzen kann, außer <code>http.response</code>. Eigene Actions dürfen andere aufrufen, höchstens 10 Ebenen tief; ein Kreis ist ein Fehler.</li>
             <li><code>runnel validate</code> prüft die Datei mit Zeile und Spalte und beim Aufrufer die Felder unter <code>with</code>. <code>runnel catalog project.&lt;name&gt;</code> zeigt die Beschreibung wie bei einer eingebauten Action.</li>
@@ -291,7 +292,7 @@
               <tr><td><code>outputs</code></td><td>The results by name: <code>type</code>, <code>description</code> and <code>value</code>, usually an expression on the results of the inner steps</td></tr>
               <tr><td><code>errors</code>, <code>limits</code>, <code>example</code></td><td>Texts for the help, as with built-in components</td></tr>
               <tr><td><code>internal</code></td><td><code>true</code>: only other actions of your own in the project may use it; workflows get an error, the palette and <code>runnel catalog</code> do not show it</td></tr>
-              <tr><td><code>actions</code>, <code>links</code>, <code>layout</code></td><td>The content, as in a workflow; <code>settings</code>, <code>parameters</code> and a list <code>outputs</code> do not exist here</td></tr>
+              <tr><td><code>actions</code>, <code>links</code>, <code>layout</code>, <code>notes</code></td><td>The content, as in a workflow (<code>notes</code>: <a href="workflows.html#notes">notes</a> on the canvas); <code>settings</code>, <code>parameters</code> and a list <code>outputs</code> do not exist here</td></tr>
             </tbody>
           </table></div>
 
@@ -300,6 +301,7 @@
             <li><strong>Everything comes via <code>with</code>:</strong> inside, the fields of the call are <code>{{ with.&lt;field&gt; }}</code>. <code>params</code>, <code>vars</code>, <code>env</code> and <code>${…}</code> are not available; an action of your own sees only what the caller passes.</li>
             <li><strong>Secrets</strong> come only via a connection or a field with <code>format: secret</code> that the caller fills with <code>${secret:NAME}</code>; the value stays masked.</li>
             <li><strong>No run of its own:</strong> the content runs within the calling action. Its <code>timeout</code>, <code>retry</code>, <code>forEach</code> and <code>onError</code> apply to the whole content; <code>core.abort</code> and <code>core.success</code> end only the action itself. Log messages carry the inner step as a prefix.</li>
+            <li><strong>Never insert values into SQL, programs and scripts:</strong> a <code>{{ … }}</code> in <code>sql</code>, in the <code>program</code> of <code>shell.run</code> or in a PowerShell script is an error, as in workflows. Values belong in <code>params</code> (in the SQL as <code>@name</code>, e.g. <code>id: "{{ with.id }}"</code>) or <code>args</code>. Up to version 1.1 such places were passed on literally; <code>runnel validate</code> shows them.</li>
             <li><strong>Paths</strong> are relative to the project folder. A fixed path outside the project gives a warning – better pass it as a field under <code>with</code>.</li>
             <li><strong>Allowed</strong> are all actions a workflow of the project can use, except <code>http.response</code>. Actions of your own may call others, at most 10 levels deep; a cycle is an error.</li>
             <li><code>runnel validate</code> checks the file with line and column, and the fields under <code>with</code> at the caller. <code>runnel catalog project.&lt;name&gt;</code> shows the description as for a built-in action.</li>

@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>csv-to-database-tested/csv-to-database-tested.connection.yaml</code> – the database, an SQLite file <code>data/csv-to-database-tested.db</code> that is created on first use.</li><li><code>csv-to-database-tested/csv-to-database-tested.workflow.yaml</code> – creates the table <code>customers</code> if it is missing and runs the pipeline for the file in the parameter <code>INPUT</code>; the outputs <code>WRITTEN</code> and <code>REJECTED</code> count the rows.</li><li><code>csv-to-database-tested/csv-to-database-tested.pipeline.yaml</code> – reads the CSV file, converts <code>id</code>, <code>revenue</code> and <code>since</code>, and writes the rows with <code>db.upsert</code> by the key <code>id</code>. Rows with errors go to <code>out/csv-to-database-tested-rejected.csv</code> with the reason in <code>_error</code>.</li><li><code>csv-to-database-tested/csv-to-database-tested-converts.test.yaml</code> – two valid rows: both reach <code>write</code> with numbers and dates converted, none is rejected.</li><li><code>csv-to-database-tested/csv-to-database-tested-rejects.test.yaml</code> – a row with <code>k. A.</code> as revenue goes to <code>rejected</code> with the field and the step that failed; the valid row is still written.</li></ul>
           <div class="code">
-  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-279"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-279"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
+  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-313"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-313"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
 <span class="tok-c"># change type and with (host, database, user, password: ${secret:NAME}).</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -113,8 +113,8 @@
   <span class="tok-t">path</span>: data/csv-to-database-tested.db</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-280"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-280"><code class="lang-yaml"><span class="tok-c"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.</span>
+  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-314"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-314"><code class="lang-yaml"><span class="tok-c"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.</span>
 <span class="tok-c">#   runnel run csv-to-database-tested/csv-to-database-tested.workflow.yaml</span>
 <span class="tok-c">#   runnel run --param INPUT=data/other.csv csv-to-database-tested/csv-to-database-tested.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -166,8 +166,8 @@
   - { <span class="tok-t">from</span>: import, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-281"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-281"><code class="lang-yaml"><span class="tok-c"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and</span>
+  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-315"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-315"><code class="lang-yaml"><span class="tok-c"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and</span>
 <span class="tok-c"># dates and writes each row into the table customers: a row with the same id is</span>
 <span class="tok-c"># updated, otherwise inserted. A row whose values cannot be converted goes over the</span>
 <span class="tok-c"># error link to out/csv-to-database-tested-rejected.csv instead of stopping the pipeline.</span>
@@ -208,8 +208,8 @@
   - { <span class="tok-t">from</span>: convert, <span class="tok-t">to</span>: rejected, <span class="tok-t">type</span>: error }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested-converts.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-282"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-282"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline csv-to-database-tested without a CSV file and without a database: "read" gives</span>
+  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested-converts.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-316"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-316"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline csv-to-database-tested without a CSV file and without a database: "read" gives</span>
 <span class="tok-c"># the rows below instead of reading INPUT, and the rows that reach "write" are compared</span>
 <span class="tok-c"># with those expected, in this order; nothing is written to the database.</span>
 <span class="tok-c">#   runnel test csv-to-database-tested/</span>
@@ -231,8 +231,8 @@
     <span class="tok-t">records</span>: []</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested-rejects.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-283"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-283"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline csv-to-database-tested: a row whose revenue is not a number goes over the error</span>
+  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested-rejects.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-317"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-317"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline csv-to-database-tested: a row whose revenue is not a number goes over the error</span>
 <span class="tok-c"># link to "rejected", unchanged and with the field and the step that failed; the other</span>
 <span class="tok-c"># row is written. The text of the reason (_error) is not compared.</span>
 <span class="tok-c">#   runnel test csv-to-database-tested/</span>
@@ -260,20 +260,20 @@
           <h2 id="try-it">Try it</h2>
           <p>Open <code>csv-to-database-tested/csv-to-database-tested-converts.test.yaml</code> in the editor and press <strong>Run test</strong> (F5), or run all tests of the folder in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-284"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-284"><code class="lang-bash">runnel test csv-to-database-tested/</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-318"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-318"><code class="lang-bash">runnel test csv-to-database-tested/</code></pre>
 </div>
           <p>Both tests pass:</p>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-285"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-285"><code class="lang-text">PASSED csv-to-database-tested/csv-to-database-tested-converts.test.yaml (pipeline csv-to-database-tested)
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-319"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-319"><code class="lang-text">PASSED csv-to-database-tested/csv-to-database-tested-converts.test.yaml (pipeline csv-to-database-tested)
 PASSED csv-to-database-tested/csv-to-database-tested-rejects.test.yaml (pipeline csv-to-database-tested)
 2 tests: 2 passed, 0 failed, 0 with errors</code></pre>
 </div>
           <p>Now see a test fail: in <code>convert</code>, change the format of <code>revenue</code> to <code>#,##0.00</code> (English format) and run the tests again. The German amounts are no longer numbers, so the rows go to <code>rejected</code> instead of <code>write</code>. <code>runnel test</code> names each difference with step and row, or field, and ends with exit code 1:</p>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-286"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-286"><code class="lang-text">FAILED csv-to-database-tested/csv-to-database-tested-converts.test.yaml (pipeline csv-to-database-tested)
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-320"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-320"><code class="lang-text">FAILED csv-to-database-tested/csv-to-database-tested-converts.test.yaml (pipeline csv-to-database-tested)
   rejected row 1: extra record {"_error":"record 1, field \"revenue\": \"1.250,00\" is not a number", …}
   …
   write row 1: missing record {"email":"info@mueller.example","id":1,"name":"Müller GmbH","revenue":1250,"since":"2024-01-02"}</code></pre>
@@ -281,8 +281,8 @@ PASSED csv-to-database-tested/csv-to-database-tested-rejects.test.yaml (pipeline
           <p>Undo the change, and the tests pass again.</p>
           <p>To import real data, save this as <code>data/csv-to-database-tested.csv</code> (UTF-8, separated by <code>;</code>) and run the workflow with <code>runnel run csv-to-database-tested/csv-to-database-tested.workflow.yaml</code>:</p>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-287"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-287"><code class="lang-text">id;name;email;revenue;since
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-321"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-321"><code class="lang-text">id;name;email;revenue;since
 1;Müller GmbH;info@mueller.example;1.250,00;02.01.2024
 2;Huber KG;office@huber.example;980,50;15.03.2025
 3;Weber AG;kontakt@weber.example;k. A.;01.07.2025</code></pre>
@@ -303,8 +303,8 @@ PASSED csv-to-database-tested/csv-to-database-tested-rejects.test.yaml (pipeline
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>csv-to-database-tested/csv-to-database-tested.connection.yaml</code> – the database, an SQLite file <code>data/csv-to-database-tested.db</code> that is created on first use.</li><li><code>csv-to-database-tested/csv-to-database-tested.workflow.yaml</code> – creates the table <code>customers</code> if it is missing and runs the pipeline for the file in the parameter <code>INPUT</code>; the outputs <code>WRITTEN</code> and <code>REJECTED</code> count the rows.</li><li><code>csv-to-database-tested/csv-to-database-tested.pipeline.yaml</code> – reads the CSV file, converts <code>id</code>, <code>revenue</code> and <code>since</code>, and writes the rows with <code>db.upsert</code> by the key <code>id</code>. Rows with errors go to <code>out/csv-to-database-tested-rejected.csv</code> with the reason in <code>_error</code>.</li><li><code>csv-to-database-tested/csv-to-database-tested-converts.test.yaml</code> – two valid rows: both reach <code>write</code> with numbers and dates converted, none is rejected.</li><li><code>csv-to-database-tested/csv-to-database-tested-rejects.test.yaml</code> – a row with <code>k. A.</code> as revenue goes to <code>rejected</code> with the field and the step that failed; the valid row is still written.</li></ul>
           <div class="code">
-  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-288"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-288"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
+  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-322"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-322"><code class="lang-yaml"><span class="tok-c"># The database: an SQLite file, created on first use. For PostgreSQL or SQL Server</span>
 <span class="tok-c"># change type and with (host, database, user, password: ${secret:NAME}).</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -314,8 +314,8 @@ PASSED csv-to-database-tested/csv-to-database-tested-rejects.test.yaml (pipeline
   <span class="tok-t">path</span>: data/csv-to-database-tested.db</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-289"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-289"><code class="lang-yaml"><span class="tok-c"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.</span>
+  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-323"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-323"><code class="lang-yaml"><span class="tok-c"># Creates the table if it is missing and imports the CSV file INPUT with the pipeline.</span>
 <span class="tok-c">#   runnel run csv-to-database-tested/csv-to-database-tested.workflow.yaml</span>
 <span class="tok-c">#   runnel run --param INPUT=data/other.csv csv-to-database-tested/csv-to-database-tested.workflow.yaml</span>
 <span class="tok-t">kind</span>: Workflow
@@ -367,8 +367,8 @@ PASSED csv-to-database-tested/csv-to-database-tested-rejects.test.yaml (pipeline
   - { <span class="tok-t">from</span>: import, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-290"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-290"><code class="lang-yaml"><span class="tok-c"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and</span>
+  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-324"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-324"><code class="lang-yaml"><span class="tok-c"># Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and</span>
 <span class="tok-c"># dates and writes each row into the table customers: a row with the same id is</span>
 <span class="tok-c"># updated, otherwise inserted. A row whose values cannot be converted goes over the</span>
 <span class="tok-c"># error link to out/csv-to-database-tested-rejected.csv instead of stopping the pipeline.</span>
@@ -409,8 +409,8 @@ PASSED csv-to-database-tested/csv-to-database-tested-rejects.test.yaml (pipeline
   - { <span class="tok-t">from</span>: convert, <span class="tok-t">to</span>: rejected, <span class="tok-t">type</span>: error }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested-converts.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-291"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-291"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline csv-to-database-tested without a CSV file and without a database: "read" gives</span>
+  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested-converts.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-325"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-325"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline csv-to-database-tested without a CSV file and without a database: "read" gives</span>
 <span class="tok-c"># the rows below instead of reading INPUT, and the rows that reach "write" are compared</span>
 <span class="tok-c"># with those expected, in this order; nothing is written to the database.</span>
 <span class="tok-c">#   runnel test csv-to-database-tested/</span>
@@ -432,8 +432,8 @@ PASSED csv-to-database-tested/csv-to-database-tested-rejects.test.yaml (pipeline
     <span class="tok-t">records</span>: []</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested-rejects.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-292"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-292"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline csv-to-database-tested: a row whose revenue is not a number goes over the error</span>
+  <div class="code-head"><span>csv-to-database-tested/csv-to-database-tested-rejects.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-326"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-326"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline csv-to-database-tested: a row whose revenue is not a number goes over the error</span>
 <span class="tok-c"># link to "rejected", unchanged and with the field and the step that failed; the other</span>
 <span class="tok-c"># row is written. The text of the reason (_error) is not compared.</span>
 <span class="tok-c">#   runnel test csv-to-database-tested/</span>
@@ -461,20 +461,20 @@ PASSED csv-to-database-tested/csv-to-database-tested-rejects.test.yaml (pipeline
           <h2 id="try-it-en">Try it</h2>
           <p>Open <code>csv-to-database-tested/csv-to-database-tested-converts.test.yaml</code> in the editor and press <strong>Run test</strong> (F5), or run all tests of the folder in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-293"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-293"><code class="lang-bash">runnel test csv-to-database-tested/</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-327"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-327"><code class="lang-bash">runnel test csv-to-database-tested/</code></pre>
 </div>
           <p>Both tests pass:</p>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-294"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-294"><code class="lang-text">PASSED csv-to-database-tested/csv-to-database-tested-converts.test.yaml (pipeline csv-to-database-tested)
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-328"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-328"><code class="lang-text">PASSED csv-to-database-tested/csv-to-database-tested-converts.test.yaml (pipeline csv-to-database-tested)
 PASSED csv-to-database-tested/csv-to-database-tested-rejects.test.yaml (pipeline csv-to-database-tested)
 2 tests: 2 passed, 0 failed, 0 with errors</code></pre>
 </div>
           <p>Now see a test fail: in <code>convert</code>, change the format of <code>revenue</code> to <code>#,##0.00</code> (English format) and run the tests again. The German amounts are no longer numbers, so the rows go to <code>rejected</code> instead of <code>write</code>. <code>runnel test</code> names each difference with step and row, or field, and ends with exit code 1:</p>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-295"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-295"><code class="lang-text">FAILED csv-to-database-tested/csv-to-database-tested-converts.test.yaml (pipeline csv-to-database-tested)
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-329"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-329"><code class="lang-text">FAILED csv-to-database-tested/csv-to-database-tested-converts.test.yaml (pipeline csv-to-database-tested)
   rejected row 1: extra record {"_error":"record 1, field \"revenue\": \"1.250,00\" is not a number", …}
   …
   write row 1: missing record {"email":"info@mueller.example","id":1,"name":"Müller GmbH","revenue":1250,"since":"2024-01-02"}</code></pre>
@@ -482,8 +482,8 @@ PASSED csv-to-database-tested/csv-to-database-tested-rejects.test.yaml (pipeline
           <p>Undo the change, and the tests pass again.</p>
           <p>To import real data, save this as <code>data/csv-to-database-tested.csv</code> (UTF-8, separated by <code>;</code>) and run the workflow with <code>runnel run csv-to-database-tested/csv-to-database-tested.workflow.yaml</code>:</p>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-296"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-296"><code class="lang-text">id;name;email;revenue;since
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-330"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-330"><code class="lang-text">id;name;email;revenue;since
 1;Müller GmbH;info@mueller.example;1.250,00;02.01.2024
 2;Huber KG;office@huber.example;980,50;15.03.2025
 3;Weber AG;kontakt@weber.example;k. A.;01.07.2025</code></pre>

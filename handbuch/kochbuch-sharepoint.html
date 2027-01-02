@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>sharepoint/sharepoint.connection.yaml</code> – an <code>http</code> connection to Microsoft Graph with OAuth2 client credentials; Runnel fetches the token and keeps it until shortly before it expires.</li><li><code>sharepoint/sharepoint.workflow.yaml</code> – runs <code>sharepoint-file</code> for each path in the parameter <code>PATHS</code> (a JSON list), one after the other, and logs the rows written.</li><li><code>sharepoint/sharepoint-file.workflow.yaml</code> – downloads one ZIP file to <code>inbox/sharepoint/</code>, unpacks its CSV files and reads each of them with the pipeline.</li><li><code>sharepoint/sharepoint.pipeline.yaml</code> – appends the rows of one CSV file to <code>out/sharepoint.csv</code> and returns them to the workflow.</li></ul>
           <div class="code">
-  <div class="code-head"><span>sharepoint/sharepoint.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-371"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-371"><code class="lang-yaml"><span class="tok-c"># Needs an application registered in Microsoft Entra with the application permission</span>
+  <div class="code-head"><span>sharepoint/sharepoint.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-405"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-405"><code class="lang-yaml"><span class="tok-c"># Needs an application registered in Microsoft Entra with the application permission</span>
 <span class="tok-c"># Sites.Selected (access granted per site, recommended) or Files.Read.All.</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -118,8 +118,8 @@
   <span class="tok-t">scope</span>: https://graph.microsoft.com/.default</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint/sharepoint.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-372"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-372"><code class="lang-yaml"><span class="tok-c"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the</span>
+  <div class="code-head"><span>sharepoint/sharepoint.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-406"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-406"><code class="lang-yaml"><span class="tok-c"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the</span>
 <span class="tok-c"># CSV files they hold: one run of sharepoint-file.workflow.yaml per path (forEach),</span>
 <span class="tok-c"># one after the other, since all of them append to out/sharepoint.csv.</span>
 <span class="tok-c">#   runnel run -v sharepoint/sharepoint.workflow.yaml</span>
@@ -164,8 +164,8 @@
   - { <span class="tok-t">from</span>: files, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint/sharepoint-file.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-373"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-373"><code class="lang-yaml"><span class="tok-c"># One ZIP file from SharePoint Online, called by sharepoint.workflow.yaml:</span>
+  <div class="code-head"><span>sharepoint/sharepoint-file.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-407"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-407"><code class="lang-yaml"><span class="tok-c"># One ZIP file from SharePoint Online, called by sharepoint.workflow.yaml:</span>
 <span class="tok-c"># download it with http.request and saveTo (Graph answers /content with a redirect to the</span>
 <span class="tok-c"># download; the token does not go along), unpack the CSV files, read each of them.</span>
 <span class="tok-c">#   runnel run -v --param PATH=Exports/orders-north.zip sharepoint/sharepoint-file.workflow.yaml</span>
@@ -209,8 +209,8 @@
   - { <span class="tok-t">from</span>: unpack, <span class="tok-t">to</span>: read }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint/sharepoint.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-374"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-374"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file of a ZIP from SharePoint and appends its rows to out/sharepoint.csv;</span>
+  <div class="code-head"><span>sharepoint/sharepoint.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-408"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-408"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file of a ZIP from SharePoint and appends its rows to out/sharepoint.csv;</span>
 <span class="tok-c"># the rows also go back to the workflow (core.to-result).</span>
 <span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -243,8 +243,8 @@
           <h2 id="try-it">Try it</h2>
           <p>Run the workflow in the editor with your paths in <code>PATHS</code>, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-375"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-375"><code class="lang-bash">runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip"</span>]' sharepoint/sharepoint.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-409"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-409"><code class="lang-bash">runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip"</span>]' sharepoint/sharepoint.workflow.yaml</code></pre>
 </div>
           <p>The rows of all CSV files are in <code>out/sharepoint.csv</code>; the output <code>ROWS</code> counts them.</p>
           <h2 id="adapt-it">Adapt it</h2>
@@ -262,8 +262,8 @@
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>sharepoint/sharepoint.connection.yaml</code> – an <code>http</code> connection to Microsoft Graph with OAuth2 client credentials; Runnel fetches the token and keeps it until shortly before it expires.</li><li><code>sharepoint/sharepoint.workflow.yaml</code> – runs <code>sharepoint-file</code> for each path in the parameter <code>PATHS</code> (a JSON list), one after the other, and logs the rows written.</li><li><code>sharepoint/sharepoint-file.workflow.yaml</code> – downloads one ZIP file to <code>inbox/sharepoint/</code>, unpacks its CSV files and reads each of them with the pipeline.</li><li><code>sharepoint/sharepoint.pipeline.yaml</code> – appends the rows of one CSV file to <code>out/sharepoint.csv</code> and returns them to the workflow.</li></ul>
           <div class="code">
-  <div class="code-head"><span>sharepoint/sharepoint.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-376"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-376"><code class="lang-yaml"><span class="tok-c"># Needs an application registered in Microsoft Entra with the application permission</span>
+  <div class="code-head"><span>sharepoint/sharepoint.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-410"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-410"><code class="lang-yaml"><span class="tok-c"># Needs an application registered in Microsoft Entra with the application permission</span>
 <span class="tok-c"># Sites.Selected (access granted per site, recommended) or Files.Read.All.</span>
 <span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -278,8 +278,8 @@
   <span class="tok-t">scope</span>: https://graph.microsoft.com/.default</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint/sharepoint.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-377"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-377"><code class="lang-yaml"><span class="tok-c"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the</span>
+  <div class="code-head"><span>sharepoint/sharepoint.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-411"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-411"><code class="lang-yaml"><span class="tok-c"># Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the</span>
 <span class="tok-c"># CSV files they hold: one run of sharepoint-file.workflow.yaml per path (forEach),</span>
 <span class="tok-c"># one after the other, since all of them append to out/sharepoint.csv.</span>
 <span class="tok-c">#   runnel run -v sharepoint/sharepoint.workflow.yaml</span>
@@ -324,8 +324,8 @@
   - { <span class="tok-t">from</span>: files, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint/sharepoint-file.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-378"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-378"><code class="lang-yaml"><span class="tok-c"># One ZIP file from SharePoint Online, called by sharepoint.workflow.yaml:</span>
+  <div class="code-head"><span>sharepoint/sharepoint-file.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-412"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-412"><code class="lang-yaml"><span class="tok-c"># One ZIP file from SharePoint Online, called by sharepoint.workflow.yaml:</span>
 <span class="tok-c"># download it with http.request and saveTo (Graph answers /content with a redirect to the</span>
 <span class="tok-c"># download; the token does not go along), unpack the CSV files, read each of them.</span>
 <span class="tok-c">#   runnel run -v --param PATH=Exports/orders-north.zip sharepoint/sharepoint-file.workflow.yaml</span>
@@ -369,8 +369,8 @@
   - { <span class="tok-t">from</span>: unpack, <span class="tok-t">to</span>: read }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint/sharepoint.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-379"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-379"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file of a ZIP from SharePoint and appends its rows to out/sharepoint.csv;</span>
+  <div class="code-head"><span>sharepoint/sharepoint.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-413"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-413"><code class="lang-yaml"><span class="tok-c"># Reads one CSV file of a ZIP from SharePoint and appends its rows to out/sharepoint.csv;</span>
 <span class="tok-c"># the rows also go back to the workflow (core.to-result).</span>
 <span class="tok-t">kind</span>: Pipeline
 <span class="tok-t">apiVersion</span>: runnel/v1
@@ -403,8 +403,8 @@
           <h2 id="try-it-en">Try it</h2>
           <p>Run the workflow in the editor with your paths in <code>PATHS</code>, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-380"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-380"><code class="lang-bash">runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip"</span>]' sharepoint/sharepoint.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-414"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-414"><code class="lang-bash">runnel run -v --param 'PATHS=[<span class="tok-s">"Exports/2026/orders-north.zip"</span>]' sharepoint/sharepoint.workflow.yaml</code></pre>
 </div>
           <p>The rows of all CSV files are in <code>out/sharepoint.csv</code>; the output <code>ROWS</code> counts them.</p>
           <h2 id="adapt-it-en">Adapt it</h2>

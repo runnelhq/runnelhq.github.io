@@ -100,8 +100,8 @@
           <h2 id="projekt">Projekt (<code>project.yaml</code>)</h2>
           <p>Runnel findet das Projekt über <code>project.yaml</code> im Ordner der Datei oder einem übergeordneten Ordner – wie Git den Ordner <code>.git</code>.</p>
 <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-443"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-443"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-479"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-479"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: flows
 <span class="tok-t">description</span>: Datenflüsse der Buchhaltung
@@ -121,7 +121,7 @@
             <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
             <tbody>
               <tr><td><code>name</code>, <code>description</code></td><td>Name und Zweck des Projekts; erscheinen im Editor</td></tr>
-              <tr><td><code>requires</code></td><td>optional: älteste Version von Runnel für das Projekt, z. B. <code>"&gt;=1.2"</code>; ein älteres Runnel meldet einen Fehler und startet keinen Lauf. <code>runnel init</code> trägt die eigene Version ein. Wer Neues aus 1.1 nutzt (z. B. Tests, eigene Actions, <code>after</code>-Trigger), trägt <code>"&gt;=1.1"</code> ein</td></tr>
+              <tr><td><code>requires</code></td><td>optional: älteste Version von Runnel für das Projekt, z. B. <code>"&gt;=1.2"</code>; ein älteres Runnel meldet einen Fehler und startet keinen Lauf. <code>runnel init</code> trägt die eigene Version ein. Wer Neues aus 1.1 nutzt (z. B. Tests, eigene Actions, <code>after</code>-Trigger), trägt <code>"&gt;=1.1"</code> ein, für Neues aus 1.2 (z. B. <code>mail.*</code>, Mail-Trigger, <code>core.set-state</code>, <code>mysql</code>, <code>system.*</code>, <code>http.input</code>) <code>"&gt;=1.2"</code></td></tr>
               <tr><td><code>defaultEnvironment</code></td><td>Environment, wenn ein Lauf keines nennt, z. B. <code>dev</code></td></tr>
               <tr><td><code>variables</code></td><td>Variablen für alle Environments; Werte dürfen andere Variablen enthalten</td></tr>
               <tr><td><code>secretStore</code>, <code>secrets</code></td><td>Woher <code>${secret:…}</code> liest, falls ein Environment nichts festlegt – siehe <a href="#secrets">Secrets</a></td></tr>
@@ -137,8 +137,8 @@
           <p>Im Editor öffnen <code>project.yaml</code> und Environments als Formular mit einer Tabelle der Variablen; daneben steht jeweils der Wert aus <code>project.yaml</code>.</p>
           <p>Ein Environment überschreibt Variablen für eine Umgebung. Die Datei heißt <code>&lt;name&gt;.environment.yaml</code> und liegt an beliebiger Stelle im Projekt (Vorschlag: <code>environments/</code>); der Name ist der Dateiname ohne Endung. Gewählt wird es mit <code>--environment</code>, im Editor beim Start oder im Trigger; sonst gilt <code>defaultEnvironment</code>.</p>
 <div class="code">
-  <div class="code-head"><span>environments/prod.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-444"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-444"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
+  <div class="code-head"><span>environments/prod.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-480"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-480"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Produktivserver
 <span class="tok-t">variables</span>:
@@ -175,8 +175,8 @@
           <h2 id="parameter">Parameter</h2>
           <p>Parameter sind die Eingaben eines Workflows oder einer Pipeline. Sie haben einen Typ und optional erlaubte Werte; Standardwerte und übergebene Werte werden geprüft. Ein Wert, der beim Start übergeben wird – mit <code>--param</code>, über einen HTTP- oder Datei-Trigger, <code>POST /api/v1/runs</code> oder aus einem aufrufenden Workflow –, ist Daten: <code>{{ … }}</code> und <code>${…}</code> darin werden nicht ausgewertet. In Ausdrücken nutzt man ihn als <code>params.NAME</code>.</p>
 <div class="code">
-  <div class="code-head"><span>Parameter</span><button class="copy-btn" type="button" data-copy-from="code-445"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-445"><code class="lang-yaml"><span class="tok-t">parameters</span>:
+  <div class="code-head"><span>Parameter</span><button class="copy-btn" type="button" data-copy-from="code-481"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-481"><code class="lang-yaml"><span class="tok-t">parameters</span>:
   - <span class="tok-t">name</span>: DAYS
     <span class="tok-t">description</span>: Wie viele Tage zurück
     <span class="tok-t">type</span>: int
@@ -212,16 +212,16 @@
           </table></div>
           <p>Die Standardquelle legt <code>secretStore:</code> im Environment fest, sonst in <code>project.yaml</code>. So schreibt der Workflow überall <code>${secret:ERP_PASSWORD}</code>, und nur das Environment entscheidet, woher der Wert kommt:</p>
 <div class="code">
-  <div class="code-head"><span>environments/dev.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-446"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-446"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
+  <div class="code-head"><span>environments/dev.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-482"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-482"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">secretStore</span>: inline
 <span class="tok-t">secrets</span>:
   <span class="tok-t">ERP_PASSWORD</span>: entwicklung123</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>environments/prod.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-447"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-447"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
+  <div class="code-head"><span>environments/prod.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-483"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-483"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">secretStore</span>: env          <span class="tok-c"># liest die Umgebungsvariable ERP_PASSWORD</span></code></pre>
 </div>
@@ -229,8 +229,8 @@
           <h3 id="secret-store">Lokaler Secret-Store</h3>
           <p>Ohne <code>secretStore</code> liest <code>${secret:NAME}</code> aus dem lokalen Store; <code>${secret:local/NAME}</code> nennt ihn ausdrücklich. Die Werte liegen nie im Projekt, sondern verschlüsselt (AES-256-GCM, an Projekt und Namen gebunden) beim Benutzer in <code>%LOCALAPPDATA%\runnel\secrets</code>. Unter Windows schützt DPAPI den Schlüssel, ohne weiteres Zutun; auf anderen Systemen braucht der Store <code>RUNNEL_MASTER_KEY</code> (32 Zufallsbytes in Base64, z. B. aus <code>openssl rand -base64 32</code>).</p>
 <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-448"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-448"><code class="lang-bash">runnel secret set ERP_PASSWORD D:\flows        <span class="tok-c"># fragt den Wert verdeckt ab</span>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-484"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-484"><code class="lang-bash">runnel secret set ERP_PASSWORD D:\flows        <span class="tok-c"># fragt den Wert verdeckt ab</span>
 runnel secret set SFTP_KEY D:\flows --from-file id_ed25519
 runnel secret list D:\flows                    <span class="tok-c"># nur Namen, nie Werte</span>
 runnel secret missing D:\flows                 <span class="tok-c"># was das Projekt nutzt, aber fehlt</span>
@@ -244,10 +244,10 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
           </ul>
 
           <h2 id="connections">Connections</h2>
-          <p>Eine Connection beschreibt den Zugang zu einer Datenbank, einer HTTP-API oder einem Mailserver einmal für das ganze Projekt. Die Datei heißt <code>&lt;name&gt;.connection.yaml</code> und liegt an beliebiger Stelle im Projekt (Vorschlag: <code>connections/</code>). Bausteine nennen sie mit <code>connection: &lt;name&gt;</code>; <code>validate</code> prüft, ob es sie gibt und ob der Typ passt. Unterschiede zwischen Environments kommen über Variablen.</p>
+          <p>Eine Connection beschreibt den Zugang zu einer Datenbank, einer HTTP-API, einem Dateiserver, einem Mailserver oder einem Postfach einmal für das ganze Projekt. Die Datei heißt <code>&lt;name&gt;.connection.yaml</code> und liegt an beliebiger Stelle im Projekt (Vorschlag: <code>connections/</code>). Bausteine nennen sie mit <code>connection: &lt;name&gt;</code>; <code>validate</code> prüft, ob es sie gibt und ob der Typ passt. Unterschiede zwischen Environments kommen über Variablen.</p>
 <div class="code">
-  <div class="code-head"><span>connections/erp.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-449"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-449"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>connections/erp.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-485"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-485"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: ERP-Datenbank, nur lesen
 <span class="tok-t">type</span>: sqlserver
@@ -258,8 +258,8 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
   <span class="tok-t">password</span>: ${secret:ERP_PASSWORD}</code></pre>
 </div>
           <p><strong>Connection je Environment:</strong> Soll ein Schritt im Test eine andere Connection nutzen als in der Produktion, z. B. FTP im Test und eine Windows-Freigabe in der Produktion, nennt er eine Variable: <code>connection: ${PARTNER}</code>, und jedes Environment setzt <code>PARTNER</code> auf den Namen einer Connection. <code>runnel validate</code> und der Editor prüfen das für jedes Environment – Tippfehler, unpassende Typen und fehlende Secrets dieser Connections fallen vor dem Lauf auf. Im Editor bietet das Feld „Connection“ solche Variablen an und zeigt darunter je Environment, welche Connection gilt.</p>
-          <p><strong>Dateiaustausch:</strong> Die Actions <code>transfer.*</code> arbeiten mit <code>sftp</code>, <code>ftps</code> und <code>ftp</code>, mit <code>m365</code> (SharePoint Online und OneDrive über Microsoft Graph), mit <code>s3</code> (Amazon S3 und S3-kompatible Speicher wie MinIO, Cloudflare R2, Backblaze B2 oder Wasabi), <code>webdav</code> (z. B. Nextcloud, ownCloud, Storage Boxen) und <code>smb</code> (Windows-Freigaben und NAS über SMB 2 und 3, angemeldet als eigener Benutzer statt mit dem Konto, unter dem Runnel läuft). Bei <code>s3</code> sind Ordner Präfixe der Namen und <code>transfer.move</code> kopiert und löscht danach; <code>webdav</code> erlaubt <code>http://</code> nur zum eigenen Rechner; <code>smb</code> verlangt signierte Nachrichten, lässt keinen Gast zu und kennt kein SMB 1.</p>
-          <p><strong>Microsoft 365:</strong> Mit einer Connection vom Typ <code>m365</code> sendet <code>mail.send</code> über Microsoft Graph, z. B. wenn SMTP AUTH im Tenant abgeschaltet ist (die App braucht <code>Mail.Send</code>; Absender ist <code>from</code> der Action oder der Connection). <code>http.request</code> fragt mit derselben Connection Graph ab; <code>url</code> ist dann relativ, z. B. <code>"{{ connection.site }}/drives"</code>. Für Mail und Abfragen genügen <code>tenant</code>, <code>clientId</code> und <code>clientSecret</code>.</p>
+          <p><strong>Dateiaustausch:</strong> Die Actions <code>transfer.*</code> arbeiten mit <code>sftp</code>, <code>ftps</code> und <code>ftp</code>, mit <code>m365</code> (SharePoint Online und OneDrive über Microsoft Graph), mit <code>s3</code> (Amazon S3 und S3-kompatible Speicher wie MinIO, Cloudflare R2, Backblaze B2 oder Wasabi), <code>webdav</code> (z. B. Nextcloud, ownCloud, Storage Boxen) und <code>smb</code> (Windows-Freigaben und NAS über SMB 2 und 3, angemeldet als eigener Benutzer statt mit dem Konto, unter dem Runnel läuft). Bei <code>s3</code> sind Ordner Präfixe der Namen und <code>transfer.move</code> kopiert und löscht danach; <code>webdav</code> erlaubt <code>http://</code> nur zum eigenen Rechner; <code>smb</code> verlangt signierte Nachrichten, lässt keinen Gast zu und kennt kein SMB 1. Der Typ <code>local</code> („Local folder“, Feld <code>path</code>) lässt alle <code>transfer.*</code>-Actions mit einem Ordner dieses Rechners oder einer Freigabe arbeiten, als wäre er ein Server – zusammen mit einer Connection je Environment (unten) läuft derselbe Workflow in der Entwicklung gegen den Ordner und in der Produktion gegen SFTP oder SMB. Kein Pfad führt aus dem Ordner hinaus; Anmeldung, Rechte und Eigenheiten eines Servers bildet <code>local</code> nicht nach.</p>
+          <p><strong>Microsoft 365:</strong> Mit einer Connection vom Typ <code>m365</code> sendet <code>mail.send</code> über Microsoft Graph, z. B. wenn SMTP AUTH im Tenant abgeschaltet ist (die App braucht <code>Mail.Send</code>; Absender ist <code>from</code> der Action oder der Connection). <code>http.request</code>, <code>http.input</code> und <code>http.lookup</code> fragen mit derselben Connection Graph ab; <code>url</code> ist dann relativ, z. B. <code>"{{ connection.site }}/drives"</code>. Mit dem Feld <code>mailbox</code> (auch ein freigegebenes Postfach) lesen <code>mail.list</code>, <code>mail.read</code>, <code>mail.save-attachments</code>, <code>mail.mark</code>, <code>mail.move</code> und der Mail-Trigger ohne IMAP; die App braucht <code>Mail.Read</code>, zum Markieren und Verschieben <code>Mail.ReadWrite</code>. Links auf Dateien in der Cloud lädt Runnel nicht, das Log nennt sie. Für Mail und Abfragen genügen <code>tenant</code>, <code>clientId</code> und <code>clientSecret</code>.</p>
           <p>Alle Felder jedes Typs stehen in der Referenz unter <a href="bausteine.html#connections-de">Connection-Typen</a>.</p>
           <p><strong>Weitere Typen</strong> bringen <a href="plugins.html">Plugins</a> mit, z. B. <code>ldap</code> für Active Directory; sie werden geprüft und im Editor bearbeitet wie die eingebauten.</p>
           <p><strong>Im Editor</strong> öffnen Connections als Formular mit den Feldern ihres Typs (umschaltbar auf YAML). „Test connection“ prüft eine Connection für das gewählte Environment; Secret-Felder zeigen je Environment, ob das Secret gesetzt ist, und setzen Werte im lokalen Store. „?“ neben dem Typ (oder F1) öffnet die Hilfe des Connection-Typs mit Feldern, Fehlern, Test und Beispiel. Neue Connections legt „New → Connection“ an: Die Typen stehen nach Zweck gruppiert (Files, Databases, Web and mail, Plugins) mit Suche; rechts zeigt der gewählte Typ Beschreibung, vorbelegte Felder und was „Test connection“ prüft.</p>
@@ -291,6 +291,17 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
               <tr><td><code>timeout</code></td><td>Standard <code>30s</code></td></tr>
             </tbody>
           </table></div>
+          <h3>MySQL und MariaDB (<code>mysql</code>)</h3>
+          <div class="table-scroll"><table class="doc-table">
+            <tbody>
+              <tr><td><code>host</code>, <code>database</code>, <code>user</code> <span class="ref-req">Pflicht</span></td><td>Server, Datenbank und Benutzer; MySQL ab 8.0, MariaDB ab 10.11</td></tr>
+              <tr><td><code>port</code></td><td>Standard 3306</td></tr>
+              <tr><td><code>password</code></td><td>als <code>${secret:NAME}</code></td></tr>
+              <tr><td><code>sslMode</code></td><td><code>verify-full</code> (Standard), <code>verify-ca</code>, <code>require</code> oder <code>disable</code></td></tr>
+              <tr><td><code>timeout</code></td><td>Standard <code>30s</code></td></tr>
+            </tbody>
+          </table></div>
+          <p>Gilt für alle <code>db.*</code>-Bausteine. <code>db.upsert</code> braucht einen eindeutigen Index über die <code>keys</code>. <code>BOOLEAN</code> ist in MySQL eine Zahl (<code>1</code> oder <code>0</code>), und Zeiten gelten als UTC, auch die von <code>NOW()</code>.</p>
           <h3>HTTP-API (<code>http</code>)</h3>
           <div class="table-scroll"><table class="doc-table">
             <tbody>
@@ -310,7 +321,19 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
               <tr><td><code>timeout</code></td><td>Verbinden und Senden einer Mail, Standard <code>1m</code></td></tr>
             </tbody>
           </table></div>
-          <p>SQL bekommt Werte nur als Parameter (<code>@name</code> mit dem Feld <code>params</code>), nie als Text im SQL – das schützt vor SQL-Injection. Beispiel: <a href="bausteine.html#a-db-execute-de"><code>db.execute</code></a>.</p>
+          <h3 id="mail-lesen">Postfach (<code>imap</code>)</h3>
+          <p>Zum Lesen von Mails mit <code>mail.list</code>, <code>mail.read</code>, <code>mail.save-attachments</code>, <code>mail.mark</code>, <code>mail.move</code> und dem <a href="trigger.html#mail">Trigger für neue Mails</a>. Ein Postfach in Microsoft 365 geht auch ohne IMAP über eine <code>m365</code>-Connection mit dem Feld <code>mailbox</code> (siehe oben).</p>
+          <div class="table-scroll"><table class="doc-table">
+            <tbody>
+              <tr><td><code>host</code> <span class="ref-req">Pflicht</span></td><td>Mailserver</td></tr>
+              <tr><td><code>port</code>, <code>tls</code></td><td><code>tls</code> (Standard, Port 993), <code>starttls</code> (Port 143) oder <code>none</code> (nur für einen Server auf diesem Rechner); das Zertifikat wird immer geprüft</td></tr>
+              <tr><td><code>serverName</code>, <code>fingerprint</code></td><td>Name im Zertifikat, wenn er von <code>host</code> abweicht; SHA-256-Fingerabdruck eines eigenen (selbst signierten) Zertifikats, mehrere durch Leerzeichen getrennt</td></tr>
+              <tr><td><code>auth</code></td><td><code>basic</code> (Standard: <code>user</code>, <code>password</code>) oder <code>oauth2</code> (Microsoft Entra, z. B. Office 365: <code>tenant</code>, <code>clientId</code>, <code>clientSecret</code>, dazu <code>user</code> als Adresse des Postfachs; <code>scope</code> und <code>tokenUrl</code> für andere Anbieter)</td></tr>
+              <tr><td><code>timeout</code></td><td>Verbinden und Anmelden, auch der Token-Abruf, Standard <code>15s</code></td></tr>
+            </tbody>
+          </table></div>
+          <p>„Test connection“ meldet sich an und öffnet den Posteingang nur lesend. <code>mail.list</code> und <code>mail.read</code> lassen Mails ungelesen. <strong>Nicht gegen echte Gegenstellen getestet</strong> sind Postfächer in Microsoft 365 (über <code>m365</code>) und die Anmeldung mit OAuth 2.0 über <code>imap</code> – nur gegen nachgebildete Server; Rückmeldungen aus dem Einsatz sind willkommen.</p>
+          <p>SQL bekommt Werte nur als Parameter (<code>@name</code> mit dem Feld <code>params</code>), nie als Text im SQL – das schützt vor SQL-Injection; ein <code>{{ … }}</code> im SQL ist ein Fehler, auch in zusammengesetzten Actions. <code>null</code> in <code>params</code> kommt als <code>NULL</code> an; für einen leeren Text <code>{{ … ?? '' }}</code> schreiben. Beispiel: <a href="bausteine.html#a-db-execute-de"><code>db.execute</code></a>.</p>
         </article>
 
         <!-- ===================== ENGLISH ===================== -->
@@ -322,8 +345,8 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
           <h2 id="project">Project (<code>project.yaml</code>)</h2>
           <p>Runnel finds the project via <code>project.yaml</code> in the file's folder or a parent folder – like Git finds <code>.git</code>.</p>
 <div class="code">
-  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-450"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-450"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
+  <div class="code-head"><span>project.yaml</span><button class="copy-btn" type="button" data-copy-from="code-486"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-486"><code class="lang-yaml"><span class="tok-t">kind</span>: Project
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">name</span>: flows
 <span class="tok-t">description</span>: Accounting data flows
@@ -343,7 +366,7 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
             <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
             <tbody>
               <tr><td><code>name</code>, <code>description</code></td><td>Name and purpose of the project; shown in the editor</td></tr>
-              <tr><td><code>requires</code></td><td>Optional: oldest Runnel version for the project, e.g. <code>"&gt;=1.2"</code>; an older Runnel reports an error and starts no run. <code>runnel init</code> enters its own version. If you use something new in 1.1 (e.g. tests, your own actions, <code>after</code> triggers), enter <code>"&gt;=1.1"</code></td></tr>
+              <tr><td><code>requires</code></td><td>Optional: oldest Runnel version for the project, e.g. <code>"&gt;=1.2"</code>; an older Runnel reports an error and starts no run. <code>runnel init</code> enters its own version. If you use something new in 1.1 (e.g. tests, your own actions, <code>after</code> triggers), enter <code>"&gt;=1.1"</code>, for something new in 1.2 (e.g. <code>mail.*</code>, mail triggers, <code>core.set-state</code>, <code>mysql</code>, <code>system.*</code>, <code>http.input</code>) <code>"&gt;=1.2"</code></td></tr>
               <tr><td><code>defaultEnvironment</code></td><td>Environment used when a run names none, e.g. <code>dev</code></td></tr>
               <tr><td><code>variables</code></td><td>Variables for all environments; values may contain other variables</td></tr>
               <tr><td><code>secretStore</code>, <code>secrets</code></td><td>Where <code>${secret:…}</code> reads from unless an environment sets its own – see <a href="#secrets-en">Secrets</a></td></tr>
@@ -359,8 +382,8 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
           <p>In the editor, <code>project.yaml</code> and environments open as a form with a table of variables, each next to its value from <code>project.yaml</code>.</p>
           <p>An environment overrides variables for one environment. The file is called <code>&lt;name&gt;.environment.yaml</code> and can be anywhere in the project (suggested: <code>environments/</code>); the name is the file name without the extension. It is chosen with <code>--environment</code>, in the editor when starting or in the trigger; otherwise <code>defaultEnvironment</code> applies.</p>
 <div class="code">
-  <div class="code-head"><span>environments/prod.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-451"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-451"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
+  <div class="code-head"><span>environments/prod.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-487"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-487"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Production server
 <span class="tok-t">variables</span>:
@@ -397,8 +420,8 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
           <h2 id="parameters">Parameters</h2>
           <p>Parameters are the inputs of a workflow or pipeline. They have a type and optionally allowed values; defaults and passed values are checked. A value passed at start – with <code>--param</code>, via an HTTP or file trigger, <code>POST /api/v1/runs</code> or from a calling workflow – is data: <code>{{ … }}</code> and <code>${…}</code> in it are not evaluated. In expressions, use it as <code>params.NAME</code>.</p>
 <div class="code">
-  <div class="code-head"><span>Parameters</span><button class="copy-btn" type="button" data-copy-from="code-452"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-452"><code class="lang-yaml"><span class="tok-t">parameters</span>:
+  <div class="code-head"><span>Parameters</span><button class="copy-btn" type="button" data-copy-from="code-488"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-488"><code class="lang-yaml"><span class="tok-t">parameters</span>:
   - <span class="tok-t">name</span>: DAYS
     <span class="tok-t">description</span>: How many days back
     <span class="tok-t">type</span>: int
@@ -434,16 +457,16 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
           </table></div>
           <p>The default source is set by <code>secretStore:</code> in the environment, otherwise in <code>project.yaml</code>. The workflow always writes <code>${secret:ERP_PASSWORD}</code>, and only the environment decides where the value comes from:</p>
 <div class="code">
-  <div class="code-head"><span>environments/dev.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-453"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-453"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
+  <div class="code-head"><span>environments/dev.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-489"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-489"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">secretStore</span>: inline
 <span class="tok-t">secrets</span>:
   <span class="tok-t">ERP_PASSWORD</span>: development123</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>environments/prod.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-454"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-454"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
+  <div class="code-head"><span>environments/prod.environment.yaml</span><button class="copy-btn" type="button" data-copy-from="code-490"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-490"><code class="lang-yaml"><span class="tok-t">kind</span>: Environment
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">secretStore</span>: env          <span class="tok-c"># reads the environment variable ERP_PASSWORD</span></code></pre>
 </div>
@@ -451,8 +474,8 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
           <h3 id="secret-store-en">Local secret store</h3>
           <p>Without <code>secretStore</code>, <code>${secret:NAME}</code> reads from the local store; <code>${secret:local/NAME}</code> names it explicitly. The values never lie in the project but encrypted (AES-256-GCM, bound to project and name) with the user in <code>%LOCALAPPDATA%\runnel\secrets</code>. On Windows, DPAPI protects the key without further setup; on other systems the store needs <code>RUNNEL_MASTER_KEY</code> (32 random bytes in base64, e.g. from <code>openssl rand -base64 32</code>).</p>
 <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-455"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-455"><code class="lang-bash">runnel secret set ERP_PASSWORD D:\flows        <span class="tok-c"># asks for the value without echo</span>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-491"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-491"><code class="lang-bash">runnel secret set ERP_PASSWORD D:\flows        <span class="tok-c"># asks for the value without echo</span>
 runnel secret set SFTP_KEY D:\flows --from-file id_ed25519
 runnel secret list D:\flows                    <span class="tok-c"># names only, never values</span>
 runnel secret missing D:\flows                 <span class="tok-c"># what the project uses but is missing</span>
@@ -466,10 +489,10 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
           </ul>
 
           <h2 id="connections-en">Connections</h2>
-          <p>A connection describes access to a database, an HTTP API or a mail server once for the whole project. The file is called <code>&lt;name&gt;.connection.yaml</code> and can be anywhere in the project (suggested: <code>connections/</code>). Components name it with <code>connection: &lt;name&gt;</code>; <code>validate</code> checks that it exists and the type fits. Differences between environments come from variables.</p>
+          <p>A connection describes access to a database, an HTTP API, a file server, a mail server or a mailbox once for the whole project. The file is called <code>&lt;name&gt;.connection.yaml</code> and can be anywhere in the project (suggested: <code>connections/</code>). Components name it with <code>connection: &lt;name&gt;</code>; <code>validate</code> checks that it exists and the type fits. Differences between environments come from variables.</p>
 <div class="code">
-  <div class="code-head"><span>connections/erp.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-456"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-456"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
+  <div class="code-head"><span>connections/erp.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-492"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-492"><code class="lang-yaml"><span class="tok-t">kind</span>: Connection
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: ERP database, read only
 <span class="tok-t">type</span>: sqlserver
@@ -480,8 +503,8 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
   <span class="tok-t">password</span>: ${secret:ERP_PASSWORD}</code></pre>
 </div>
           <p><strong>Connection per environment:</strong> if a step should use a different connection in test than in production, e.g. FTP in test and a Windows share in production, it names a variable: <code>connection: ${PARTNER}</code>, and each environment sets <code>PARTNER</code> to the name of a connection. <code>runnel validate</code> and the editor check this for every environment – typos, unsuitable types and missing secrets of these connections show up before the run. In the editor the “Connection” field offers such variables and shows below it, per environment, which connection applies.</p>
-          <p><strong>File exchange:</strong> the <code>transfer.*</code> actions work with <code>sftp</code>, <code>ftps</code> and <code>ftp</code>, with <code>m365</code> (SharePoint Online and OneDrive via Microsoft Graph), with <code>s3</code> (Amazon S3 and S3-compatible storage such as MinIO, Cloudflare R2, Backblaze B2 or Wasabi), <code>webdav</code> (e.g. Nextcloud, ownCloud, storage boxes) and <code>smb</code> (Windows shares and NAS via SMB 2 and 3, signed in as a user of its own instead of the account Runnel runs under). With <code>s3</code>, folders are prefixes of the names and <code>transfer.move</code> copies and then deletes; <code>webdav</code> allows <code>http://</code> only to this computer; <code>smb</code> requires signed messages, allows no guest and has no SMB 1.</p>
-          <p><strong>Microsoft 365:</strong> with a connection of type <code>m365</code>, <code>mail.send</code> sends via Microsoft Graph, e.g. when SMTP AUTH is switched off in the tenant (the app needs <code>Mail.Send</code>; the sender is <code>from</code> of the action or of the connection). <code>http.request</code> queries Graph with the same connection; <code>url</code> is then relative, e.g. <code>"{{ connection.site }}/drives"</code>. For mail and queries, <code>tenant</code>, <code>clientId</code> and <code>clientSecret</code> are enough.</p>
+          <p><strong>File exchange:</strong> the <code>transfer.*</code> actions work with <code>sftp</code>, <code>ftps</code> and <code>ftp</code>, with <code>m365</code> (SharePoint Online and OneDrive via Microsoft Graph), with <code>s3</code> (Amazon S3 and S3-compatible storage such as MinIO, Cloudflare R2, Backblaze B2 or Wasabi), <code>webdav</code> (e.g. Nextcloud, ownCloud, storage boxes) and <code>smb</code> (Windows shares and NAS via SMB 2 and 3, signed in as a user of its own instead of the account Runnel runs under). With <code>s3</code>, folders are prefixes of the names and <code>transfer.move</code> copies and then deletes; <code>webdav</code> allows <code>http://</code> only to this computer; <code>smb</code> requires signed messages, allows no guest and has no SMB 1. The type <code>local</code> (“Local folder”, field <code>path</code>) lets all <code>transfer.*</code> actions work with a folder of this computer or a share as if it were a server – together with a connection per environment (below) the same workflow runs against the folder in development and against SFTP or SMB in production. No path leads out of the folder; <code>local</code> does not imitate a server's sign-in, permissions or quirks.</p>
+          <p><strong>Microsoft 365:</strong> with a connection of type <code>m365</code>, <code>mail.send</code> sends via Microsoft Graph, e.g. when SMTP AUTH is switched off in the tenant (the app needs <code>Mail.Send</code>; the sender is <code>from</code> of the action or of the connection). <code>http.request</code>, <code>http.input</code> and <code>http.lookup</code> query Graph with the same connection; <code>url</code> is then relative, e.g. <code>"{{ connection.site }}/drives"</code>. With the field <code>mailbox</code> (a shared mailbox too), <code>mail.list</code>, <code>mail.read</code>, <code>mail.save-attachments</code>, <code>mail.mark</code>, <code>mail.move</code> and the mail trigger read without IMAP; the app needs <code>Mail.Read</code>, and <code>Mail.ReadWrite</code> to mark and move. Runnel does not download links to files in the cloud; the log names them. For mail and queries, <code>tenant</code>, <code>clientId</code> and <code>clientSecret</code> are enough.</p>
           <p>All fields of every type are listed in the reference under <a href="bausteine.html#connections-en">Connection types</a>.</p>
           <p><strong>More types</strong> come with <a href="plugins.html">plugins</a>, e.g. <code>ldap</code> for Active Directory; they are checked and edited in the editor like the built-in ones.</p>
           <p><strong>In the editor</strong> connections open as a form with the fields of their type (switchable to YAML). “Test connection” checks a connection for the selected environment; secret fields show per environment whether the secret is set and set values in the local store. “?” next to the type (or F1) opens the help of the connection type with fields, errors, test and example. “New → Connection” creates new ones: the types are grouped by purpose (Files, Databases, Web and mail, Plugins) with a search; on the right the chosen type shows its description, the prefilled fields and what “Test connection” checks.</p>
@@ -513,6 +536,17 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
               <tr><td><code>timeout</code></td><td>Default <code>30s</code></td></tr>
             </tbody>
           </table></div>
+          <h3>MySQL and MariaDB (<code>mysql</code>)</h3>
+          <div class="table-scroll"><table class="doc-table">
+            <tbody>
+              <tr><td><code>host</code>, <code>database</code>, <code>user</code> <span class="ref-req">required</span></td><td>Server, database and user; MySQL 8.0 or later, MariaDB 10.11 or later</td></tr>
+              <tr><td><code>port</code></td><td>Default 3306</td></tr>
+              <tr><td><code>password</code></td><td>As <code>${secret:NAME}</code></td></tr>
+              <tr><td><code>sslMode</code></td><td><code>verify-full</code> (default), <code>verify-ca</code>, <code>require</code> or <code>disable</code></td></tr>
+              <tr><td><code>timeout</code></td><td>Default <code>30s</code></td></tr>
+            </tbody>
+          </table></div>
+          <p>Works with all <code>db.*</code> components. <code>db.upsert</code> needs a unique index over the <code>keys</code>. In MySQL <code>BOOLEAN</code> is a number (<code>1</code> or <code>0</code>), and times count as UTC, including those of <code>NOW()</code>.</p>
           <h3>HTTP API (<code>http</code>)</h3>
           <div class="table-scroll"><table class="doc-table">
             <tbody>
@@ -532,7 +566,19 @@ runnel secret delete ERP_PASSWORD D:\flows</code></pre>
               <tr><td><code>timeout</code></td><td>Connecting and sending one mail, default <code>1m</code></td></tr>
             </tbody>
           </table></div>
-          <p>SQL receives values only as parameters (<code>@name</code> with the <code>params</code> field), never as text in the SQL – this protects against SQL injection. Example: <a href="bausteine.html#a-db-execute-en"><code>db.execute</code></a>.</p>
+          <h3 id="mail-read">Mailbox (<code>imap</code>)</h3>
+          <p>For reading mails with <code>mail.list</code>, <code>mail.read</code>, <code>mail.save-attachments</code>, <code>mail.mark</code>, <code>mail.move</code> and the <a href="trigger.html#mail-en">trigger for new mails</a>. A mailbox in Microsoft 365 also works without IMAP through an <code>m365</code> connection with the field <code>mailbox</code> (see above).</p>
+          <div class="table-scroll"><table class="doc-table">
+            <tbody>
+              <tr><td><code>host</code> <span class="ref-req">required</span></td><td>Mail server</td></tr>
+              <tr><td><code>port</code>, <code>tls</code></td><td><code>tls</code> (default, port 993), <code>starttls</code> (port 143) or <code>none</code> (only for a server on this computer); the certificate is always checked</td></tr>
+              <tr><td><code>serverName</code>, <code>fingerprint</code></td><td>Name in the certificate if it differs from <code>host</code>; SHA-256 fingerprint of a server's own (self-signed) certificate, several separated by spaces</td></tr>
+              <tr><td><code>auth</code></td><td><code>basic</code> (default: <code>user</code>, <code>password</code>) or <code>oauth2</code> (Microsoft Entra, e.g. Office 365: <code>tenant</code>, <code>clientId</code>, <code>clientSecret</code>, plus <code>user</code> as the mailbox address; <code>scope</code> and <code>tokenUrl</code> for other providers)</td></tr>
+              <tr><td><code>timeout</code></td><td>Connecting and signing in, including the token request, default <code>15s</code></td></tr>
+            </tbody>
+          </table></div>
+          <p>“Test connection” signs in and opens the inbox read-only. <code>mail.list</code> and <code>mail.read</code> leave mails unread. <strong>Not tested against real servers</strong> are mailboxes in Microsoft 365 (via <code>m365</code>) and the OAuth 2.0 sign-in via <code>imap</code> – only against emulated servers; feedback from real use is welcome.</p>
+          <p>SQL receives values only as parameters (<code>@name</code> with the <code>params</code> field), never as text in the SQL – this protects against SQL injection; a <code>{{ … }}</code> in the SQL is an error, also in composite actions. <code>null</code> in <code>params</code> arrives as <code>NULL</code>; for an empty text write <code>{{ … ?? '' }}</code>. Example: <a href="bausteine.html#a-db-execute-en"><code>db.execute</code></a>.</p>
         </article>
       </div>
     </div>

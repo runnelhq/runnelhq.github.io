@@ -8,6 +8,7 @@ var namespaces = []func(*action.Registry){
 	http.Register,
 	mail.Register,
 	shell.Register,
+	system.Register,
 	transfer.Register,
 }
 
