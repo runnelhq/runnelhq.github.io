@@ -1,0 +1,32 @@
+# Saves the PDF files of new invoice mails and moves each mail to INBOX/Done once its
+# files are saved. A mail that fails stays in the inbox for the next run.
+kind: Workflow
+apiVersion: runnel/v1
+actions:
+  - id: start
+    type: core.start
+  - id: new
+    type: mail.list
+    with:
+      connection: invoices
+      attachments: "*.pdf"
+  - id: save
+    type: mail.save-attachments
+    forEach: "{{ results.new.output }}"
+    continueOnEntryError: true
+    with:
+      connection: invoices
+      message: "{{ row.id }}"
+      pattern: "*.pdf"
+      target: ${ARCHIVE}/invoices
+      ifExists: rename
+  - id: done
+    type: mail.move
+    with:
+      connection: invoices
+      messages: "{{ map(filter(results.save.output.items, .success), .row.id) }}"
+      target: INBOX/Done
+links:
+  - { from: start, to: new }
+  - { from: new, to: save }
+  - { from: save, to: done, when: always }

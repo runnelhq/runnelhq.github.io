@@ -6,7 +6,9 @@ web/
     Root.tsx            # Startseite ohne Projekt oder der Editor
     App.tsx             # Gerüst: Kopfzeile, Explorer und Palette bzw. Reference, Tabs, Datei, Statusleiste
     app/                # Teile des Gerüsts: Projekt laden, Tabs, gemerkte Tabs, Tastenkürzel, Start ohne Datei
-    api.ts              # API-Zugriff, Verbindung (Server-Sent Events)
+    request.ts          # Anfragen an die API: send, request, APIError
+    load.ts             # Daten laden (useLoad) und neu laden (reload, Quellen)
+    api.ts              # Projekt, Version, Verbindung (Server-Sent Events)
     runs.ts             # Liste der Läufe: GET /runs mit Filtern und Seiten, Details
     files.ts            # Projektbaum, Dateien laden und speichern, Kodierung erkennen und erhalten
     workflow.ts         # /validate, Workflow- und Pipeline-Modell (graphOf), Link-Arten, Zuordnung der Meldungen
@@ -29,6 +31,8 @@ web/
       reference/        # Gruppen der Felder in „Fields“ der Reference
       help/             # Bausteine der Hilfe; HelpPanel.tsx setzt die Seiten zusammen
       properties/       # Teile des Eigenschaften-Panels; PropertiesPanel.tsx setzt sie zusammen
+      ui/               # Bedienelemente: Button, IconButton, TextField, Select, Views, Tab, Fold, Tabellen, Empty
   e2e/                  # Playwright-Tests
+  lint/                 # eigene Regeln für Oxlint (runnel.js)
 internal/webui/         # go:embed des Builds (dist/ ist nicht im Repository, nur .gitkeep)
 design/fonts/           # Inter, JetBrains Mono (woff2, OFL) – lokal, kein Schrift-CDN

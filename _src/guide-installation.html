@@ -96,6 +96,16 @@ C:\Tools\Runnel\runnel.exe version</code></pre>
             <li><strong>Anderer Ordner:</strong> Liegt die neue Version woanders, den Dienst mit ihr erneut einrichten: <code>service install</code> mit denselben Optionen, aufgerufen mit der neuen <code>runnel.exe</code>, passt den vorhandenen Dienst an.</li>
           </ul>
 
+          <h2 id="umstieg-1-2">Umstieg von 1.1 auf 1.2</h2>
+          <p>Projekte aus 1.1 laufen mit 1.2 ohne Änderung weiter, außer in diesen Fällen:</p>
+          <ul>
+            <li><strong><code>null</code> in <code>params</code> der <code>db.*</code>-Bausteine</strong> kommt als <code>NULL</code> in der Datenbank an statt als leerer Text. Eine Abfrage wie <code>ort = @ort</code> findet mit einem fehlenden Wert keine Zeile mehr; wer den leeren Text braucht, schreibt <code>{{ … ?? '' }}</code>.</li>
+            <li><strong><code>{{ … }}</code> in SQL, im <code>program</code> von <code>shell.run</code> oder in PowerShell-Skripten zusammengesetzter Actions</strong> ist ein Fehler, wie schon in Workflows; 1.1 übergab es dort wörtlich. Werte gehören in <code>params</code> bzw. <code>args</code>. <code>runnel validate</code> zeigt die Stellen.</li>
+            <li><strong>Der Namensraum <code>system</code></strong> gehört Runnel (<code>system.disk</code>, <code>system.cpu</code> …). Ein eigenes Plugin mit diesem Namensraum braucht einen anderen.</li>
+          </ul>
+          <p><strong>Sicherheit – bitte aktualisieren:</strong> In 1.1 wurde ein beim Start übergebener Wert, der mit <code>${NAME}</code> in <code>params</code> von <code>core.pipeline-executor</code> oder <code>core.workflow-executor</code> steht, als Ausdruck ausgewertet, wenn er <code>{{ … }}</code> enthielt. Über einen HTTP-Trigger konnte ein Aufrufer so Variablen und Umgebungsvariablen in den Lauf holen. In 1.2 bleiben solche Werte Text; innerhalb von <code>{{ … }}</code> sind dort nur Zahlen und <code>true</code>/<code>false</code> möglich, für andere Werte <code>params.NAME</code>.</p>
+          <p>Wer Neues aus 1.2 nutzt (z. B. <code>mail.*</code>, den Mail-Trigger, <code>core.set-state</code>, <code>mysql</code>, <code>local</code>, <code>system.*</code>, <code>http.input</code>, <code>matchRegex</code>, Notizen), trägt in <code>project.yaml</code> <code>requires: "&gt;=1.2"</code> ein. Alle Änderungen stehen im <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a> unter <code>v1.2.0</code>.</p>
+
           <h2 id="umstieg-1-1">Umstieg von 1.0 auf 1.1</h2>
           <p>Projekte aus 1.0 laufen mit 1.1 ohne Änderung weiter. In drei Fällen verhält sich 1.1 durch eine Korrektur anders:</p>
           <ul>
@@ -204,6 +214,16 @@ C:\Tools\Runnel\runnel.exe version</code></pre>
             <li><strong>Going back:</strong> stop the service, rename <code>runnel-old.exe</code> back to <code>runnel.exe</code>, start the service.</li>
             <li><strong>Other folder:</strong> if the new version lives elsewhere, set up the service again with it: <code>service install</code> with the same options, run with the new <code>runnel.exe</code>, adapts the existing service.</li>
           </ul>
+
+          <h2 id="upgrade-1-2">Upgrading from 1.1 to 1.2</h2>
+          <p>Projects from 1.1 keep running with 1.2 without changes, except in these cases:</p>
+          <ul>
+            <li><strong><code>null</code> in <code>params</code> of the <code>db.*</code> components</strong> arrives in the database as <code>NULL</code> instead of an empty text. A query such as <code>city = @city</code> no longer finds a row when the value is missing; if you need the empty text, write <code>{{ … ?? '' }}</code>.</li>
+            <li><strong><code>{{ … }}</code> in SQL, in the <code>program</code> of <code>shell.run</code> or in PowerShell scripts of composite actions</strong> is an error, as it already was in workflows; 1.1 passed it on literally there. Values belong in <code>params</code> or <code>args</code>. <code>runnel validate</code> shows the places.</li>
+            <li><strong>The namespace <code>system</code></strong> belongs to Runnel (<code>system.disk</code>, <code>system.cpu</code> …). A plugin of your own with this namespace needs another one.</li>
+          </ul>
+          <p><strong>Security – please update:</strong> in 1.1, a value passed at start that stands with <code>${NAME}</code> in <code>params</code> of <code>core.pipeline-executor</code> or <code>core.workflow-executor</code> was evaluated as an expression if it contained <code>{{ … }}</code>. Through an HTTP trigger a caller could thus pull variables and environment variables into the run. In 1.2 such values stay text; inside <code>{{ … }}</code> only numbers and <code>true</code>/<code>false</code> are possible there, for other values use <code>params.NAME</code>.</p>
+          <p>If you use something new in 1.2 (e.g. <code>mail.*</code>, the mail trigger, <code>core.set-state</code>, <code>mysql</code>, <code>local</code>, <code>system.*</code>, <code>http.input</code>, <code>matchRegex</code>, notes), enter <code>requires: "&gt;=1.2"</code> in <code>project.yaml</code>. All changes are in the <a href="https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md">CHANGELOG</a> (German) under <code>v1.2.0</code>.</p>
 
           <h2 id="upgrade-1-1">Upgrading from 1.0 to 1.1</h2>
           <p>Projects from 1.0 keep running with 1.1 without changes. In three cases 1.1 behaves differently because of a fix:</p>

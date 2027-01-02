@@ -1,0 +1,37 @@
+# Loads only the orders changed since the last successful run. The new point in time
+# counts once the whole run has succeeded; if it fails, the next run loads the same again.
+kind: Workflow
+apiVersion: runnel/v1
+actions:
+  - id: start
+    type: core.start
+  - id: since
+    type: core.get-state
+    with:
+      key: orders.changed
+      type: datetime
+      default: "2026-01-01T00:00:00Z"
+  - id: now
+    type: core.set
+    with:
+      values:
+        - name: until
+          type: datetime
+          value: "{{ now() }}"
+  - id: load
+    type: core.run-pipeline
+    with:
+      pipeline: load-orders
+      params:
+        SINCE: "{{ results.since.output.value }}"
+        UNTIL: "{{ results.now.output.until }}"
+  - id: remember
+    type: core.set-state
+    with:
+      key: orders.changed
+      value: "{{ results.now.output.until }}"
+links:
+  - { from: start, to: since }
+  - { from: since, to: now }
+  - { from: now, to: load }
+  - { from: load, to: remember }

@@ -102,8 +102,8 @@
           <h2 id="what-it-creates">What it creates</h2>
           <ul><li><code>sharepoint-list/sharepoint-list.connection.yaml</code> – an <code>m365</code> connection to the SharePoint site with the list. <code>http.request</code> takes addresses relative to Microsoft Graph, and <code>{{ connection.site }}</code> is the site as Graph names it.</li><li><code>sharepoint-list/sharepoint-list.workflow.yaml</code> – reads the items of the list in the parameter <code>LIST</code> page by page (<code>@odata.nextLink</code>) with the columns in <code>$expand</code>, and gives the columns of each item to the pipeline. The output <code>ROWS</code> counts the items.</li><li><code>sharepoint-list/sharepoint-list.pipeline.yaml</code> – keeps and renames the columns, reads <code>Modified</code> as a time and writes <code>out/sharepoint-list.xlsx</code> with a bold header.</li><li><code>sharepoint-list/sharepoint-list.test.yaml</code> – gives the pipeline two items as Graph returns them and compares the rows that reach <code>write</code>.</li></ul>
           <div class="code">
-  <div class="code-head"><span>sharepoint-list/sharepoint-list.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-357"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-357"><code class="lang-yaml"><span class="tok-c"># Microsoft Graph for the SharePoint site with the list. Needs an application registered</span>
+  <div class="code-head"><span>sharepoint-list/sharepoint-list.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-391"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-391"><code class="lang-yaml"><span class="tok-c"># Microsoft Graph for the SharePoint site with the list. Needs an application registered</span>
 <span class="tok-c"># in Microsoft Entra with the application permission Sites.Selected (read access granted</span>
 <span class="tok-c"># to this site, recommended) or Sites.Read.All, and its client secret M365_CLIENT_SECRET.</span>
 <span class="tok-t">kind</span>: Connection
@@ -117,8 +117,8 @@
   <span class="tok-t">site</span>: ${M365_SITE}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint-list/sharepoint-list.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-358"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-358"><code class="lang-yaml"><span class="tok-c"># Reads all items of the SharePoint list LIST with Microsoft Graph, page by page (the</span>
+  <div class="code-head"><span>sharepoint-list/sharepoint-list.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-392"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-392"><code class="lang-yaml"><span class="tok-c"># Reads all items of the SharePoint list LIST with Microsoft Graph, page by page (the</span>
 <span class="tok-c"># next page is in @odata.nextLink), and gives their columns to the pipeline, which</span>
 <span class="tok-c"># writes out/sharepoint-list.xlsx.</span>
 <span class="tok-c">#   runnel run sharepoint-list/sharepoint-list.workflow.yaml</span>
@@ -169,8 +169,8 @@
   - { <span class="tok-t">from</span>: workbook, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint-list/sharepoint-list.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-359"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-359"><code class="lang-yaml"><span class="tok-c"># Receives the columns of the list items from the workflow (records), keeps and renames</span>
+  <div class="code-head"><span>sharepoint-list/sharepoint-list.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-393"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-393"><code class="lang-yaml"><span class="tok-c"># Receives the columns of the list items from the workflow (records), keeps and renames</span>
 <span class="tok-c"># them for the sheet, reads the time of the last change and writes out/sharepoint-list.xlsx.</span>
 <span class="tok-c"># Columns are named as in Microsoft Graph (internal names, e.g. Title for the last name</span>
 <span class="tok-c"># in a contact list). The sheet is replaced on every run.</span>
@@ -210,8 +210,8 @@
   - { <span class="tok-t">from</span>: types, <span class="tok-t">to</span>: write }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint-list/sharepoint-list.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-360"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-360"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline sharepoint-list without Microsoft Graph and without a workbook: "items"</span>
+  <div class="code-head"><span>sharepoint-list/sharepoint-list.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-394"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-394"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline sharepoint-list without Microsoft Graph and without a workbook: "items"</span>
 <span class="tok-c"># gives the columns of two list items as Graph returns them, and the rows that reach</span>
 <span class="tok-c"># "write" are compared with those expected; out/sharepoint-list.xlsx is not written.</span>
 <span class="tok-c">#   runnel test sharepoint-list/</span>
@@ -236,18 +236,18 @@
           <h2 id="try-it">Try it</h2>
           <p>The test needs no access to Microsoft 365. Open <code>sharepoint-list/sharepoint-list.test.yaml</code> in the editor and press <strong>Run test</strong> (F5), or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-361"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-361"><code class="lang-bash">runnel test sharepoint-list/</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-395"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-395"><code class="lang-bash">runnel test sharepoint-list/</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-362"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-362"><code class="lang-text">PASSED sharepoint-list/sharepoint-list.test.yaml (pipeline sharepoint-list)
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-396"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-396"><code class="lang-text">PASSED sharepoint-list/sharepoint-list.test.yaml (pipeline sharepoint-list)
 1 test: 1 passed, 0 failed, 0 with errors</code></pre>
 </div>
           <p>With the setup done, run the workflow in the editor with the name of your list in <code>LIST</code>, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-363"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-363"><code class="lang-bash">runnel run --param LIST=Contacts sharepoint-list/sharepoint-list.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-397"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-397"><code class="lang-bash">runnel run --param LIST=Contacts sharepoint-list/sharepoint-list.workflow.yaml</code></pre>
 </div>
           <p>The log shows <code>&lt;n&gt; items of the list Contacts written to out/sharepoint-list.xlsx</code>. A list or a site that does not exist, or a missing permission, fails the step <code>items</code> with the answer of Graph.</p>
           <h2 id="adapt-it">Adapt it</h2>
@@ -265,8 +265,8 @@
           <h2 id="what-it-creates-en">What it creates</h2>
           <ul><li><code>sharepoint-list/sharepoint-list.connection.yaml</code> – an <code>m365</code> connection to the SharePoint site with the list. <code>http.request</code> takes addresses relative to Microsoft Graph, and <code>{{ connection.site }}</code> is the site as Graph names it.</li><li><code>sharepoint-list/sharepoint-list.workflow.yaml</code> – reads the items of the list in the parameter <code>LIST</code> page by page (<code>@odata.nextLink</code>) with the columns in <code>$expand</code>, and gives the columns of each item to the pipeline. The output <code>ROWS</code> counts the items.</li><li><code>sharepoint-list/sharepoint-list.pipeline.yaml</code> – keeps and renames the columns, reads <code>Modified</code> as a time and writes <code>out/sharepoint-list.xlsx</code> with a bold header.</li><li><code>sharepoint-list/sharepoint-list.test.yaml</code> – gives the pipeline two items as Graph returns them and compares the rows that reach <code>write</code>.</li></ul>
           <div class="code">
-  <div class="code-head"><span>sharepoint-list/sharepoint-list.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-364"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-364"><code class="lang-yaml"><span class="tok-c"># Microsoft Graph for the SharePoint site with the list. Needs an application registered</span>
+  <div class="code-head"><span>sharepoint-list/sharepoint-list.connection.yaml</span><button class="copy-btn" type="button" data-copy-from="code-398"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-398"><code class="lang-yaml"><span class="tok-c"># Microsoft Graph for the SharePoint site with the list. Needs an application registered</span>
 <span class="tok-c"># in Microsoft Entra with the application permission Sites.Selected (read access granted</span>
 <span class="tok-c"># to this site, recommended) or Sites.Read.All, and its client secret M365_CLIENT_SECRET.</span>
 <span class="tok-t">kind</span>: Connection
@@ -280,8 +280,8 @@
   <span class="tok-t">site</span>: ${M365_SITE}</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint-list/sharepoint-list.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-365"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-365"><code class="lang-yaml"><span class="tok-c"># Reads all items of the SharePoint list LIST with Microsoft Graph, page by page (the</span>
+  <div class="code-head"><span>sharepoint-list/sharepoint-list.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-399"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-399"><code class="lang-yaml"><span class="tok-c"># Reads all items of the SharePoint list LIST with Microsoft Graph, page by page (the</span>
 <span class="tok-c"># next page is in @odata.nextLink), and gives their columns to the pipeline, which</span>
 <span class="tok-c"># writes out/sharepoint-list.xlsx.</span>
 <span class="tok-c">#   runnel run sharepoint-list/sharepoint-list.workflow.yaml</span>
@@ -332,8 +332,8 @@
   - { <span class="tok-t">from</span>: workbook, <span class="tok-t">to</span>: report }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint-list/sharepoint-list.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-366"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-366"><code class="lang-yaml"><span class="tok-c"># Receives the columns of the list items from the workflow (records), keeps and renames</span>
+  <div class="code-head"><span>sharepoint-list/sharepoint-list.pipeline.yaml</span><button class="copy-btn" type="button" data-copy-from="code-400"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-400"><code class="lang-yaml"><span class="tok-c"># Receives the columns of the list items from the workflow (records), keeps and renames</span>
 <span class="tok-c"># them for the sheet, reads the time of the last change and writes out/sharepoint-list.xlsx.</span>
 <span class="tok-c"># Columns are named as in Microsoft Graph (internal names, e.g. Title for the last name</span>
 <span class="tok-c"># in a contact list). The sheet is replaced on every run.</span>
@@ -373,8 +373,8 @@
   - { <span class="tok-t">from</span>: types, <span class="tok-t">to</span>: write }</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span>sharepoint-list/sharepoint-list.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-367"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-367"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline sharepoint-list without Microsoft Graph and without a workbook: "items"</span>
+  <div class="code-head"><span>sharepoint-list/sharepoint-list.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-401"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-401"><code class="lang-yaml"><span class="tok-c"># Test of the pipeline sharepoint-list without Microsoft Graph and without a workbook: "items"</span>
 <span class="tok-c"># gives the columns of two list items as Graph returns them, and the rows that reach</span>
 <span class="tok-c"># "write" are compared with those expected; out/sharepoint-list.xlsx is not written.</span>
 <span class="tok-c">#   runnel test sharepoint-list/</span>
@@ -399,18 +399,18 @@
           <h2 id="try-it-en">Try it</h2>
           <p>The test needs no access to Microsoft 365. Open <code>sharepoint-list/sharepoint-list.test.yaml</code> in the editor and press <strong>Run test</strong> (F5), or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-368"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-368"><code class="lang-bash">runnel test sharepoint-list/</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-402"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-402"><code class="lang-bash">runnel test sharepoint-list/</code></pre>
 </div>
           <div class="code">
-  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-369"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-369"><code class="lang-text">PASSED sharepoint-list/sharepoint-list.test.yaml (pipeline sharepoint-list)
+  <div class="code-head"><span></span><button class="copy-btn" type="button" data-copy-from="code-403"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-403"><code class="lang-text">PASSED sharepoint-list/sharepoint-list.test.yaml (pipeline sharepoint-list)
 1 test: 1 passed, 0 failed, 0 with errors</code></pre>
 </div>
           <p>With the setup done, run the workflow in the editor with the name of your list in <code>LIST</code>, or in the project folder:</p>
           <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-370"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-370"><code class="lang-bash">runnel run --param LIST=Contacts sharepoint-list/sharepoint-list.workflow.yaml</code></pre>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-404"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-404"><code class="lang-bash">runnel run --param LIST=Contacts sharepoint-list/sharepoint-list.workflow.yaml</code></pre>
 </div>
           <p>The log shows <code>&lt;n&gt; items of the list Contacts written to out/sharepoint-list.xlsx</code>. A list or a site that does not exist, or a missing permission, fails the step <code>items</code> with the answer of Graph.</p>
           <h2 id="adapt-it-en">Adapt it</h2>

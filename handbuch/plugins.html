@@ -101,7 +101,7 @@
           <ul>
             <li><strong>Im Projekt:</strong> Jedes Plugin ist ein Ordner <code>&lt;name&gt;/</code> mit einer Datei <code>&lt;name&gt;.plugin.yaml</code> und seinem Programm; wo der Ordner liegt, ist frei (Vorschlag: <code>plugins/</code>). Dateien im Ordner eines Plugins zählen nicht als Bausteine des Projekts. Plugins gelten nur für dieses Projekt; ein Projektordner enthält so alles, was er zum Laufen braucht.</li>
             <li><strong>Eigener Prozess:</strong> Runnel startet das Plugin bei Bedarf als Kindprozess und spricht über stdin/stdout mit ihm – ohne offenen Port. Je Lauf gibt es einen Prozess je Plugin; er endet mit dem Lauf. Stürzt ein Plugin ab, scheitert der Lauf, nicht der Server.</li>
-            <li><strong>Eigener Namensraum:</strong> Die Typen eines Plugins beginnen mit seinem Namensraum, z. B. <code>ldap.search</code>. Eingebaute Namensräume wie <code>core</code> oder <code>http</code> kann ein Plugin nicht belegen; <code>project</code> ist für die Bausteine eines Projekts reserviert, ein Plugin damit wird beim Laden abgelehnt.</li>
+            <li><strong>Eigener Namensraum:</strong> Die Typen eines Plugins beginnen mit seinem Namensraum, z. B. <code>ldap.search</code>. Eingebaute Namensräume wie <code>core</code>, <code>http</code> oder <code>system</code> (seit 1.2) kann ein Plugin nicht belegen; <code>project</code> ist für die Bausteine eines Projekts reserviert, ein Plugin damit wird beim Laden abgelehnt.</li>
             <li><strong>Erst nach Freigabe:</strong> Ein Plugin ist Code mit den Rechten von Runnel. Runnel startet es erst, wenn es auf diesem Rechner für dieses Projekt freigegeben ist – ein geklontes Projekt führt beim Öffnen oder Prüfen also keinen fremden Code aus.</li>
           </ul>
 
@@ -126,15 +126,15 @@
             <li><strong>Prüfen:</strong> <code>runnel plugins</code> zeigt das Plugin als <code>trusted</code> mit seinen Typen; <code>runnel validate</code> prüft die Dateien, die sie nutzen.</li>
           </ol>
 <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-435"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-435"><code class="lang-bash">Get-FileHash .\runnel-plugin-iban_&lt;version&gt;_windows_amd64.zip -Algorithm SHA256
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-471"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-471"><code class="lang-bash">Get-FileHash .\runnel-plugin-iban_&lt;version&gt;_windows_amd64.zip -Algorithm SHA256
 Expand-Archive .\runnel-plugin-iban_&lt;version&gt;_windows_amd64.zip -DestinationPath D:\flows\plugins
 runnel plugins trust D:\flows --plugin iban
 runnel plugins D:\flows</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>D:\flows\plugins</span><button class="copy-btn" type="button" data-copy-from="code-436"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-436"><code class="lang-text">plugins\
+  <div class="code-head"><span>D:\flows\plugins</span><button class="copy-btn" type="button" data-copy-from="code-472"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-472"><code class="lang-text">plugins\
   iban\
     iban.plugin.yaml      # Version, Namensraum, Programm je Betriebssystem
     README.md             # Anleitung, im Editor lesbar
@@ -145,8 +145,8 @@ runnel plugins D:\flows</code></pre>
 
           <h2 id="freigabe">Freigeben</h2>
 <div class="code">
-  <div class="code-head"><span>runnel plugins trust D:\flows --plugin iban</span><button class="copy-btn" type="button" data-copy-from="code-437"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-437"><code class="lang-text">Plugin iban 1.0.0 (namespace iban)
+  <div class="code-head"><span>runnel plugins trust D:\flows --plugin iban</span><button class="copy-btn" type="button" data-copy-from="code-473"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-473"><code class="lang-text">Plugin iban 1.0.0 (namespace iban)
   folder:  D:\flows\plugins\iban
   program: bin/iban.exe
   hash:    sha256:9e18427e5e7af639ea431e7d855f126ad277fa383646e3769359eaeca6705154
@@ -164,8 +164,8 @@ Plugin iban is trusted.</code></pre>
           <h2 id="nutzen">Nutzen</h2>
           <p>Die Typen eines freigegebenen Plugins stehen in Workflows, Pipelines und Connections bereit wie eingebaute; Runnel prüft die Felder gegen das Schema des Plugins und löst Variablen, Ausdrücke und Connections vorher auf.</p>
 <div class="code">
-  <div class="code-head"><span>Action, Transform und Connection eines Plugins</span><button class="copy-btn" type="button" data-copy-from="code-438"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-438"><code class="lang-yaml"><span class="tok-c"># Workflow: Ergebnis unter results.check.output</span>
+  <div class="code-head"><span>Action, Transform und Connection eines Plugins</span><button class="copy-btn" type="button" data-copy-from="code-474"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-474"><code class="lang-yaml"><span class="tok-c"># Workflow: Ergebnis unter results.check.output</span>
 - <span class="tok-t">id</span>: check
   <span class="tok-t">type</span>: iban.validate
   <span class="tok-t">with</span>:
@@ -232,7 +232,7 @@ Plugin iban is trusted.</code></pre>
           <ul>
             <li><strong>In the project:</strong> each plugin is a folder <code>&lt;name&gt;/</code> with a file <code>&lt;name&gt;.plugin.yaml</code> and its program; the folder can be anywhere (suggested: <code>plugins/</code>). Files in a plugin's folder do not count as components of the project. Plugins apply to this project only; that way a project folder contains everything it needs to run.</li>
             <li><strong>A process of its own:</strong> Runnel starts the plugin when needed as a child process and talks to it over stdin/stdout – no open port. There is one process per plugin and run; it ends with the run. If a plugin crashes, the run fails, not the server.</li>
-            <li><strong>Its own namespace:</strong> a plugin's types start with its namespace, e.g. <code>ldap.search</code>. A plugin cannot take built-in namespaces such as <code>core</code> or <code>http</code>; <code>project</code> is reserved for the components of a project, a plugin using it is rejected when loading.</li>
+            <li><strong>Its own namespace:</strong> a plugin's types start with its namespace, e.g. <code>ldap.search</code>. A plugin cannot take built-in namespaces such as <code>core</code>, <code>http</code> or <code>system</code> (since 1.2); <code>project</code> is reserved for the components of a project, a plugin using it is rejected when loading.</li>
             <li><strong>Only once trusted:</strong> a plugin is code with Runnel's rights. Runnel starts it only once it is trusted on this computer for this project – so a cloned project runs no foreign code when it is opened or validated.</li>
           </ul>
 
@@ -257,15 +257,15 @@ Plugin iban is trusted.</code></pre>
             <li><strong>Check:</strong> <code>runnel plugins</code> shows the plugin as <code>trusted</code> with its types; <code>runnel validate</code> checks the files that use them.</li>
           </ol>
 <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-439"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-439"><code class="lang-bash">Get-FileHash .\runnel-plugin-iban_&lt;version&gt;_windows_amd64.zip -Algorithm SHA256
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-475"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-475"><code class="lang-bash">Get-FileHash .\runnel-plugin-iban_&lt;version&gt;_windows_amd64.zip -Algorithm SHA256
 Expand-Archive .\runnel-plugin-iban_&lt;version&gt;_windows_amd64.zip -DestinationPath D:\flows\plugins
 runnel plugins trust D:\flows --plugin iban
 runnel plugins D:\flows</code></pre>
 </div>
 <div class="code">
-  <div class="code-head"><span>D:\flows\plugins</span><button class="copy-btn" type="button" data-copy-from="code-440"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-440"><code class="lang-text">plugins\
+  <div class="code-head"><span>D:\flows\plugins</span><button class="copy-btn" type="button" data-copy-from="code-476"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-476"><code class="lang-text">plugins\
   iban\
     iban.plugin.yaml      # version, namespace, program per operating system
     README.md             # guide, readable in the editor
@@ -276,8 +276,8 @@ runnel plugins D:\flows</code></pre>
 
           <h2 id="trust">Trusting</h2>
 <div class="code">
-  <div class="code-head"><span>runnel plugins trust D:\flows --plugin iban</span><button class="copy-btn" type="button" data-copy-from="code-441"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-441"><code class="lang-text">Plugin iban 1.0.0 (namespace iban)
+  <div class="code-head"><span>runnel plugins trust D:\flows --plugin iban</span><button class="copy-btn" type="button" data-copy-from="code-477"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-477"><code class="lang-text">Plugin iban 1.0.0 (namespace iban)
   folder:  D:\flows\plugins\iban
   program: bin/iban.exe
   hash:    sha256:9e18427e5e7af639ea431e7d855f126ad277fa383646e3769359eaeca6705154
@@ -295,8 +295,8 @@ Plugin iban is trusted.</code></pre>
           <h2 id="use">Using</h2>
           <p>The types of a trusted plugin are available in workflows, pipelines and connections like built-in ones; Runnel checks the fields against the plugin's schema and resolves variables, expressions and connections beforehand.</p>
 <div class="code">
-  <div class="code-head"><span>Action, transform and connection of a plugin</span><button class="copy-btn" type="button" data-copy-from="code-442"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-442"><code class="lang-yaml"><span class="tok-c"># Workflow: result under results.check.output</span>
+  <div class="code-head"><span>Action, transform and connection of a plugin</span><button class="copy-btn" type="button" data-copy-from="code-478"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-478"><code class="lang-yaml"><span class="tok-c"># Workflow: result under results.check.output</span>
 - <span class="tok-t">id</span>: check
   <span class="tok-t">type</span>: iban.validate
   <span class="tok-t">with</span>:

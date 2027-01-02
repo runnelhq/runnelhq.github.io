@@ -100,8 +100,8 @@
           <h2 id="pipelines">Pipelines testen</h2>
           <p>Unter <code>inputs</code> stehen Testdaten je Transform-ID, unter <code>expect</code> die Datensätze, die ein Transform weitergeben soll:</p>
           <div class="code">
-  <div class="code-head"><span>tests/large-orders.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-457"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-457"><code class="lang-yaml"><span class="tok-t">kind</span>: Test
+  <div class="code-head"><span>tests/large-orders.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-493"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-493"><code class="lang-yaml"><span class="tok-t">kind</span>: Test
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Keeps orders from 100 and adds the gross amount
 <span class="tok-t">pipeline</span>: orders
@@ -122,8 +122,8 @@
           <h2 id="workflows">Workflows testen</h2>
           <p>Bei Workflows ersetzt <code>mocks</code> Schritte durch einen festen Output oder einen Fehler; <code>expect</code> prüft Status, Outputs und den genommenen Weg:</p>
           <div class="code">
-  <div class="code-head"><span>tests/open-orders-many.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-458"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-458"><code class="lang-yaml"><span class="tok-t">kind</span>: Test
+  <div class="code-head"><span>tests/open-orders-many.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-494"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-494"><code class="lang-yaml"><span class="tok-t">kind</span>: Test
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Logs many open orders
 <span class="tok-t">workflow</span>: open-orders
@@ -146,12 +146,12 @@
 
           <h2 id="aussen">Wirkung nach außen</h2>
           <p>Schritte und Transforms, die nach außen wirken oder von außen lesen (Dateien, Netz, Datenbanken, Programme, Mails), brauchen in einem Test Testdaten bzw. einen Mock. Fehlt beides, scheitert der Test vor dem Start und nennt alle betroffenen Schritte. Soll ein Schritt im Test wirklich laufen, gibt <code>allowExternal: [&lt;id&gt;, …]</code> in der Testdatei ihn frei – einen Schalter auf der Kommandozeile gibt es dafür nicht. Typen aus Plugins gelten als „nach außen“, solange das Plugin nichts anderes erklärt.</p>
-          <p>Tests laufen ohne Run-Historie, ohne Trigger und ohne Fehler-Workflow. Secrets und Connections werden nur für Schritte aufgelöst, die wirklich laufen – ein Test mit Mocks und Testdaten braucht keine Secrets.</p>
+          <p>Tests laufen ohne Run-Historie, ohne Trigger und ohne Fehler-Workflow. Gemerkte Werte (<a href="workflows.html#zustand"><code>core.get-state</code></a>) beginnen leer, <code>core.set-state</code> speichert nichts; beide brauchen keinen Mock. Secrets und Connections werden nur für Schritte aufgelöst, die wirklich laufen – ein Test mit Mocks und Testdaten braucht keine Secrets.</p>
 
           <h2 id="ausfuehren">Ausführen</h2>
 <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-461"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-461"><code class="lang-bash">runnel test                          <span class="tok-c"># alle *.test.yaml im aktuellen Ordner und darunter</span>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-497"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-497"><code class="lang-bash">runnel test                          <span class="tok-c"># alle *.test.yaml im aktuellen Ordner und darunter</span>
 runnel test D:\flows\tests\large-orders.test.yaml
 runnel test --json D:\flows          <span class="tok-c"># Ergebnis als JSON, z. B. für CI</span>
 runnel test --update D:\flows        <span class="tok-c"># Erhaltenes als neue Erwartung schreiben</span></code></pre>
@@ -184,8 +184,8 @@ runnel test --update D:\flows        <span class="tok-c"># Erhaltenes als neue E
           <h2 id="pipelines-en">Testing pipelines</h2>
           <p><code>inputs</code> holds test data per transform ID, <code>expect</code> the records a transform should pass on:</p>
           <div class="code">
-  <div class="code-head"><span>tests/large-orders.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-459"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-459"><code class="lang-yaml"><span class="tok-t">kind</span>: Test
+  <div class="code-head"><span>tests/large-orders.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-495"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-495"><code class="lang-yaml"><span class="tok-t">kind</span>: Test
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Keeps orders from 100 and adds the gross amount
 <span class="tok-t">pipeline</span>: orders
@@ -206,8 +206,8 @@ runnel test --update D:\flows        <span class="tok-c"># Erhaltenes als neue E
           <h2 id="workflows-en">Testing workflows</h2>
           <p>For workflows, <code>mocks</code> replaces steps with a fixed output or an error; <code>expect</code> checks status, outputs and the path taken:</p>
           <div class="code">
-  <div class="code-head"><span>tests/open-orders-many.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-460"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-460"><code class="lang-yaml"><span class="tok-t">kind</span>: Test
+  <div class="code-head"><span>tests/open-orders-many.test.yaml</span><button class="copy-btn" type="button" data-copy-from="code-496"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-496"><code class="lang-yaml"><span class="tok-t">kind</span>: Test
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Logs many open orders
 <span class="tok-t">workflow</span>: open-orders
@@ -230,12 +230,12 @@ runnel test --update D:\flows        <span class="tok-c"># Erhaltenes als neue E
 
           <h2 id="external">Effects outside</h2>
           <p>Steps and transforms that act outside or read from outside (files, network, databases, programs, mail) need test data or a mock in a test. Without either, the test fails before the start and names all affected steps. To let a step really run in a test, <code>allowExternal: [&lt;id&gt;, …]</code> in the test file allows it – there is no command line switch for this. Plugin types count as “outside” unless the plugin declares otherwise.</p>
-          <p>Tests run without run history, triggers or error workflow. Secrets and connections are resolved only for steps that really run – a test with mocks and test data needs no secrets.</p>
+          <p>Tests run without run history, triggers or error workflow. Kept values (<a href="workflows.html#state"><code>core.get-state</code></a>) start empty, <code>core.set-state</code> stores nothing; neither needs a mock. Secrets and connections are resolved only for steps that really run – a test with mocks and test data needs no secrets.</p>
 
           <h2 id="running">Running</h2>
 <div class="code">
-  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-462"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-462"><code class="lang-bash">runnel test                          <span class="tok-c"># all *.test.yaml in the current folder and below</span>
+  <div class="code-head"><span>PowerShell</span><button class="copy-btn" type="button" data-copy-from="code-498"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-498"><code class="lang-bash">runnel test                          <span class="tok-c"># all *.test.yaml in the current folder and below</span>
 runnel test D:\flows\tests\large-orders.test.yaml
 runnel test --json D:\flows          <span class="tok-c"># result as JSON, e.g. for CI</span>
 runnel test --update D:\flows        <span class="tok-c"># write what was received as the new expectation</span></code></pre>

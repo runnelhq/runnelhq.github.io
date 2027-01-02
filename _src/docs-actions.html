@@ -44,7 +44,7 @@
           </ul>
           <p class="chips-label">Reservierte Namensräume</p>
           <ul class="ns-list" aria-label="Reservierte Namensräume">
-            <li class="is-live">archive</li><li class="is-live">core</li><li class="is-live">csv</li><li class="is-live">db</li><li class="is-live">excel</li><li class="is-live">file</li><li class="is-live">http</li><li class="is-live">json</li><li class="is-live">mail</li><li class="is-live">shell</li><li class="is-live">xml</li><li>ai</li><li>mcp</li><li>transfer</li><li>mcp-&lt;connection&gt;</li>
+            <li class="is-live">archive</li><li class="is-live">core</li><li class="is-live">csv</li><li class="is-live">db</li><li class="is-live">excel</li><li class="is-live">file</li><li class="is-live">http</li><li class="is-live">json</li><li class="is-live">mail</li><li class="is-live">shell</li><li class="is-live">system</li><li class="is-live">transfer</li><li class="is-live">xml</li><li>ai</li><li>mcp</li><li>mcp-&lt;connection&gt;</li>
           </ul>
           <p class="legal-hint">Hervorgehoben: Namensräume mit bereits umgesetzten Actions oder Transforms. <code>mcp-&lt;connection&gt;</code> steht für Werkzeuge eines als Connection eingebundenen MCP-Servers (ADR 0012).</p>
           <p><strong>Neuer Namensraum?</strong> Nur wenn kein bestehender passt:</p>
@@ -91,6 +91,7 @@
               <tr><td><code>connection=sqlite</code></td><td>Name einer Connection (<code>&lt;name&gt;.connection.yaml</code>) der genannten Typen; die Action holt sie mit <code>ec.Connection(ctx, name)</code> – Werte nie ausgeben (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0022-connections-secrets.md">ADR 0022</a>)</td></tr>
               <tr><td><code>format=runnel-sql</code></td><td>SQL-Anweisung, unverändert übergeben; <code>${…}</code> und <code>{{ … }}</code> darin sind ein Fehler, Werte als <code>@name</code> mit einem Feld <code>params</code></td></tr>
               <tr><td><code>format=runnel-secret</code></td><td>Secret wie Passwort oder Token: nur hier ist <code>${secret:…}</code> erlaubt; der Wert wird in Log, Fehlern und Ergebnissen maskiert – die Action gibt ihn trotzdem nie selbst aus</td></tr>
+              <tr><td><code>format=runnel-state-key</code></td><td>Schlüssel des Zustands zwischen Läufen (ADR 0036): Der Editor schlägt die Schlüssel des Projekts vor und zeigt, wo sie verwendet werden</td></tr>
               <tr><td><code>schema:"path"</code></td><td>lokale Datei oder lokaler Ordner (auch eine Liste davon), relativ zum Projektordner oder absolut, aufgelöst mit <code>paths.Resolve</code> (ADR 0020). <strong>Pflicht für jedes solche Feld:</strong> Eigene Actions prüfen daran, dass feste Pfade im Projektordner bleiben. Nicht für Pfade auf einem Server (<code>transfer.*</code>) und nicht für Programme</td></tr>
               <tr><td><code>schema:"expressions"</code></td><td>Text, dessen <code>{{ … }}</code> die Action selbst mit <code>ec.Eval</code> und eigenen Wurzeln auswertet (z. B. <code>values[].value</code> von <code>core.set</code>); die Engine übergibt ihn wie geschrieben</td></tr>
             </tbody>
@@ -134,6 +135,7 @@
               <tr><th scope="row">Ausgabedaten</th><td><code>action.Result{Output: …}</code>: strukturierte Ergebnisse (z. B. Dateiliste, Statuscode) für nachfolgende Actions; Ausdrücke lesen sie als <code>result.output</code> bzw. <code>results["id"].output</code>. Erlaubt sind Text, Zahlen, Wahrheitswerte, Listen und Maps davon; in der Beschreibung der Action angeben, was <code>output</code> enthält.</td></tr>
               <tr><th scope="row">Wiederholbarkeit</th><td>Eine Action kann wiederholt werden (<code>retry</code>, Schleifen) und sollte bei erneutem Aufruf sinnvoll funktionieren – z. B. Zieldatei überschreiben oder klar melden.</td></tr>
               <tr><th scope="row">Nebenläufigkeit</th><td>Mehrere Instanzen können gleichzeitig laufen (parallele Zweige, <code>join: each</code>); keine gemeinsamen veränderlichen Variablen.</td></tr>
+              <tr><th scope="row">Gemeinsame Kerne</th><td>Nicht neu bauen, was es schon gibt: Dateien und Ordner über <code>internal/fileops</code> (lokal und <code>transfer.*</code>), eine Datei im Ganzen schreiben über <code>internal/atomicfile</code>, HTTP-APIs über <code>internal/httpapi</code> (Connection <code>http</code> oder <code>m365</code>, Zeitlimit, Grenze der Antwort, Wiederholen nach <code>Retry-After</code>), Datenbanken über <code>sqldb.Query</code> und <code>sqldb.Target</code>. Welche Pakete ein Baustein importieren darf, regeln die Schichten in <a href="https://github.com/runnelhq/runnel/blob/main/docs/dev/ARCHITEKTUR.md"><code>docs/dev/ARCHITEKTUR.md</code></a>.</td></tr>
             </tbody>
           </table></div>
 
@@ -231,7 +233,7 @@
           </ul>
           <p class="chips-label">Reserved namespaces</p>
           <ul class="ns-list" aria-label="Reserved namespaces">
-            <li class="is-live">archive</li><li class="is-live">core</li><li class="is-live">csv</li><li class="is-live">db</li><li class="is-live">excel</li><li class="is-live">file</li><li class="is-live">http</li><li class="is-live">json</li><li class="is-live">mail</li><li class="is-live">shell</li><li class="is-live">xml</li><li>ai</li><li>mcp</li><li>transfer</li><li>mcp-&lt;connection&gt;</li>
+            <li class="is-live">archive</li><li class="is-live">core</li><li class="is-live">csv</li><li class="is-live">db</li><li class="is-live">excel</li><li class="is-live">file</li><li class="is-live">http</li><li class="is-live">json</li><li class="is-live">mail</li><li class="is-live">shell</li><li class="is-live">system</li><li class="is-live">transfer</li><li class="is-live">xml</li><li>ai</li><li>mcp</li><li>mcp-&lt;connection&gt;</li>
           </ul>
           <p class="legal-hint">Highlighted: namespaces with actions or transforms already implemented. <code>mcp-&lt;connection&gt;</code> stands for the tools of an MCP server added as a connection (ADR 0012).</p>
           <p><strong>New namespace?</strong> Only if no existing one fits:</p>
@@ -278,6 +280,7 @@
               <tr><td><code>connection=sqlite</code></td><td>Name of a connection (<code>&lt;name&gt;.connection.yaml</code>) of the given types; the action gets it with <code>ec.Connection(ctx, name)</code> – never print its values (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0022-connections-secrets.md">ADR 0022</a>)</td></tr>
               <tr><td><code>format=runnel-sql</code></td><td>SQL statement, passed unchanged; <code>${…}</code> and <code>{{ … }}</code> inside are an error, values as <code>@name</code> with a <code>params</code> field</td></tr>
               <tr><td><code>format=runnel-secret</code></td><td>Secret such as a password or token: the only place <code>${secret:…}</code> is allowed; the value is masked in log, errors and results – the action still never prints it itself</td></tr>
+              <tr><td><code>format=runnel-state-key</code></td><td>Key of the state between runs (ADR 0036): the editor suggests the project's keys and shows where they are used</td></tr>
               <tr><td><code>schema:"path"</code></td><td>Local file or folder (or a list of them), relative to the project folder or absolute, resolved with <code>paths.Resolve</code> (ADR 0020). <strong>Required for every such field:</strong> custom actions use it to check that fixed paths stay inside the project folder. Not for paths on a server (<code>transfer.*</code>) and not for programs</td></tr>
               <tr><td><code>schema:"expressions"</code></td><td>Text whose <code>{{ … }}</code> the action evaluates itself with <code>ec.Eval</code> and roots of its own (e.g. <code>values[].value</code> of <code>core.set</code>); the engine passes it as written</td></tr>
             </tbody>
@@ -321,6 +324,7 @@
               <tr><th scope="row">Output data</th><td><code>action.Result{Output: …}</code>: structured results (e.g. file list, status code) for subsequent actions; expressions read them as <code>result.output</code> or <code>results["id"].output</code>. Allowed are text, numbers, booleans and lists and maps of them; state in the action's description what <code>output</code> contains.</td></tr>
               <tr><th scope="row">Repeatability</th><td>An action can be repeated (<code>retry</code>, loops) and should behave sensibly when called again – e.g. overwrite the target file or report clearly.</td></tr>
               <tr><th scope="row">Concurrency</th><td>Several instances can run at once (parallel branches, <code>join: each</code>); no shared mutable variables.</td></tr>
+              <tr><th scope="row">Shared cores</th><td>Do not rebuild what exists: files and folders through <code>internal/fileops</code> (local and <code>transfer.*</code>), writing a file as a whole through <code>internal/atomicfile</code>, HTTP APIs through <code>internal/httpapi</code> (connection <code>http</code> or <code>m365</code>, time limit, response limit, retries after <code>Retry-After</code>), databases through <code>sqldb.Query</code> and <code>sqldb.Target</code>. Which packages a component may import is set by the layers in <a href="https://github.com/runnelhq/runnel/blob/main/docs/dev/ARCHITEKTUR.md"><code>docs/dev/ARCHITEKTUR.md</code></a>.</td></tr>
             </tbody>
           </table></div>
 

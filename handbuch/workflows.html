@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Workflows – Runnel</title>
-  <meta name="description" content="Workflows in Runnel: Aufbau der Datei, Actions, Links und Bedingungen, Fehlerbehandlung, Join, Wiederholung je Eintrag, Ergebnisse, benannte Werte und Sub-Workflows.">
+  <meta name="description" content="Workflows in Runnel: Aufbau der Datei, Actions, Links und Bedingungen, Fehlerbehandlung, Join, Wiederholung je Eintrag, Ergebnisse, benannte Werte, Sub-Workflows, Werte zwischen Läufen, Mails abholen, Rechner überwachen und Notizen.">
   <meta name="title-en" content="Workflows – Runnel">
-  <meta name="description-en" content="Workflows in Runnel: file layout, actions, links and conditions, error handling, join, repetition per entry, results, named values and sub-workflows.">
+  <meta name="description-en" content="Workflows in Runnel: file layout, actions, links and conditions, error handling, join, repetition per entry, results, named values, sub-workflows, values between runs, fetching mails, monitoring the computer and notes.">
   <meta name="theme-color" content="#0A6DA6">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../favicon.ico" sizes="any">
@@ -87,8 +87,8 @@
 
 <main id="main" class="docs-page">
 <div class="wrap docs-layout">
-      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html" aria-current="page"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/actions.html"><span data-lang-block="de">Eigene Actions</span><span data-lang-block="en" hidden>Actions of your own</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/tests.html"><span data-lang-block="de">Tests</span><span data-lang-block="en" hidden>Tests</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database-tested.html"><span data-lang-block="de">CSV to database, with tests</span><span data-lang-block="en" hidden>CSV to database, with tests</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-sharepoint-list.html"><span data-lang-block="de">SharePoint list to Excel (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint list to Excel (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#beispiel">Beispiel</a></li><li><a href="#aufbau">Aufbau der Datei</a></li><li><a href="#actions">Actions</a></li><li><a href="#links">Links und Bedingungen</a></li><li><a href="#fehler">Fehler und Ergebnis</a></li><li><a href="#join">Join: mehrere eingehende Links</a></li><li><a href="#ergebnisse">Ergebnisse weiterverwenden</a></li><li><a href="#werte">Benannte Werte (core.set)</a></li><li><a href="#foreach">Wiederholung je Eintrag (forEach)</a></li><li><a href="#sub-workflows">Sub-Workflows und Pipelines aufrufen</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#example">Example</a></li><li><a href="#file">File layout</a></li><li><a href="#actions-en">Actions</a></li><li><a href="#links-en">Links and conditions</a></li><li><a href="#errors">Errors and result</a></li><li><a href="#join-en">Join: several incoming links</a></li><li><a href="#results">Using results</a></li><li><a href="#values">Named values (core.set)</a></li><li><a href="#foreach-en">Repetition per entry (forEach)</a></li><li><a href="#sub-workflows-en">Calling sub-workflows and pipelines</a></li></ul></details>
-<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html" aria-current="page"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/actions.html"><span data-lang-block="de">Eigene Actions</span><span data-lang-block="en" hidden>Actions of your own</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/tests.html"><span data-lang-block="de">Tests</span><span data-lang-block="en" hidden>Tests</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database-tested.html"><span data-lang-block="de">CSV to database, with tests</span><span data-lang-block="en" hidden>CSV to database, with tests</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-sharepoint-list.html"><span data-lang-block="de">SharePoint list to Excel (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint list to Excel (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#beispiel">Beispiel</a></li><li><a href="#aufbau">Aufbau der Datei</a></li><li><a href="#actions">Actions</a></li><li><a href="#links">Links und Bedingungen</a></li><li><a href="#fehler">Fehler und Ergebnis</a></li><li><a href="#join">Join: mehrere eingehende Links</a></li><li><a href="#ergebnisse">Ergebnisse weiterverwenden</a></li><li><a href="#werte">Benannte Werte (core.set)</a></li><li><a href="#foreach">Wiederholung je Eintrag (forEach)</a></li><li><a href="#sub-workflows">Sub-Workflows und Pipelines aufrufen</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#example">Example</a></li><li><a href="#file">File layout</a></li><li><a href="#actions-en">Actions</a></li><li><a href="#links-en">Links and conditions</a></li><li><a href="#errors">Errors and result</a></li><li><a href="#join-en">Join: several incoming links</a></li><li><a href="#results">Using results</a></li><li><a href="#values">Named values (core.set)</a></li><li><a href="#foreach-en">Repetition per entry (forEach)</a></li><li><a href="#sub-workflows-en">Calling sub-workflows and pipelines</a></li></ul></aside>
+      <details class="docs-side docs-side--mobile"><summary><span data-lang-block="de">Inhalt</span><span data-lang-block="en" hidden>Contents</span></summary><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html" aria-current="page"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/actions.html"><span data-lang-block="de">Eigene Actions</span><span data-lang-block="en" hidden>Actions of your own</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/tests.html"><span data-lang-block="de">Tests</span><span data-lang-block="en" hidden>Tests</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database-tested.html"><span data-lang-block="de">CSV to database, with tests</span><span data-lang-block="en" hidden>CSV to database, with tests</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-sharepoint-list.html"><span data-lang-block="de">SharePoint list to Excel (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint list to Excel (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#beispiel">Beispiel</a></li><li><a href="#aufbau">Aufbau der Datei</a></li><li><a href="#actions">Actions</a></li><li><a href="#links">Links und Bedingungen</a></li><li><a href="#fehler">Fehler und Ergebnis</a></li><li><a href="#join">Join: mehrere eingehende Links</a></li><li><a href="#ergebnisse">Ergebnisse weiterverwenden</a></li><li><a href="#werte">Benannte Werte (core.set)</a></li><li><a href="#foreach">Wiederholung je Eintrag (forEach)</a></li><li><a href="#sub-workflows">Sub-Workflows und Pipelines aufrufen</a></li><li><a href="#zustand">Werte zwischen Läufen (core.get-state, core.set-state)</a></li><li><a href="#mails">Mails abholen</a></li><li><a href="#rechner">Rechner überwachen (system.*)</a></li><li><a href="#notizen">Notizen auf dem Canvas</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#example">Example</a></li><li><a href="#file">File layout</a></li><li><a href="#actions-en">Actions</a></li><li><a href="#links-en">Links and conditions</a></li><li><a href="#errors">Errors and result</a></li><li><a href="#join-en">Join: several incoming links</a></li><li><a href="#results">Using results</a></li><li><a href="#values">Named values (core.set)</a></li><li><a href="#foreach-en">Repetition per entry (forEach)</a></li><li><a href="#sub-workflows-en">Calling sub-workflows and pipelines</a></li><li><a href="#state">Values between runs (core.get-state, core.set-state)</a></li><li><a href="#mails-en">Fetching mails</a></li><li><a href="#system">Monitoring the computer (system.*)</a></li><li><a href="#notes">Notes on the canvas</a></li></ul></details>
+<aside class="docs-side docs-side--desktop" aria-label="Dokumentation"><p class="docs-side-title"><span data-lang-block="de">Handbuch</span><span data-lang-block="en" hidden>User guide</span></p><ul class="docs-nav"><li><a href="../handbuch/"><span data-lang-block="de">Überblick</span><span data-lang-block="en" hidden>Overview</span></a></li><li><a href="../handbuch/installation.html"><span data-lang-block="de">Installation</span><span data-lang-block="en" hidden>Installation</span></a></li><li><a href="../handbuch/betrieb.html"><span data-lang-block="de">Betrieb</span><span data-lang-block="en" hidden>Operation</span></a></li><li><a href="../handbuch/projekt.html"><span data-lang-block="de">Projekt und Konfiguration</span><span data-lang-block="en" hidden>Project and configuration</span></a></li><li><a href="../handbuch/workflows.html" aria-current="page"><span data-lang-block="de">Workflows</span><span data-lang-block="en" hidden>Workflows</span></a></li><li><a href="../handbuch/pipelines.html"><span data-lang-block="de">Pipelines</span><span data-lang-block="en" hidden>Pipelines</span></a></li><li><a href="../handbuch/actions.html"><span data-lang-block="de">Eigene Actions</span><span data-lang-block="en" hidden>Actions of your own</span></a></li><li><a href="../handbuch/trigger.html"><span data-lang-block="de">Trigger</span><span data-lang-block="en" hidden>Triggers</span></a></li><li><a href="../handbuch/tests.html"><span data-lang-block="de">Tests</span><span data-lang-block="en" hidden>Tests</span></a></li><li><a href="../handbuch/plugins.html"><span data-lang-block="de">Plugins</span><span data-lang-block="en" hidden>Plugins</span></a></li><li><a href="../handbuch/ausdruecke.html"><span data-lang-block="de">Ausdrücke</span><span data-lang-block="en" hidden>Expressions</span></a></li><li><a href="../handbuch/bausteine.html"><span data-lang-block="de">Bausteine (Referenz)</span><span data-lang-block="en" hidden>Components (reference)</span></a></li><li class="docs-nav-group"><span data-lang-block="de">Kochbuch</span><span data-lang-block="en" hidden>Cookbook</span></li><li><a href="../handbuch/kochbuch.html"><span data-lang-block="de">Grundlagen</span><span data-lang-block="en" hidden>Basics</span></a></li><li><a href="../handbuch/kochbuch-api-to-excel.html"><span data-lang-block="de">API to Excel</span><span data-lang-block="en" hidden>API to Excel</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database.html"><span data-lang-block="de">CSV to database</span><span data-lang-block="en" hidden>CSV to database</span></a></li><li><a href="../handbuch/kochbuch-csv-to-database-tested.html"><span data-lang-block="de">CSV to database, with tests</span><span data-lang-block="en" hidden>CSV to database, with tests</span></a></li><li><a href="../handbuch/kochbuch-database-to-csv.html"><span data-lang-block="de">Database to CSV</span><span data-lang-block="en" hidden>Database to CSV</span></a></li><li><a href="../handbuch/kochbuch-error-handling.html"><span data-lang-block="de">Error handling</span><span data-lang-block="en" hidden>Error handling</span></a></li><li><a href="../handbuch/kochbuch-github.html"><span data-lang-block="de">GitHub issues</span><span data-lang-block="en" hidden>GitHub issues</span></a></li><li><a href="../handbuch/kochbuch-hubspot.html"><span data-lang-block="de">HubSpot contacts</span><span data-lang-block="en" hidden>HubSpot contacts</span></a></li><li><a href="../handbuch/kochbuch-lexware.html"><span data-lang-block="de">Lexware Office contacts</span><span data-lang-block="en" hidden>Lexware Office contacts</span></a></li><li><a href="../handbuch/kochbuch-mail-attachment.html"><span data-lang-block="de">Mail with attachment</span><span data-lang-block="en" hidden>Mail with attachment</span></a></li><li><a href="../handbuch/kochbuch-teams.html"><span data-lang-block="de">Microsoft Teams</span><span data-lang-block="en" hidden>Microsoft Teams</span></a></li><li><a href="../handbuch/kochbuch-sharepoint.html"><span data-lang-block="de">SharePoint files (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint files (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-sharepoint-list.html"><span data-lang-block="de">SharePoint list to Excel (Microsoft Graph)</span><span data-lang-block="en" hidden>SharePoint list to Excel (Microsoft Graph)</span></a></li><li><a href="../handbuch/kochbuch-watch-folder.html"><span data-lang-block="de">Watch a folder</span><span data-lang-block="en" hidden>Watch a folder</span></a></li><li><a href="../handbuch/kochbuch-open-meteo.html"><span data-lang-block="de">Weather (Open-Meteo)</span><span data-lang-block="en" hidden>Weather (Open-Meteo)</span></a></li><li><a href="../handbuch/kochbuch-webhook-github.html"><span data-lang-block="de">Webhook: GitHub</span><span data-lang-block="en" hidden>Webhook: GitHub</span></a></li><li><a href="../handbuch/kochbuch-webhook-shopify.html"><span data-lang-block="de">Webhook: Shopify</span><span data-lang-block="en" hidden>Webhook: Shopify</span></a></li><li><a href="../handbuch/kochbuch-webhook-slack.html"><span data-lang-block="de">Webhook: Slack</span><span data-lang-block="en" hidden>Webhook: Slack</span></a></li><li><a href="../handbuch/kochbuch-webhook-stripe.html"><span data-lang-block="de">Webhook: Stripe</span><span data-lang-block="en" hidden>Webhook: Stripe</span></a></li></ul><p class="docs-side-title"><span data-lang-block="de">Auf dieser Seite</span><span data-lang-block="en" hidden>On this page</span></p><ul class="docs-toc" data-lang-block="de"><li><a href="#beispiel">Beispiel</a></li><li><a href="#aufbau">Aufbau der Datei</a></li><li><a href="#actions">Actions</a></li><li><a href="#links">Links und Bedingungen</a></li><li><a href="#fehler">Fehler und Ergebnis</a></li><li><a href="#join">Join: mehrere eingehende Links</a></li><li><a href="#ergebnisse">Ergebnisse weiterverwenden</a></li><li><a href="#werte">Benannte Werte (core.set)</a></li><li><a href="#foreach">Wiederholung je Eintrag (forEach)</a></li><li><a href="#sub-workflows">Sub-Workflows und Pipelines aufrufen</a></li><li><a href="#zustand">Werte zwischen Läufen (core.get-state, core.set-state)</a></li><li><a href="#mails">Mails abholen</a></li><li><a href="#rechner">Rechner überwachen (system.*)</a></li><li><a href="#notizen">Notizen auf dem Canvas</a></li></ul><ul class="docs-toc" data-lang-block="en" hidden><li><a href="#example">Example</a></li><li><a href="#file">File layout</a></li><li><a href="#actions-en">Actions</a></li><li><a href="#links-en">Links and conditions</a></li><li><a href="#errors">Errors and result</a></li><li><a href="#join-en">Join: several incoming links</a></li><li><a href="#results">Using results</a></li><li><a href="#values">Named values (core.set)</a></li><li><a href="#foreach-en">Repetition per entry (forEach)</a></li><li><a href="#sub-workflows-en">Calling sub-workflows and pipelines</a></li><li><a href="#state">Values between runs (core.get-state, core.set-state)</a></li><li><a href="#mails-en">Fetching mails</a></li><li><a href="#system">Monitoring the computer (system.*)</a></li><li><a href="#notes">Notes on the canvas</a></li></ul></aside>
 
       <div class="docs-content">
         <!-- ===================== DEUTSCH ===================== -->
@@ -100,8 +100,8 @@
           <h2 id="beispiel">Beispiel</h2>
           <p>Wartet auf die Kundendatei des Vortags, lädt sie über eine Pipeline, archiviert sie – und meldet einen Fehler, wenn die Datei nicht kommt oder der Import scheitert. Geprüft mit <code>runnel validate</code>.</p>
           <div class="code">
-  <div class="code-head"><span>workflows/nightly-import.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-477"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-477"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
+  <div class="code-head"><span>workflows/nightly-import.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-515"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-515"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Imports the customers of the previous day
 <span class="tok-t">parameters</span>:
@@ -163,6 +163,7 @@
               <tr><td><code>settings.maxConcurrentRuns</code></td><td>höchstens so viele gleichzeitige Läufe dieses Workflows auf dem Server</td></tr>
               <tr><td><code>actions</code>, <code>links</code></td><td>die Schritte und ihre Verbindungen</td></tr>
               <tr><td><code>layout</code></td><td>Positionen der Actions im Editor; ohne Einfluss auf die Ausführung</td></tr>
+              <tr><td><code>notes</code></td><td>Notizen auf dem Canvas – siehe <a href="#notizen">Notizen</a>; ohne Einfluss auf die Ausführung</td></tr>
             </tbody>
           </table></div>
           <p>Unbekannte Felder sind ein Fehler – Tippfehler fallen so sofort auf, meist mit Vorschlag. Zeitangaben haben eine Einheit: <code>30s</code>, <code>5m</code>, <code>2h</code>, <code>1h30m</code>. <code>timeout</code>, <code>joinTimeout</code>, <code>retry.backoff</code> und <code>settings.timeout</code> dürfen Variablen enthalten, z. B. <code>timeout: ${IMPORT_TIMEOUT}</code> oder <code>${MINUTES}m</code>; Secrets sind dort nicht erlaubt.</p>
@@ -186,8 +187,8 @@
 
           <h2 id="links">Links und Bedingungen</h2>
 <div class="code">
-  <div class="code-head"><span>links</span><button class="copy-btn" type="button" data-copy-from="code-481"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-481"><code class="lang-yaml"><span class="tok-t">links</span>:
+  <div class="code-head"><span>links</span><button class="copy-btn" type="button" data-copy-from="code-523"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-523"><code class="lang-yaml"><span class="tok-t">links</span>:
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: fetch }                       <span class="tok-c"># when: success (Standard)</span>
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report, <span class="tok-t">when</span>: failure }
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: cleanup, <span class="tok-t">when</span>: always }
@@ -238,8 +239,8 @@
           <h2 id="werte">Benannte Werte (<code>core.set</code>)</h2>
           <p>Wird derselbe Wert in mehreren Actions gebraucht, rechnet <code>core.set</code> ihn einmal aus und gibt ihn mit Namen und Typ weiter, statt einen langen Ausdruck in jeder Action zu wiederholen:</p>
           <div class="code">
-  <div class="code-head"><span>workflows/monthly-report.workflow.yaml (Ausschnitt)</span><button class="copy-btn" type="button" data-copy-from="code-482"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-482"><code class="lang-yaml">  - <span class="tok-t">id</span>: period
+  <div class="code-head"><span>workflows/monthly-report.workflow.yaml (Ausschnitt)</span><button class="copy-btn" type="button" data-copy-from="code-524"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-524"><code class="lang-yaml">  - <span class="tok-t">id</span>: period
     <span class="tok-t">type</span>: core.set
     <span class="tok-t">with</span>:
       <span class="tok-t">values</span>:
@@ -261,8 +262,8 @@
           <h2 id="foreach">Wiederholung je Eintrag (<code>forEach</code>)</h2>
           <p>Jede Action kann für jeden Eintrag einer Liste laufen – etwa eine Pipeline je Datei. Der aktuelle Eintrag heißt <code>row</code>.</p>
           <div class="code">
-  <div class="code-head"><span>workflows/each.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-478"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-478"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
+  <div class="code-head"><span>workflows/each.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-516"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-516"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
@@ -304,6 +305,133 @@
             <li>Übergeben werden nur die genannten Parameter; der aufgerufene Workflow sieht seine eigenen Standardwerte und die Variablen des Projekts.</li>
             <li>Kehren dieselben Schritte in mehreren Workflows wieder, lassen sie sich zu einer <a href="actions.html">eigenen Action</a> <code>project.&lt;name&gt;</code> zusammenfassen – mit eigenen Feldern und Ergebnissen, im Editor wie eine eingebaute Action.</li>
           </ul>
+
+          <h2 id="zustand">Werte zwischen Läufen (<code>core.get-state</code>, <code>core.set-state</code>)</h2>
+          <p>Soll ein Workflow nur laden, was seit dem letzten Lauf neu ist, merkt er sich einen Wert: <code>core.set-state</code> speichert ihn, <code>core.get-state</code> liest ihn im nächsten Lauf. Geprüft mit <code>runnel validate</code> und <code>runnel run</code>.</p>
+          <div class="code">
+  <div class="code-head"><span>workflows/new-orders.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-517"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-517"><code class="lang-yaml"><span class="tok-c"># Loads only the orders changed since the last successful run. The new point in time</span>
+<span class="tok-c"># counts once the whole run has succeeded; if it fails, the next run loads the same again.</span>
+<span class="tok-t">kind</span>: Workflow
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">actions</span>:
+  - <span class="tok-t">id</span>: start
+    <span class="tok-t">type</span>: core.start
+  - <span class="tok-t">id</span>: since
+    <span class="tok-t">type</span>: core.get-state
+    <span class="tok-t">with</span>:
+      <span class="tok-t">key</span>: orders.changed
+      <span class="tok-t">type</span>: datetime
+      <span class="tok-t">default</span>: <span class="tok-s">"2026-01-01T00:00:00Z"</span>
+  - <span class="tok-t">id</span>: now
+    <span class="tok-t">type</span>: core.set
+    <span class="tok-t">with</span>:
+      <span class="tok-t">values</span>:
+        - <span class="tok-t">name</span>: until
+          <span class="tok-t">type</span>: datetime
+          <span class="tok-t">value</span>: <span class="tok-s">"{{ now() }}"</span>
+  - <span class="tok-t">id</span>: load
+    <span class="tok-t">type</span>: core.run-pipeline
+    <span class="tok-t">with</span>:
+      <span class="tok-t">pipeline</span>: load-orders
+      <span class="tok-t">params</span>:
+        <span class="tok-t">SINCE</span>: <span class="tok-s">"{{ results.since.output.value }}"</span>
+        <span class="tok-t">UNTIL</span>: <span class="tok-s">"{{ results.now.output.until }}"</span>
+  - <span class="tok-t">id</span>: remember
+    <span class="tok-t">type</span>: core.set-state
+    <span class="tok-t">with</span>:
+      <span class="tok-t">key</span>: orders.changed
+      <span class="tok-t">value</span>: <span class="tok-s">"{{ results.now.output.until }}"</span>
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: since }
+  - { <span class="tok-t">from</span>: since, <span class="tok-t">to</span>: now }
+  - { <span class="tok-t">from</span>: now, <span class="tok-t">to</span>: load }
+  - { <span class="tok-t">from</span>: load, <span class="tok-t">to</span>: remember }</code></pre>
+</div>
+          <ul>
+            <li><strong>Erst nach Erfolg:</strong> Der neue Wert gilt erst, wenn der ganze Lauf erfolgreich war, auch in einem aufgerufenen Workflow. Scheitert der Lauf, bleibt der alte, und der nächste lädt dieselben Daten noch einmal – darum mit <code>db.upsert</code> schreiben. Ein Lauf, dessen Fehler behandelt sind, gilt als erfolgreich: <code>core.set-state</code> hinter den letzten Schritt setzen, der gelungen sein muss.</li>
+            <li><strong>Schlüssel</strong> (<code>key</code>) gelten im ganzen Projekt, je Environment getrennt – am besten mit ihrem Thema, z. B. <code>orders.changed</code>. <code>type</code> und <code>default</code> von <code>core.get-state</code> legen Typ und Wert für den ersten Lauf fest; das Ergebnis steht in <code>output.value</code>, dazu <code>found</code> und <code>updated</code>. Mit der Liste <code>values</code> lesen und setzen beide Actions mehrere Werte in einem Schritt.</li>
+            <li><strong>Was nichts speichert:</strong> Tests und <code>runnel run --no-state</code>. Läufe aus dem Editor lesen die Werte nur; im Run-Dialog lässt sich unter „State“ wählen, dass ein Lauf sie auch speichert oder mit leerem Stand beginnt.</li>
+            <li><strong>Ansehen und ändern:</strong> Im Editor zeigt der Knopf „State“ neben „Runs“ die Werte mit den Schritten, die sie setzen und lesen; dort lassen sie sich ändern und löschen. Auf der Kommandozeile geht das mit <code>runnel state</code> – siehe <a href="betrieb.html#state">Betrieb</a>. Setzt man einen Zeitpunkt zurück, lädt der nächste Lauf von dort an neu.</li>
+            <li><strong>Grenzen:</strong> 64 KB je Wert, 10.000 Schlüssel je Projekt und Environment; Secrets dürfen nicht hinein. Gespeichert wird in <code>state.db</code> neben der Run-Historie.</li>
+          </ul>
+
+          <h2 id="mails">Mails abholen</h2>
+          <p>Die Actions <code>mail.*</code> lesen ein Postfach über eine <a href="projekt.html#connections">Connection</a> <code>imap</code> (mit Passwort oder OAuth 2.0) oder <code>m365</code> (Microsoft Graph, Feld <code>mailbox</code>, auch ein freigegebenes Postfach). Das Beispiel speichert die PDF-Anhänge neuer Rechnungen und verschiebt jede Mail erst danach. Geprüft mit <code>runnel validate</code>.</p>
+          <div class="code">
+  <div class="code-head"><span>workflows/invoices.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-518"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-518"><code class="lang-yaml"><span class="tok-c"># Saves the PDF files of new invoice mails and moves each mail to INBOX/Done once its</span>
+<span class="tok-c"># files are saved. A mail that fails stays in the inbox for the next run.</span>
+<span class="tok-t">kind</span>: Workflow
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">actions</span>:
+  - <span class="tok-t">id</span>: start
+    <span class="tok-t">type</span>: core.start
+  - <span class="tok-t">id</span>: new
+    <span class="tok-t">type</span>: mail.list
+    <span class="tok-t">with</span>:
+      <span class="tok-t">connection</span>: invoices
+      <span class="tok-t">attachments</span>: <span class="tok-s">"*.pdf"</span>
+  - <span class="tok-t">id</span>: save
+    <span class="tok-t">type</span>: mail.save-attachments
+    <span class="tok-t">forEach</span>: <span class="tok-s">"{{ results.new.output }}"</span>
+    <span class="tok-t">continueOnEntryError</span>: true
+    <span class="tok-t">with</span>:
+      <span class="tok-t">connection</span>: invoices
+      <span class="tok-t">message</span>: <span class="tok-s">"{{ row.id }}"</span>
+      <span class="tok-t">pattern</span>: <span class="tok-s">"*.pdf"</span>
+      <span class="tok-t">target</span>: ${ARCHIVE}/invoices
+      <span class="tok-t">ifExists</span>: rename
+  - <span class="tok-t">id</span>: done
+    <span class="tok-t">type</span>: mail.move
+    <span class="tok-t">with</span>:
+      <span class="tok-t">connection</span>: invoices
+      <span class="tok-t">messages</span>: <span class="tok-s">"{{ map(filter(results.save.output.items, .success), .row.id) }}"</span>
+      <span class="tok-t">target</span>: INBOX/Done
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: new }
+  - { <span class="tok-t">from</span>: new, <span class="tok-t">to</span>: save }
+  - { <span class="tok-t">from</span>: save, <span class="tok-t">to</span>: done, <span class="tok-t">when</span>: always }</code></pre>
+</div>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Action</th><th>Zweck</th></tr></thead>
+            <tbody>
+              <tr><td><code>mail.list</code></td><td>Mails eines Ordners, älteste zuerst, mit Absender, Betreff, Empfängern, Eingang und Anhängen; Filter nach gelesen/ungelesen (<code>include</code>), <code>from</code>, <code>subject</code>, <code>since</code> und Namen der Anhänge (<code>attachments</code>)</td></tr>
+              <tr><td><code>mail.read</code></td><td>Inhalt einer Mail als <code>text</code> und <code>html</code>; enthält sie nur HTML, entsteht <code>text</code> daraus</td></tr>
+              <tr><td><code>mail.save-attachments</code></td><td>Anhänge in einen Ordner, mit Muster (<code>pattern</code>), Grenze je Datei (<code>maxSize</code>, Standard 25 MB) und <code>ifExists: rename</code> (aus einer zweiten <code>Rechnung.pdf</code> wird <code>Rechnung (2).pdf</code>); Bilder aus dem Text nur mit <code>inline: true</code></td></tr>
+              <tr><td><code>mail.mark</code></td><td>„gelesen“ und die Kennzeichnung setzen oder entfernen</td></tr>
+              <tr><td><code>mail.move</code></td><td>Mails in einen vorhandenen Ordner verschieben; fehlt eine, bleibt alles, wie es ist</td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li>Lesen, Auflisten und Speichern lassen die Mails ungelesen. Da jemand, der eine Mail öffnet, sie als gelesen markiert, ist es sicherer, erledigte Mails in einen anderen Ordner zu verschieben, als nach „ungelesen“ zu filtern.</li>
+            <li>Die <code>id</code> aus <code>mail.list</code> findet die Mail wieder. Bei <code>imap</code> ändert sie sich beim Verschieben, daher <code>mail.move</code> als letzten Schritt.</li>
+            <li>Der Absender ist ein Filter, kein Schutz: Jeder kann ihn fälschen.</li>
+            <li>Gespeicherte Dateien gehören nach außerhalb des Projektordners, am besten über eine Variable je Environment wie <code>${ARCHIVE}</code>.</li>
+            <li>Soll jede neue Mail einen Lauf starten, gibt es den <a href="trigger.html#mail">Trigger <code>mail</code></a>. Mails senden geht mit <code>mail.send</code>.</li>
+          </ul>
+
+          <h2 id="rechner">Rechner überwachen (<code>system.*</code>)</h2>
+          <ul>
+            <li><code>system.disk</code> misst den freien Platz eines Laufwerks, Ordners oder einer Freigabe (<code>path</code>), ohne <code>path</code> den aller lokalen Laufwerke – einzeln in <code>output.drives</code>.</li>
+            <li><code>system.cpu</code> misst die Auslastung über einige Sekunden (<code>duration</code>, Standard 5 s), <code>system.memory</code> den Arbeitsspeicher; beide liefern <code>percent</code>.</li>
+            <li><code>system.info</code> nennt Rechnername, Betriebssystem, Konto des Laufs und den letzten Start.</li>
+          </ul>
+          <p>Grenzwerte prüft der Workflow selbst, z. B. mit einer Bedingung an einem Link: <code>"{{ results.disk.output.percentFree &lt; 10 }}"</code>. Mit <code>core.get-state</code> und <code>core.set-state</code> meldet er nur, wenn sich etwas geändert hat. Der Namensraum <code>system</code> gehört Runnel; ein Plugin kann ihn nicht benutzen.</p>
+
+          <h2 id="notizen">Notizen auf dem Canvas</h2>
+          <p>Erklärungen stehen als Notizen neben den Schritten – in Workflows, Pipelines und <a href="actions.html">eigenen Actions</a>. Im Editor legt man sie mit der Taste N, dem Knopf neben dem Zoom oder dem Menü der freien Fläche an. Der Text ist Markdown mit Links auf Dateien des Projekts; dazu gibt es die Aussehen „Info“ und „Warning“. Notizen liegen hinter den Schritten und können sie auch einrahmen.</p>
+<div class="code">
+  <div class="code-head"><span>notes</span><button class="copy-btn" type="button" data-copy-from="code-525"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-525"><code class="lang-yaml"><span class="tok-t">notes</span>:
+  - <span class="tok-t">x</span>: 40
+    <span class="tok-t">y</span>: 200
+    <span class="tok-t">width</span>: 320
+    <span class="tok-t">style</span>: info
+    <span class="tok-t">text</span>: |
+      **Rechnungen:** Anhänge landen in `${ARCHIVE}`, die Mail danach in *INBOX/Done*.</code></pre>
+</div>
+          <p>In der Datei stehen sie unter <code>notes</code> mit <code>x</code>, <code>y</code>, <code>text</code> und optional <code>width</code>, <code>height</code> und <code>style</code> (<code>info</code> oder <code>warning</code>); höchstens 100 je Datei. Auf den Lauf haben sie keinen Einfluss.</p>
         </article>
 
         <!-- ===================== ENGLISH ===================== -->
@@ -315,8 +443,8 @@
           <h2 id="example">Example</h2>
           <p>Waits for the previous day's customer file, loads it through a pipeline, archives it – and reports an error if the file doesn't arrive or the import fails. Checked with <code>runnel validate</code>.</p>
           <div class="code">
-  <div class="code-head"><span>workflows/nightly-import.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-479"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-479"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
+  <div class="code-head"><span>workflows/nightly-import.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-519"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-519"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">description</span>: Imports the customers of the previous day
 <span class="tok-t">parameters</span>:
@@ -378,6 +506,7 @@
               <tr><td><code>settings.maxConcurrentRuns</code></td><td>At most this many concurrent runs of this workflow on the server</td></tr>
               <tr><td><code>actions</code>, <code>links</code></td><td>The steps and their connections</td></tr>
               <tr><td><code>layout</code></td><td>Positions of the actions in the editor; no effect on execution</td></tr>
+              <tr><td><code>notes</code></td><td>Notes on the canvas – see <a href="#notes">Notes</a>; no effect on execution</td></tr>
             </tbody>
           </table></div>
           <p>Unknown fields are an error – typos show up immediately, usually with a suggestion. Durations have a unit: <code>30s</code>, <code>5m</code>, <code>2h</code>, <code>1h30m</code>. <code>timeout</code>, <code>joinTimeout</code>, <code>retry.backoff</code> and <code>settings.timeout</code> may contain variables, e.g. <code>timeout: ${IMPORT_TIMEOUT}</code> or <code>${MINUTES}m</code>; secrets are not allowed there.</p>
@@ -401,8 +530,8 @@
 
           <h2 id="links-en">Links and conditions</h2>
 <div class="code">
-  <div class="code-head"><span>links</span><button class="copy-btn" type="button" data-copy-from="code-483"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-483"><code class="lang-yaml"><span class="tok-t">links</span>:
+  <div class="code-head"><span>links</span><button class="copy-btn" type="button" data-copy-from="code-526"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-526"><code class="lang-yaml"><span class="tok-t">links</span>:
   - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: fetch }                       <span class="tok-c"># when: success (default)</span>
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: report, <span class="tok-t">when</span>: failure }
   - { <span class="tok-t">from</span>: fetch, <span class="tok-t">to</span>: cleanup, <span class="tok-t">when</span>: always }
@@ -453,8 +582,8 @@
           <h2 id="values">Named values (<code>core.set</code>)</h2>
           <p>If several actions need the same value, <code>core.set</code> computes it once and passes it on with a name and type, instead of repeating a long expression in every action:</p>
           <div class="code">
-  <div class="code-head"><span>workflows/monthly-report.workflow.yaml (excerpt)</span><button class="copy-btn" type="button" data-copy-from="code-484"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-484"><code class="lang-yaml">  - <span class="tok-t">id</span>: period
+  <div class="code-head"><span>workflows/monthly-report.workflow.yaml (excerpt)</span><button class="copy-btn" type="button" data-copy-from="code-527"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-527"><code class="lang-yaml">  - <span class="tok-t">id</span>: period
     <span class="tok-t">type</span>: core.set
     <span class="tok-t">with</span>:
       <span class="tok-t">values</span>:
@@ -476,8 +605,8 @@
           <h2 id="foreach-en">Repetition per entry (<code>forEach</code>)</h2>
           <p>Any action can run for each entry of a list – e.g. a pipeline per file. The current entry is called <code>row</code>.</p>
           <div class="code">
-  <div class="code-head"><span>workflows/each.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-480"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
-<pre id="code-480"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
+  <div class="code-head"><span>workflows/each.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-520"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-520"><code class="lang-yaml"><span class="tok-t">kind</span>: Workflow
 <span class="tok-t">apiVersion</span>: runnel/v1
 <span class="tok-t">actions</span>:
   - <span class="tok-t">id</span>: start
@@ -519,6 +648,133 @@
             <li>Only the named parameters are passed; the called workflow sees its own defaults and the project's variables.</li>
             <li>If the same steps recur in several workflows, they can be combined into an <a href="actions.html">action of your own</a> <code>project.&lt;name&gt;</code> – with its own fields and results, in the editor like a built-in action.</li>
           </ul>
+
+          <h2 id="state">Values between runs (<code>core.get-state</code>, <code>core.set-state</code>)</h2>
+          <p>To load only what is new since the last run, a workflow keeps a value: <code>core.set-state</code> stores it, <code>core.get-state</code> reads it in the next run. Checked with <code>runnel validate</code> and <code>runnel run</code>.</p>
+          <div class="code">
+  <div class="code-head"><span>workflows/new-orders.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-521"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-521"><code class="lang-yaml"><span class="tok-c"># Loads only the orders changed since the last successful run. The new point in time</span>
+<span class="tok-c"># counts once the whole run has succeeded; if it fails, the next run loads the same again.</span>
+<span class="tok-t">kind</span>: Workflow
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">actions</span>:
+  - <span class="tok-t">id</span>: start
+    <span class="tok-t">type</span>: core.start
+  - <span class="tok-t">id</span>: since
+    <span class="tok-t">type</span>: core.get-state
+    <span class="tok-t">with</span>:
+      <span class="tok-t">key</span>: orders.changed
+      <span class="tok-t">type</span>: datetime
+      <span class="tok-t">default</span>: <span class="tok-s">"2026-01-01T00:00:00Z"</span>
+  - <span class="tok-t">id</span>: now
+    <span class="tok-t">type</span>: core.set
+    <span class="tok-t">with</span>:
+      <span class="tok-t">values</span>:
+        - <span class="tok-t">name</span>: until
+          <span class="tok-t">type</span>: datetime
+          <span class="tok-t">value</span>: <span class="tok-s">"{{ now() }}"</span>
+  - <span class="tok-t">id</span>: load
+    <span class="tok-t">type</span>: core.run-pipeline
+    <span class="tok-t">with</span>:
+      <span class="tok-t">pipeline</span>: load-orders
+      <span class="tok-t">params</span>:
+        <span class="tok-t">SINCE</span>: <span class="tok-s">"{{ results.since.output.value }}"</span>
+        <span class="tok-t">UNTIL</span>: <span class="tok-s">"{{ results.now.output.until }}"</span>
+  - <span class="tok-t">id</span>: remember
+    <span class="tok-t">type</span>: core.set-state
+    <span class="tok-t">with</span>:
+      <span class="tok-t">key</span>: orders.changed
+      <span class="tok-t">value</span>: <span class="tok-s">"{{ results.now.output.until }}"</span>
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: since }
+  - { <span class="tok-t">from</span>: since, <span class="tok-t">to</span>: now }
+  - { <span class="tok-t">from</span>: now, <span class="tok-t">to</span>: load }
+  - { <span class="tok-t">from</span>: load, <span class="tok-t">to</span>: remember }</code></pre>
+</div>
+          <ul>
+            <li><strong>Only after success:</strong> the new value counts once the whole run has succeeded, also in a called workflow. If the run fails, the old one stays and the next run loads the same data again – so write it with <code>db.upsert</code>. A run whose errors are handled has succeeded: place <code>core.set-state</code> after the last step that must have worked.</li>
+            <li><strong>Keys</strong> (<code>key</code>) apply to the whole project, separately per environment – best with their subject, e.g. <code>orders.changed</code>. <code>type</code> and <code>default</code> of <code>core.get-state</code> set the type and the value for the first run; the result is in <code>output.value</code>, along with <code>found</code> and <code>updated</code>. With the list <code>values</code> both actions read and set several values in one step.</li>
+            <li><strong>What stores nothing:</strong> tests and <code>runnel run --no-state</code>. Runs from the editor only read the values; under “State” in the run dialog you can choose that a run also stores them or starts empty.</li>
+            <li><strong>Viewing and changing:</strong> in the editor the “State” button next to “Runs” shows the values with the steps that set and read them; there you can change and delete them. On the command line use <code>runnel state</code> – see <a href="betrieb.html#state-en">Operation</a>. If you reset a point in time, the next run loads again from there.</li>
+            <li><strong>Limits:</strong> 64 KB per value, 10,000 keys per project and environment; secrets are not allowed. They are stored in <code>state.db</code> next to the run history.</li>
+          </ul>
+
+          <h2 id="mails-en">Fetching mails</h2>
+          <p>The <code>mail.*</code> actions read a mailbox through a <a href="projekt.html#connections-en">connection</a> <code>imap</code> (with password or OAuth 2.0) or <code>m365</code> (Microsoft Graph, field <code>mailbox</code>, also a shared mailbox). The example saves the PDF attachments of new invoices and moves each mail only afterwards. Checked with <code>runnel validate</code>.</p>
+          <div class="code">
+  <div class="code-head"><span>workflows/invoices.workflow.yaml</span><button class="copy-btn" type="button" data-copy-from="code-522"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-522"><code class="lang-yaml"><span class="tok-c"># Saves the PDF files of new invoice mails and moves each mail to INBOX/Done once its</span>
+<span class="tok-c"># files are saved. A mail that fails stays in the inbox for the next run.</span>
+<span class="tok-t">kind</span>: Workflow
+<span class="tok-t">apiVersion</span>: runnel/v1
+<span class="tok-t">actions</span>:
+  - <span class="tok-t">id</span>: start
+    <span class="tok-t">type</span>: core.start
+  - <span class="tok-t">id</span>: new
+    <span class="tok-t">type</span>: mail.list
+    <span class="tok-t">with</span>:
+      <span class="tok-t">connection</span>: invoices
+      <span class="tok-t">attachments</span>: <span class="tok-s">"*.pdf"</span>
+  - <span class="tok-t">id</span>: save
+    <span class="tok-t">type</span>: mail.save-attachments
+    <span class="tok-t">forEach</span>: <span class="tok-s">"{{ results.new.output }}"</span>
+    <span class="tok-t">continueOnEntryError</span>: true
+    <span class="tok-t">with</span>:
+      <span class="tok-t">connection</span>: invoices
+      <span class="tok-t">message</span>: <span class="tok-s">"{{ row.id }}"</span>
+      <span class="tok-t">pattern</span>: <span class="tok-s">"*.pdf"</span>
+      <span class="tok-t">target</span>: ${ARCHIVE}/invoices
+      <span class="tok-t">ifExists</span>: rename
+  - <span class="tok-t">id</span>: done
+    <span class="tok-t">type</span>: mail.move
+    <span class="tok-t">with</span>:
+      <span class="tok-t">connection</span>: invoices
+      <span class="tok-t">messages</span>: <span class="tok-s">"{{ map(filter(results.save.output.items, .success), .row.id) }}"</span>
+      <span class="tok-t">target</span>: INBOX/Done
+<span class="tok-t">links</span>:
+  - { <span class="tok-t">from</span>: start, <span class="tok-t">to</span>: new }
+  - { <span class="tok-t">from</span>: new, <span class="tok-t">to</span>: save }
+  - { <span class="tok-t">from</span>: save, <span class="tok-t">to</span>: done, <span class="tok-t">when</span>: always }</code></pre>
+</div>
+          <div class="table-scroll"><table class="doc-table">
+            <thead><tr><th>Action</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>mail.list</code></td><td>Mails of a folder, oldest first, with sender, subject, recipients, arrival and attachments; filters for read/unread (<code>include</code>), <code>from</code>, <code>subject</code>, <code>since</code> and names of attachments (<code>attachments</code>)</td></tr>
+              <tr><td><code>mail.read</code></td><td>Content of a mail as <code>text</code> and <code>html</code>; if it only has HTML, <code>text</code> is made from it</td></tr>
+              <tr><td><code>mail.save-attachments</code></td><td>Attachments into a folder, with a pattern (<code>pattern</code>), a limit per file (<code>maxSize</code>, default 25 MB) and <code>ifExists: rename</code> (a second <code>invoice.pdf</code> becomes <code>invoice (2).pdf</code>); pictures inside the text only with <code>inline: true</code></td></tr>
+              <tr><td><code>mail.mark</code></td><td>Set or remove “read” and the flag</td></tr>
+              <tr><td><code>mail.move</code></td><td>Move mails to an existing folder; if one is missing, nothing changes</td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li>Reading, listing and saving leave the mails unread. As anyone who opens a mail marks it as read, it is safer to move finished mails to another folder than to filter for “unread”.</li>
+            <li>The <code>id</code> from <code>mail.list</code> finds the mail again. With <code>imap</code> it changes when the mail is moved, so make <code>mail.move</code> the last step.</li>
+            <li>The sender is a filter, not a protection: anyone can forge it.</li>
+            <li>Saved files belong outside the project folder, best through a variable per environment such as <code>${ARCHIVE}</code>.</li>
+            <li>To start a run for every new mail, use the <a href="trigger.html#mail-en"><code>mail</code> trigger</a>. Sending mails works with <code>mail.send</code>.</li>
+          </ul>
+
+          <h2 id="system">Monitoring the computer (<code>system.*</code>)</h2>
+          <ul>
+            <li><code>system.disk</code> measures the free space of a drive, folder or share (<code>path</code>), without <code>path</code> that of all local drives – each in <code>output.drives</code>.</li>
+            <li><code>system.cpu</code> measures the load over a few seconds (<code>duration</code>, default 5 s), <code>system.memory</code> the main memory; both return <code>percent</code>.</li>
+            <li><code>system.info</code> tells the computer name, operating system, account of the run and the last start.</li>
+          </ul>
+          <p>The workflow checks limits itself, e.g. with a condition on a link: <code>"{{ results.disk.output.percentFree &lt; 10 }}"</code>. With <code>core.get-state</code> and <code>core.set-state</code> it reports only when something has changed. The namespace <code>system</code> belongs to Runnel; a plugin cannot use it.</p>
+
+          <h2 id="notes">Notes on the canvas</h2>
+          <p>Explanations sit as notes next to the steps – in workflows, pipelines and <a href="actions.html">actions of your own</a>. In the editor you add them with the N key, the button next to the zoom or the menu of the empty canvas. The text is Markdown with links to files of the project; there are also the looks “Info” and “Warning”. Notes lie behind the steps and can also frame them.</p>
+<div class="code">
+  <div class="code-head"><span>notes</span><button class="copy-btn" type="button" data-copy-from="code-528"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="ui.copy">Kopieren</span></button></div>
+<pre id="code-528"><code class="lang-yaml"><span class="tok-t">notes</span>:
+  - <span class="tok-t">x</span>: 40
+    <span class="tok-t">y</span>: 200
+    <span class="tok-t">width</span>: 320
+    <span class="tok-t">style</span>: info
+    <span class="tok-t">text</span>: |
+      **Invoices:** attachments go to `${ARCHIVE}`, the mail then to *INBOX/Done*.</code></pre>
+</div>
+          <p>In the file they are under <code>notes</code> with <code>x</code>, <code>y</code>, <code>text</code> and optionally <code>width</code>, <code>height</code> and <code>style</code> (<code>info</code> or <code>warning</code>); at most 100 per file. They have no effect on the run.</p>
         </article>
       </div>
     </div>

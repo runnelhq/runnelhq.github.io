@@ -1,4 +1,4 @@
-→ {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1,"encodings":["json"],"runnel":{"version":"1.1.0"}}}
+→ {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1,"encodings":["json"],"runnel":{"version":"1.2.0"}}}
 ← {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1,"encoding":"json","name":"iban","version":"1.0.0","concurrency":4}}
 → {"jsonrpc":"2.0","id":2,"method":"describe","params":{}}
 ← {"jsonrpc":"2.0","id":2,"result":{"actions":[{"type":"iban.check","label":"Check IBAN","description":"Checks an IBAN","external":false,"schema":{"type":"object","properties":{"iban":{"type":"string"}},"required":["iban"]}}]}}

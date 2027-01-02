@@ -22,7 +22,7 @@
 
           <div class="callout">
             <strong>Stabil ab 1.0</strong>
-            <p>Dateien des Projekts, Ausdrücke, Befehle mit Exit-Codes und <code>--json</code>, das Plugin-Protokoll, HTTP-Trigger und die öffentlichen Endpunkte der API funktionieren mit allen Versionen 1.x weiter. Neue Versionen fügen nur hinzu; was entfallen soll, wird vorher abgekündigt und entfällt frühestens mit 2.0 (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0029-stabilitaet-versionen.md">ADR 0029</a>). Was beim Wechsel von 1.0 auf 1.1 zu beachten ist, steht unter <a href="installation.html#umstieg-1-1">Umstieg von 1.0 auf 1.1</a>; wer von einer Vorabversion kommt, liest <a href="installation.html#umstieg">Umstieg von einer Vorabversion</a>.</p>
+            <p>Dateien des Projekts, Ausdrücke, Befehle mit Exit-Codes und <code>--json</code>, das Plugin-Protokoll, HTTP-Trigger und die öffentlichen Endpunkte der API funktionieren mit allen Versionen 1.x weiter. Neue Versionen fügen nur hinzu; was entfallen soll, wird vorher abgekündigt und entfällt frühestens mit 2.0 (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0029-stabilitaet-versionen.md">ADR 0029</a>). Was beim Wechsel auf eine neue Version zu beachten ist, steht unter <a href="installation.html#umstieg-1-2">Umstieg von 1.1 auf 1.2</a> und <a href="installation.html#umstieg-1-1">Umstieg von 1.0 auf 1.1</a>; wer von einer Vorabversion kommt, liest <a href="installation.html#umstieg">Umstieg von einer Vorabversion</a>.</p>
           </div>
 
           <h2 id="begriffe">Begriffe</h2>
@@ -35,11 +35,12 @@
             <dt>Environment</dt><dd>Eine Umgebung wie <code>dev</code> oder <code>prod</code> mit eigenen Variablen, z. B. Pfaden und Servernamen. Datei <code>&lt;name&gt;.environment.yaml</code>.</dd>
             <dt>Variable, Parameter</dt><dd><code>${NAME}</code> setzt Werte aus Projekt, Environment oder Startparametern ein. Parameter sind die Eingaben eines Workflows oder einer Pipeline.</dd>
             <dt>Ausdruck</dt><dd><code>{{ … }}</code> berechnet Werte zur Laufzeit, z. B. ein Datum oder eine Bedingung. Siehe <a href="ausdruecke.html">Ausdrücke</a>.</dd>
-            <dt>Connection</dt><dd>Zugang zu einer Datenbank, einer HTTP-API, einem Mailserver oder einem Dateispeicher wie SFTP, S3 oder einer Windows-Freigabe, als Datei <code>&lt;name&gt;.connection.yaml</code>. Passwörter stehen dort als <code>${secret:…}</code>.</dd>
-            <dt>Trigger</dt><dd>Startet Workflows oder Pipelines automatisch: nach Zeitplan, im Intervall, bei neuen Dateien, per HTTP oder nach einem anderen Lauf. Datei <code>&lt;name&gt;.trigger.yaml</code>.</dd>
+            <dt>Connection</dt><dd>Zugang zu einer Datenbank, einer HTTP-API, einem Mailserver, einem Postfach oder einem Dateispeicher wie SFTP, S3 oder einer Windows-Freigabe, als Datei <code>&lt;name&gt;.connection.yaml</code>. Passwörter stehen dort als <code>${secret:…}</code>.</dd>
+            <dt>Trigger</dt><dd>Startet Workflows oder Pipelines automatisch: nach Zeitplan, im Intervall, bei neuen Dateien, per HTTP, nach einem anderen Lauf oder für jede neue Mail. Datei <code>&lt;name&gt;.trigger.yaml</code>.</dd>
             <dt>Test</dt><dd>Prüft eine Pipeline mit Testdaten oder einen Workflow mit Mocks gegen erwartete Ergebnisse, ohne etwas zu schreiben. Datei <code>&lt;name&gt;.test.yaml</code>, ausgeführt mit <code>runnel test</code>. Siehe <a href="tests.html">Tests</a>.</dd>
             <dt>Plugin</dt><dd>Ein Ordner <code>&lt;name&gt;/</code> mit <code>&lt;name&gt;.plugin.yaml</code> und einem eigenen Programm oder Actions aus YAML, der weitere Actions, Transforms oder Connection-Typen anbietet, z. B. für LDAP. Läuft erst nach Freigabe auf dem Rechner. Siehe <a href="plugins.html">Plugins</a>.</dd>
             <dt>Run-Historie</dt><dd>Alle beendeten Läufe mit Status und Log, je Projekt in einer Datei im Datenordner. Siehe <a href="betrieb.html#historie">Betrieb</a>.</dd>
+            <dt>State</dt><dd>Werte, die ein Workflow mit <code>core.set-state</code> für den nächsten Lauf merkt, z. B. bis wohin Daten geladen sind; je Environment, außerhalb des Projektordners. Siehe <a href="betrieb.html#state">Betrieb</a>.</dd>
           </dl>
 
           <h2 id="aufbau">Aufbau eines Projekts</h2>
@@ -82,11 +83,11 @@ runnel run D:\flows\workflows\hello.workflow.yaml
           <h2 id="kapitel">Kapitel</h2>
           <div class="docs-cards">
             <a class="docs-card" href="installation.html"><strong>Installation</strong><span>Download, Prüfsummen, Windows und Linux, Aktualisieren.</span></a>
-            <a class="docs-card" href="betrieb.html"><strong>Betrieb</strong><span>Ausführen, Editor, Windows-Dienst, Logs, Run-Historie, HTTPS.</span></a>
+            <a class="docs-card" href="betrieb.html"><strong>Betrieb</strong><span>Ausführen, Editor, Windows-Dienst, Logs, Run-Historie, State, HTTPS.</span></a>
             <a class="docs-card" href="projekt.html"><strong>Projekt und Konfiguration</strong><span>Environments, Variablen, Parameter, Secrets, Connections.</span></a>
             <a class="docs-card" href="workflows.html"><strong>Workflows</strong><span>Actions, Links, Fehlerbehandlung, Wiederholung, Sub-Workflows.</span></a>
             <a class="docs-card" href="pipelines.html"><strong>Pipelines</strong><span>Transforms, Datensätze, Typen, Fehler-Links, Parallelität.</span></a>
-            <a class="docs-card" href="trigger.html"><strong>Trigger</strong><span>Zeitplan, Intervall, Ordner-Überwachung, HTTP, nach einem anderen Lauf.</span></a>
+            <a class="docs-card" href="trigger.html"><strong>Trigger</strong><span>Zeitplan, Intervall, Ordner-Überwachung, HTTP, nach einem anderen Lauf, neue Mails.</span></a>
             <a class="docs-card" href="tests.html"><strong>Tests</strong><span>Pipelines mit Testdaten und Workflows mit Mocks prüfen, im Editor und in der CI.</span></a>
             <a class="docs-card" href="actions.html"><strong>Eigene Actions</strong><span>Wiederkehrende Schritte als Action <code>project.&lt;name&gt;</code> mit eigenen Feldern.</span></a>
             <a class="docs-card" href="ausdruecke.html"><strong>Ausdrücke</strong><span>Kontext und alle Funktionen von <code>{{ … }}</code>.</span></a>
@@ -105,7 +106,7 @@ runnel run D:\flows\workflows\hello.workflow.yaml
 
           <div class="callout">
             <strong>Stable from 1.0</strong>
-            <p>Project files, expressions, commands with exit codes and <code>--json</code>, the plugin protocol, HTTP triggers and the public API endpoints keep working with all 1.x versions. New versions only add; anything to be removed is deprecated first and goes away no earlier than 2.0 (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0029-stabilitaet-versionen.md">ADR 0029</a>, German). What to watch for when moving from 1.0 to 1.1 is described in <a href="installation.html#upgrade-1-1">Upgrading from 1.0 to 1.1</a>; coming from a pre-release? See <a href="installation.html#upgrade">Upgrading from a pre-release</a>.</p>
+            <p>Project files, expressions, commands with exit codes and <code>--json</code>, the plugin protocol, HTTP triggers and the public API endpoints keep working with all 1.x versions. New versions only add; anything to be removed is deprecated first and goes away no earlier than 2.0 (<a href="https://github.com/runnelhq/runnel/blob/main/docs/adr/0029-stabilitaet-versionen.md">ADR 0029</a>, German). What to watch for when moving to a new version is described in <a href="installation.html#upgrade-1-2">Upgrading from 1.1 to 1.2</a> and <a href="installation.html#upgrade-1-1">Upgrading from 1.0 to 1.1</a>; coming from a pre-release? See <a href="installation.html#upgrade">Upgrading from a pre-release</a>.</p>
           </div>
 
           <h2 id="concepts">Concepts</h2>
@@ -118,11 +119,12 @@ runnel run D:\flows\workflows\hello.workflow.yaml
             <dt>Environment</dt><dd>An environment such as <code>dev</code> or <code>prod</code> with its own variables, e.g. paths and server names. File <code>&lt;name&gt;.environment.yaml</code>.</dd>
             <dt>Variable, parameter</dt><dd><code>${NAME}</code> inserts values from the project, the environment or start parameters. Parameters are the inputs of a workflow or pipeline.</dd>
             <dt>Expression</dt><dd><code>{{ … }}</code> computes values at run time, e.g. a date or a condition. See <a href="ausdruecke.html">Expressions</a>.</dd>
-            <dt>Connection</dt><dd>Access to a database, an HTTP API, a mail server or a file store such as SFTP, S3 or a Windows share, as a file <code>&lt;name&gt;.connection.yaml</code>. Passwords appear there as <code>${secret:…}</code>.</dd>
-            <dt>Trigger</dt><dd>Starts workflows or pipelines automatically: on a schedule, at intervals, for new files, via HTTP or after another run. File <code>&lt;name&gt;.trigger.yaml</code>.</dd>
+            <dt>Connection</dt><dd>Access to a database, an HTTP API, a mail server, a mailbox or a file store such as SFTP, S3 or a Windows share, as a file <code>&lt;name&gt;.connection.yaml</code>. Passwords appear there as <code>${secret:…}</code>.</dd>
+            <dt>Trigger</dt><dd>Starts workflows or pipelines automatically: on a schedule, at intervals, for new files, via HTTP, after another run or for each new mail. File <code>&lt;name&gt;.trigger.yaml</code>.</dd>
             <dt>Test</dt><dd>Checks a pipeline with test data or a workflow with mocks against expected results, without writing anything. File <code>&lt;name&gt;.test.yaml</code>, run with <code>runnel test</code>. See <a href="tests.html">Tests</a>.</dd>
             <dt>Plugin</dt><dd>A folder <code>&lt;name&gt;/</code> with <code>&lt;name&gt;.plugin.yaml</code> and a program of its own or actions in YAML that offers more actions, transforms or connection types, e.g. for LDAP. Runs only once trusted on the machine. See <a href="plugins.html">Plugins</a>.</dd>
             <dt>Run history</dt><dd>All finished runs with status and log, one file per project in the data folder. See <a href="betrieb.html#history-en">Operation</a>.</dd>
+            <dt>State</dt><dd>Values a workflow keeps for the next run with <code>core.set-state</code>, e.g. up to where data has been loaded; per environment, outside the project folder. See <a href="betrieb.html#state-en">Operation</a>.</dd>
           </dl>
 
           <h2 id="layout">Project layout</h2>
@@ -165,11 +167,11 @@ runnel run D:\flows\workflows\hello.workflow.yaml
           <h2 id="chapters">Chapters</h2>
           <div class="docs-cards">
             <a class="docs-card" href="installation.html"><strong>Installation</strong><span>Download, checksums, Windows and Linux, updating.</span></a>
-            <a class="docs-card" href="betrieb.html"><strong>Operation</strong><span>Running, editor, Windows service, logs, run history, HTTPS.</span></a>
+            <a class="docs-card" href="betrieb.html"><strong>Operation</strong><span>Running, editor, Windows service, logs, run history, state, HTTPS.</span></a>
             <a class="docs-card" href="projekt.html"><strong>Project and configuration</strong><span>Environments, variables, parameters, secrets, connections.</span></a>
             <a class="docs-card" href="workflows.html"><strong>Workflows</strong><span>Actions, links, error handling, repetition, sub-workflows.</span></a>
             <a class="docs-card" href="pipelines.html"><strong>Pipelines</strong><span>Transforms, records, types, error links, parallelism.</span></a>
-            <a class="docs-card" href="trigger.html"><strong>Triggers</strong><span>Schedule, interval, folder watching, HTTP, after another run.</span></a>
+            <a class="docs-card" href="trigger.html"><strong>Triggers</strong><span>Schedule, interval, folder watching, HTTP, after another run, new mails.</span></a>
             <a class="docs-card" href="tests.html"><strong>Tests</strong><span>Check pipelines with test data and workflows with mocks, in the editor and in CI.</span></a>
             <a class="docs-card" href="actions.html"><strong>Actions of your own</strong><span>Recurring steps as an action <code>project.&lt;name&gt;</code> with fields of its own.</span></a>
             <a class="docs-card" href="ausdruecke.html"><strong>Expressions</strong><span>Context and every function of <code>{{ … }}</code>.</span></a>

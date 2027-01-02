@@ -1,0 +1,19 @@
+kind: Trigger
+apiVersion: runnel/v1
+description: Processes each new mail with a PDF invoice
+type: mail
+workflow: process-invoice
+params:
+  MAIL: "{{ trigger?.mail?.id }}"
+  SUBJECT: "{{ trigger?.mail?.subject }}"
+with:
+  connection: invoices
+  folder: INBOX
+  attachments: "*.pdf"
+  interval: 1m
+  moveTo: INBOX/Done
+  failedTo: INBOX/Failed
+  retry:
+    attempts: 3
+    backoff: 5m
+    strategy: exponential

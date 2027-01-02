@@ -3,8 +3,8 @@
   "section": "guide",
   "title": {"de": "Pipelines", "en": "Pipelines"},
   "description": {
-    "de": "Pipelines in Runnel: Transforms, Datensätze und Typen, Fehler-Links, Parallelität, Aufrufe anderer Pipelines und Workflows, Einstellungen und Aufruf aus Workflows.",
-    "en": "Pipelines in Runnel: transforms, records and types, error links, parallelism, calling other pipelines and workflows, settings and calling from workflows."
+    "de": "Pipelines in Runnel: Transforms, Datensätze und Typen, Fehler-Links, Parallelität, Datenbanken und REST-APIs, Aufrufe anderer Pipelines und Workflows, Einstellungen und Aufruf aus Workflows.",
+    "en": "Pipelines in Runnel: transforms, records and types, error links, parallelism, databases and REST APIs, calling other pipelines and workflows, settings and calling from workflows."
   },
   "nav": "handbuch/",
   "main_class": "docs-page"
@@ -75,10 +75,32 @@ INFO  pipeline "customers" succeeded in 1ms</code></pre>
             <li><code>fields[].from</code> beim <strong>Lesen</strong>: Spalte, Schlüssel oder Pfad in der Datei – leer wie <code>name</code>.</li>
             <li><code>fields[].as</code> beim <strong>Schreiben</strong>: Spalte, Schlüssel oder Pfad in der Datei – leer wie <code>name</code>. Dasselbe <code>as</code> benennt Felder in <code>core.select-fields</code> um.</li>
             <li><code>fields[].format</code>: immer ein Runnel-Muster wie <code>#.##0,00</code> oder <code>dd.MM.yyyy</code>; in Excel zusätzlich <code>excelFormat</code> für eigene Excel-Codes.</li>
-            <li><code>ifExists</code> an Ausgaben: <code>replace</code> (Standard; geschrieben über eine temporäre Datei, bei einem Fehler bleibt die alte), <code>append</code> (CSV) oder <code>fail</code>.</li>
+            <li><code>ifExists</code> an Ausgaben: <code>replace</code> (Standard; geschrieben über eine temporäre Datei, bei einem Fehler bleibt die alte), <code>append</code> (CSV) oder <code>fail</code>. Fehlende Ordner im Pfad legen die Ausgaben an.</li>
             <li>Feldnamen dürfen Ausdrücke enthalten, z. B. <code>name: "{{ params.vatField }}"</code> in <code>core.calculate</code>: Sie werden einmal vor dem Start mit <code>params</code>, <code>vars</code> und <code>env</code> ausgewertet, so stehen die Felder jedes Links vorher fest (<code>record</code> gibt es dort nicht).</li>
           </ul>
           <p>Alte Feldnamen wie <code>rename</code> oder <code>overwrite</code> sind abgekündigt: Sie funktionieren bis Version 2.0, <code>runnel validate</code> meldet sie mit dem neuen Namen. Ein Rezept, das eine Excel-Mappe schreibt, steht im Kochbuch: <a href="kochbuch-api-to-excel.html">API to Excel</a>.</p>
+
+          <h2 id="datenbanken">Datenbanken und APIs</h2>
+          <p><strong>Datenbanken:</strong> <code>db.table-input</code> liest die Zeilen einer Abfrage, <code>db.lookup</code> ergänzt Spalten der passenden Zeile, <code>db.table-output</code> fügt ein, <code>db.upsert</code> aktualisiert oder fügt ein. Die Connection ist <code>sqlite</code>, <code>postgres</code>, <code>sqlserver</code> oder <code>mysql</code> (MySQL ab 8.0, MariaDB ab 10.11, mit TLS und geprüftem Zertifikat als Standard).</p>
+          <ul>
+            <li>Werte gehören in <code>params</code> und stehen im SQL als <code>@name</code>, nie als <code>{{ … }}</code>. Ein leerer Wert (<code>null</code>) kommt als <code>NULL</code> an, so dass <code>ort = @ort</code> dann keine Zeile trifft; für einen leeren Text <code>{{ … ?? '' }}</code> schreiben. Zahlen und <code>true</code>/<code>false</code> sind als Werte erlaubt.</li>
+            <li>Bei MySQL ändert <code>db.upsert</code> nur Zeilen mit den angegebenen <code>keys</code> und verlangt dafür einen eindeutigen Index. <code>BOOLEAN</code> ist dort eine Zahl (<code>1</code> oder <code>0</code>), und Zeiten gelten als UTC, auch die von <code>NOW()</code>.</li>
+          </ul>
+          <p><strong>REST-APIs:</strong> <code>http.input</code> liest die Objekte einer API als Datensätze, mit <code>paginate</code> Seite für Seite (<code>link</code>, <code>url</code>, <code>cursor</code>, <code>page</code> oder <code>offset</code>); es ist immer nur eine Seite im Speicher. <code>records</code> wählt die Liste in der Antwort, <code>fields</code> Felder und Typen wie bei <code>json.input</code>, auch mit „Detect fields…“. <code>http.lookup</code> ergänzt jeden Datensatz um Werte aus einer API, mit einer Anfrage je Datensatz:</p>
+<pre><code class="lang-yaml" data-caption="pipelines/repo-details.pipeline.yaml (Ausschnitt)">  - id: details
+    type: http.lookup
+    with:
+      connection: github
+      url: repos/{{ record.owner }}/{{ record.name }}
+      return:
+        - { from: stargazers_count, as: stars, type: int, default: 0 }
+        - { from: license.spdx_id, as: license, type: string, default: unknown }</code></pre>
+          <ul>
+            <li>Die Ergebnisse von <code>{{ … }}</code> in <code>url</code> werden kodiert und bleiben ein Teil der Adresse.</li>
+            <li>Mehrere Anfragen laufen gleichzeitig (<code>maxConcurrentRequests</code>, Standard 4), die Reihenfolge bleibt. Dazu ein Zwischenspeicher (<code>cache</code>), Wiederholungen (<code>retry</code>) und eine Grenze je Sekunde (<code>maxRequestsPerSecond</code>, Standard 10).</li>
+            <li>Ohne Treffer (404, leere Liste) behält <code>notFound: keep</code> den Datensatz mit den <code>default</code>-Werten; <code>drop</code> verwirft ihn, <code>error</code> schickt ihn auf den Fehler-Link.</li>
+            <li>Die Anmeldung steht in einer Connection <code>http</code> oder <code>m365</code> (Microsoft Graph), nie in der Datei.</li>
+          </ul>
 
           <h2 id="fehler">Fehler-Links</h2>
           <p>Kann ein Transform einen einzelnen Datensatz nicht verarbeiten (z. B. „k. A.“ als Zahl), geht er über einen Link mit <code>type: error</code> weiter – unverändert, ergänzt um <code>_error</code> (Meldung), <code>_errorField</code> (Feld) und <code>_errorTransform</code> (ID). Ohne Fehler-Link bricht die Pipeline ab. <code>maxErrors: n</code> an einem Transform setzt eine Schwelle: Schickt er mehr als n Datensätze auf seine Fehler-Links, bricht die Pipeline ab; <code>validate</code> warnt bei <code>maxErrors</code> ohne Fehler-Link. Im Editor heißt das Feld „Max errors“ unter „Execution“. Welche Transforms Fehler-Links nutzen, zeigt die <a href="bausteine.html#transforms-de">Referenz</a> (Kennzeichen „Fehler-Link“); an anderen warnt <code>validate</code>, dass der Link nie genutzt wird.</p>
@@ -201,10 +223,32 @@ INFO  pipeline "customers" succeeded in 1ms</code></pre>
             <li><code>fields[].from</code> when <strong>reading</strong>: column, key or path in the file – empty like <code>name</code>.</li>
             <li><code>fields[].as</code> when <strong>writing</strong>: column, key or path in the file – empty like <code>name</code>. The same <code>as</code> renames fields in <code>core.select-fields</code>.</li>
             <li><code>fields[].format</code>: always a Runnel pattern such as <code>#.##0,00</code> or <code>dd.MM.yyyy</code>; Excel additionally has <code>excelFormat</code> for custom Excel codes.</li>
-            <li><code>ifExists</code> on outputs: <code>replace</code> (default; written via a temporary file, the old one stays on error), <code>append</code> (CSV) or <code>fail</code>.</li>
+            <li><code>ifExists</code> on outputs: <code>replace</code> (default; written via a temporary file, the old one stays on error), <code>append</code> (CSV) or <code>fail</code>. Outputs create missing folders in the path.</li>
             <li>Field names may contain expressions, e.g. <code>name: "{{ params.vatField }}"</code> in <code>core.calculate</code>: they are evaluated once before the start with <code>params</code>, <code>vars</code> and <code>env</code>, so the fields of every link are known in advance (<code>record</code> is not available there).</li>
           </ul>
           <p>Old field names such as <code>rename</code> or <code>overwrite</code> are deprecated: they keep working until version 2.0, and <code>runnel validate</code> reports them with their new name. A recipe that writes an Excel workbook is in the cookbook: <a href="kochbuch-api-to-excel.html">API to Excel</a>.</p>
+
+          <h2 id="databases">Databases and APIs</h2>
+          <p><strong>Databases:</strong> <code>db.table-input</code> reads the rows of a query, <code>db.lookup</code> adds columns of the matching row, <code>db.table-output</code> inserts, <code>db.upsert</code> updates or inserts. The connection is <code>sqlite</code>, <code>postgres</code>, <code>sqlserver</code> or <code>mysql</code> (MySQL from 8.0, MariaDB from 10.11, with TLS and a verified certificate by default).</p>
+          <ul>
+            <li>Values belong in <code>params</code> and appear in the SQL as <code>@name</code>, never as <code>{{ … }}</code>. An empty value (<code>null</code>) arrives as <code>NULL</code>, so <code>city = @city</code> then matches no row; for an empty text write <code>{{ … ?? '' }}</code>. Numbers and <code>true</code>/<code>false</code> are allowed as values.</li>
+            <li>With MySQL, <code>db.upsert</code> changes only rows with the given <code>keys</code> and needs a unique index for them. <code>BOOLEAN</code> is a number there (<code>1</code> or <code>0</code>), and times count as UTC, also those of <code>NOW()</code>.</li>
+          </ul>
+          <p><strong>REST APIs:</strong> <code>http.input</code> reads the objects of an API as records, with <code>paginate</code> page by page (<code>link</code>, <code>url</code>, <code>cursor</code>, <code>page</code> or <code>offset</code>); only one page is in memory at a time. <code>records</code> selects the list in the answer, <code>fields</code> fields and types as with <code>json.input</code>, also with “Detect fields…”. <code>http.lookup</code> adds values from an API to each record, with one request per record:</p>
+<pre><code class="lang-yaml" data-caption="pipelines/repo-details.pipeline.yaml (excerpt)">  - id: details
+    type: http.lookup
+    with:
+      connection: github
+      url: repos/{{ record.owner }}/{{ record.name }}
+      return:
+        - { from: stargazers_count, as: stars, type: int, default: 0 }
+        - { from: license.spdx_id, as: license, type: string, default: unknown }</code></pre>
+          <ul>
+            <li>The results of <code>{{ … }}</code> in <code>url</code> are encoded and stay one part of the address.</li>
+            <li>Several requests run at once (<code>maxConcurrentRequests</code>, default 4), the order stays. There is also a cache (<code>cache</code>), retries (<code>retry</code>) and a limit per second (<code>maxRequestsPerSecond</code>, default 10).</li>
+            <li>Without a match (404, empty list), <code>notFound: keep</code> keeps the record with the <code>default</code> values; <code>drop</code> drops it, <code>error</code> sends it to the error link.</li>
+            <li>The sign-in is in an <code>http</code> or <code>m365</code> (Microsoft Graph) connection, never in the file.</li>
+          </ul>
 
           <h2 id="errors">Error links</h2>
           <p>If a transform can't process a single record (e.g. “n/a” as a number), it passes it on over a link with <code>type: error</code> – unchanged, extended by <code>_error</code> (message), <code>_errorField</code> (field) and <code>_errorTransform</code> (ID). Without an error link the pipeline stops. <code>maxErrors: n</code> on a transform sets a threshold: if it sends more than n records to its error links, the pipeline stops; <code>validate</code> warns about <code>maxErrors</code> without an error link. In the editor the field is “Max errors” under “Execution”. Which transforms use error links is shown in the <a href="bausteine.html#transforms-en">reference</a> (marked “error link”); on others <code>validate</code> warns that the link is never used.</p>
