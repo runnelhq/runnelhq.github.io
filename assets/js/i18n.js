@@ -49,6 +49,7 @@ window.RUNNEL_I18N = {
     "plugins.ldap": "Active Directory and OpenLDAP: search, check sign-ins, change entries and read them as records – with its own connection type and “Test connection”.",
     "plugins.wip": "Work in progress",
     "plugins.pdf": "Read and edit PDF files: read text, forms and attachments, merge, split, stamp, fill forms, encrypt. Built in Rust.",
+    "plugins.backup": "Back up folders and SQL Server databases, verify backups, copy them to a server and clean up by generations – instead of robocopy scripts in Task Scheduler. YAML only, no program.",
     "plugins.einvoice": "E-invoices according to EN 16931 – XRechnung, ZUGFeRD/Factur-X, Peppol – detect, read and check them, with lines and taxes as records. Computes locally only.",
     "plugins.guide": "Install and trust plugins",
     "plugins.dev": "Develop your own plugins",
